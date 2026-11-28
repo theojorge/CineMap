@@ -1,6 +1,28 @@
 [
   {
     "cadena": "Cine Independiente",
+    "nombre": "Cine Gaumont",
+    "slug": "cine-gaumont",
+    "zona": "CABA",
+    "direccion": "Av. Rivadavia 1635, Congreso",
+    "peliculas": [
+      {
+        "titulo": "La cena",
+        "url": "https://cartelera.ar/pelicula/la-cena",
+        "imagen": "/posters/fyWqPumuqXk32OICtKV58gFfIoq.jpg",
+        "funciones": [
+          {
+            "horario": "14:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cine Independiente",
     "nombre": "Sala Leopoldo Lugones",
     "slug": "sala-leopoldo-lugones",
     "zona": "CABA",
@@ -33,28 +55,6 @@
           {
             "horario": "18:00",
             "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "cadena": "Cine Independiente",
-    "nombre": "Cine Gaumont",
-    "slug": "cine-gaumont",
-    "zona": "CABA",
-    "direccion": "Av. Rivadavia 1635, Congreso",
-    "peliculas": [
-      {
-        "titulo": "La cena",
-        "url": "https://cartelera.ar/pelicula/la-cena",
-        "imagen": "/posters/fyWqPumuqXk32OICtKV58gFfIoq.jpg",
-        "funciones": [
-          {
-            "horario": "14:30",
-            "formato": "2D Doblada",
             "df": null,
             "cinemark": null
           }
@@ -164,7 +164,7 @@
       {
         "titulo": "One Piece: Doble aventura",
         "url": "https://cartelera.ar/pelicula/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "19:40",
@@ -199,7 +199,7 @@
       {
         "titulo": "One Piece: Doble aventura",
         "url": "https://cartelera.ar/pelicula/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "19:40",
@@ -234,7 +234,7 @@
       {
         "titulo": "One Piece: Doble aventura",
         "url": "https://cartelera.ar/pelicula/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "19:40",
@@ -256,7 +256,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -297,7 +297,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -338,7 +338,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -373,7 +373,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -421,7 +421,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -456,7 +456,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -491,7 +491,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -526,7 +526,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -567,7 +567,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -608,7 +608,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -649,7 +649,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -684,7 +684,7 @@
       {
         "titulo": "ONE PIECE: DOBLE AVENTURA",
         "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
             "horario": "20:00",
@@ -797,6 +797,47 @@
             "horario": "22:10",
             "formato": "4D + 2D Subtitulada",
             "df": "182-269-228743-20261203-10",
+            "cinemark": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Multiplex",
+    "nombre": "Multiplex Lavalle",
+    "slug": "multiplex-lavalle",
+    "zona": "",
+    "direccion": "",
+    "peliculas": [
+      {
+        "titulo": "Spiderman: Un (nuevo) Nuevo Dia",
+        "url": "https://multiplex.com.ar/peliculas/spiderman-un-nuevo-nuevo-dia/",
+        "imagen": "/posters/spiderman-un-nuevo-nuevo-dia.jpg",
+        "funciones": [
+          {
+            "horario": "22:10",
+            "formato": "2D Doblada",
+            "df": "184-269-10251-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "19:00",
+            "formato": "4D (2D) Doblada",
+            "df": "184-269-10252-20261203-7",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "One Piece: Doble Aventura",
+        "url": "https://multiplex.com.ar/peliculas/one-piece-doble-aventura/",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
+        "funciones": [
+          {
+            "horario": "20:00",
+            "formato": "2D Doblada",
+            "df": "184-270-10265-20261203-1",
             "cinemark": null
           }
         ]

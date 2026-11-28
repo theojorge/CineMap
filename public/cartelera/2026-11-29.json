@@ -5855,8 +5855,8 @@
         ]
       },
       {
-        "titulo": "41° Festival Internacional MDQ en Gaumont - HELMUT",
-        "url": "https://cartelera.ar/pelicula/41-festival-internacional-mdq-en-gaumont-helmut",
+        "titulo": "41° Festival Internacional MDQ en Gaumont - THE NIGHT AREZOU DISAPPEARED",
+        "url": "https://cartelera.ar/pelicula/41-festival-internacional-mdq-en-gaumont-the-night-arezou-disappeared",
         "imagen": "",
         "funciones": [
           {
@@ -6501,54 +6501,6 @@
   },
   {
     "cadena": "Cine Independiente",
-    "nombre": "Sala Leopoldo Lugones",
-    "slug": "sala-leopoldo-lugones",
-    "zona": "CABA",
-    "direccion": "Av. Corrientes 1530, Buenos Aires",
-    "peliculas": [
-      {
-        "titulo": "Ciudad dorada",
-        "url": "https://cartelera.ar/pelicula/ciudad-dorada",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "18:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "La noche de la iguana",
-        "url": "https://cartelera.ar/pelicula/la-noche-de-la-iguana",
-        "imagen": "/posters/yZ1w52swEZjwUI9oexrvgvMv3jm.jpg",
-        "funciones": [
-          {
-            "horario": "15:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "Freud, pasión secreta",
-        "url": "https://cartelera.ar/pelicula/freud-pasion-secreta",
-        "imagen": "/posters/pApfDPqjVcBEcz2MHzklRVxKt74.jpg",
-        "funciones": [
-          {
-            "horario": "20:30",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "cadena": "Cine Independiente",
     "nombre": "Cine Cosmos",
     "slug": "cine-cosmos",
     "zona": "CABA",
@@ -6618,6 +6570,54 @@
           },
           {
             "horario": "19:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cine Independiente",
+    "nombre": "Sala Leopoldo Lugones",
+    "slug": "sala-leopoldo-lugones",
+    "zona": "CABA",
+    "direccion": "Av. Corrientes 1530, Buenos Aires",
+    "peliculas": [
+      {
+        "titulo": "Ciudad dorada",
+        "url": "https://cartelera.ar/pelicula/ciudad-dorada",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "18:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "La noche de la iguana",
+        "url": "https://cartelera.ar/pelicula/la-noche-de-la-iguana",
+        "imagen": "/posters/yZ1w52swEZjwUI9oexrvgvMv3jm.jpg",
+        "funciones": [
+          {
+            "horario": "15:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Freud, pasión secreta",
+        "url": "https://cartelera.ar/pelicula/freud-pasion-secreta",
+        "imagen": "/posters/pApfDPqjVcBEcz2MHzklRVxKt74.jpg",
+        "funciones": [
+          {
+            "horario": "20:30",
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": null
@@ -8051,25 +8051,6 @@
         ]
       },
       {
-        "titulo": "Tierra De Mi Padre",
-        "url": "https://multiplex.com.ar/peliculas/tierra-de-mi-padre/",
-        "imagen": "/posters/tierra-de-mi-padre.jpg",
-        "funciones": [
-          {
-            "horario": "14:30",
-            "formato": "2D Subtitulada",
-            "df": "182-240-228589-20261129-1",
-            "cinemark": null
-          },
-          {
-            "horario": "18:20",
-            "formato": "2D Subtitulada",
-            "df": "182-240-228591-20261129-1",
-            "cinemark": null
-          }
-        ]
-      },
-      {
         "titulo": "El Sonido Al Caer",
         "url": "https://multiplex.com.ar/peliculas/el-sonido-al-caer/",
         "imagen": "/posters/el-sonido-al-caer.jpg",
@@ -8103,6 +8084,25 @@
             "horario": "22:00",
             "formato": "COMFORT PLUS 2D Subtitulada",
             "df": "182-261-228579-20261129-5",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Tierra De Mi Padre",
+        "url": "https://multiplex.com.ar/peliculas/tierra-de-mi-padre/",
+        "imagen": "/posters/tierra-de-mi-padre.jpg",
+        "funciones": [
+          {
+            "horario": "14:30",
+            "formato": "2D Subtitulada",
+            "df": "182-240-228589-20261129-1",
+            "cinemark": null
+          },
+          {
+            "horario": "18:20",
+            "formato": "2D Subtitulada",
+            "df": "182-240-228591-20261129-1",
             "cinemark": null
           }
         ]
