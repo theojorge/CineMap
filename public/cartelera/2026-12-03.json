@@ -1,5 +1,1029 @@
 [
   {
+    "cadena": "Cinemark Hoyts",
+    "nombre": "Cinemark Palermo",
+    "slug": "cinemark-palermo",
+    "zona": "CABA",
+    "direccion": "Beruti 3399, Palermo",
+    "peliculas": [
+      {
+        "titulo": "¡BEHEMOTH!",
+        "url": "https://www.cinemark.com.ar/peliculas/behemoth",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "13:40",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167719, \"corporateFilmId\": \"114489\"}"
+          },
+          {
+            "horario": "16:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167720, \"corporateFilmId\": \"114489\"}"
+          },
+          {
+            "horario": "19:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167721, \"corporateFilmId\": \"114489\"}"
+          },
+          {
+            "horario": "22:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167722, \"corporateFilmId\": \"114489\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "Caballo Salvaje Nueve",
+        "url": "https://www.cinemark.com.ar/peliculas/caballo-salvaje-nueve",
+        "imagen": "/posters/caballo-salvaje-nueve.jpg",
+        "funciones": [
+          {
+            "horario": "17:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167728, \"corporateFilmId\": \"114045\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "Hechizo: bienvenidos a Hexe",
+        "url": "https://www.cinemark.com.ar/peliculas/hechizo-bienvenidos-a-hexe",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "12:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167741, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "15:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167739, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "17:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167740, \"corporateFilmId\": \"109342\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "La nueva Focker",
+        "url": "https://www.cinemark.com.ar/peliculas/la-nueva-focker",
+        "imagen": "/posters/la-nueva-focker.jpg",
+        "funciones": [
+          {
+            "horario": "12:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167733, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "14:50",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167734, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "17:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167735, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "19:50",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167736, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "22:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167737, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "22:50",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167738, \"corporateFilmId\": \"114312\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LA PSICÓPATA",
+        "url": "https://www.cinemark.com.ar/peliculas/la-psicopata",
+        "imagen": "/posters/la-psicopata.jpg",
+        "funciones": [
+          {
+            "horario": "12:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167992, \"corporateFilmId\": \"114490\"}"
+          },
+          {
+            "horario": "17:40",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167994, \"corporateFilmId\": \"114490\"}"
+          },
+          {
+            "horario": "23:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167996, \"corporateFilmId\": \"114490\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "Los Juegos del Hambre",
+        "url": "https://www.cinemark.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "12:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167744, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "12:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167750, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "13:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167753, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "15:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167742, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "15:50",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167751, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "16:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167754, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "18:40",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167743, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "19:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167752, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "22:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167757, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "23:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167756, \"corporateFilmId\": \"110814\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "ONE PIECE: DOBLE AVENTURA",
+        "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
+        "funciones": [
+          {
+            "horario": "20:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167458, \"corporateFilmId\": \"114373\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "PUEDES VERLO TODO",
+        "url": "https://www.cinemark.com.ar/peliculas/puedes-verlo-todo",
+        "imagen": "/posters/puedes-verlo-todo.jpg",
+        "funciones": [
+          {
+            "horario": "13:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167730, \"corporateFilmId\": \"114117\"}"
+          },
+          {
+            "horario": "17:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167731, \"corporateFilmId\": \"114117\"}"
+          },
+          {
+            "horario": "18:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167725, \"corporateFilmId\": \"114117\"}"
+          },
+          {
+            "horario": "21:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167732, \"corporateFilmId\": \"114117\"}"
+          },
+          {
+            "horario": "22:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167726, \"corporateFilmId\": \"114117\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "SERET 2026 EL ANILLO",
+        "url": "https://www.cinemark.com.ar/peliculas/seret-2026-el-anillo",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "20:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167407, \"corporateFilmId\": \"114330\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "SHAUN, EL CORDERO",
+        "url": "https://www.cinemark.com.ar/peliculas/shaun-el-cordero-el-monstruo-de-mossy-bottom",
+        "imagen": "/posters/shaun-el-cordero-el-monstruo-de-mossy-bottom.jpg",
+        "funciones": [
+          {
+            "horario": "13:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167723, \"corporateFilmId\": \"114118\"}"
+          },
+          {
+            "horario": "16:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167724, \"corporateFilmId\": \"114118\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
+        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "13:40",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167727, \"corporateFilmId\": \"114358\"}"
+          },
+          {
+            "horario": "22:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167451, \"corporateFilmId\": \"114358\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "Yo soy Rocky",
+        "url": "https://www.cinemark.com.ar/peliculas/yo-soy-rocky",
+        "imagen": "/posters/yo-soy-rocky.jpg",
+        "funciones": [
+          {
+            "horario": "14:50",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167993, \"corporateFilmId\": \"114052\"}"
+          },
+          {
+            "horario": "22:50",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167729, \"corporateFilmId\": \"114052\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "You Can See Everything",
+        "url": "https://cartelera.ar/pelicula/you-can-see-everything",
+        "imagen": "/posters/Ap8QwmKfSjYbWC4XIP8w9pdn72O.jpg",
+        "funciones": [
+          {
+            "horario": "13:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          },
+          {
+            "horario": "17:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          },
+          {
+            "horario": "18:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          },
+          {
+            "horario": "21:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          },
+          {
+            "horario": "22:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cinemark Hoyts",
+    "nombre": "Cinemark Malvinas Argentinas",
+    "slug": "cinemark-malvinas-argentinas",
+    "zona": "GBA Oeste",
+    "direccion": "Av. Pte. Illia 3770, Shopping Terrazas de Mayo",
+    "peliculas": [
+      {
+        "titulo": "El gato con sombrero",
+        "url": "https://www.cinemark.com.ar/peliculas/el-gato-con-sombrero",
+        "imagen": "/posters/el-gato-con-sombrero.jpg",
+        "funciones": [
+          {
+            "horario": "16:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158130, \"corporateFilmId\": \"110813\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "Hechizo: bienvenidos a Hexe",
+        "url": "https://www.cinemark.com.ar/peliculas/hechizo-bienvenidos-a-hexe",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "13:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158097, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "14:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158107, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "16:20",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158098, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "17:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158109, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "18:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158099, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "19:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158108, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "21:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158100, \"corporateFilmId\": \"109342\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "HERMANADOS",
+        "url": "https://www.cinemark.com.ar/peliculas/hermanados",
+        "imagen": "/posters/hermanados.jpg",
+        "funciones": [
+          {
+            "horario": "22:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158123, \"corporateFilmId\": \"114491\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "La nueva Focker",
+        "url": "https://www.cinemark.com.ar/peliculas/la-nueva-focker",
+        "imagen": "/posters/la-nueva-focker.jpg",
+        "funciones": [
+          {
+            "horario": "13:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158111, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "15:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158112, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "17:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158113, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "19:25",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158129, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "20:05",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158114, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "21:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158128, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "22:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158115, \"corporateFilmId\": \"114312\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LA PSICÓPATA",
+        "url": "https://www.cinemark.com.ar/peliculas/la-psicopata",
+        "imagen": "/posters/la-psicopata.jpg",
+        "funciones": [
+          {
+            "horario": "12:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158116, \"corporateFilmId\": \"114490\"}"
+          },
+          {
+            "horario": "15:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158117, \"corporateFilmId\": \"114490\"}"
+          },
+          {
+            "horario": "18:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158118, \"corporateFilmId\": \"114490\"}"
+          },
+          {
+            "horario": "20:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158119, \"corporateFilmId\": \"114490\"}"
+          },
+          {
+            "horario": "23:05",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158120, \"corporateFilmId\": \"114490\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "Los Juegos del Hambre",
+        "url": "https://www.cinemark.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "12:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158131, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "13:40",
+            "formato": "DBOX XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158094, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "13:40",
+            "formato": "XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158094, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "15:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158104, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "16:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158101, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "17:20",
+            "formato": "DBOX XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158095, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "17:20",
+            "formato": "XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158095, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "18:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158105, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "19:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158102, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "21:00",
+            "formato": "DBOX XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158096, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "21:00",
+            "formato": "XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158096, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "22:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158106, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "23:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158103, \"corporateFilmId\": \"110814\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "ONE PIECE: DOBLE AVENTURA",
+        "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
+        "funciones": [
+          {
+            "horario": "20:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158079, \"corporateFilmId\": \"114373\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "SHAUN, EL CORDERO",
+        "url": "https://www.cinemark.com.ar/peliculas/shaun-el-cordero-el-monstruo-de-mossy-bottom",
+        "imagen": "/posters/shaun-el-cordero-el-monstruo-de-mossy-bottom.jpg",
+        "funciones": [
+          {
+            "horario": "13:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158126, \"corporateFilmId\": \"114118\"}"
+          },
+          {
+            "horario": "15:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158125, \"corporateFilmId\": \"114118\"}"
+          },
+          {
+            "horario": "17:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158124, \"corporateFilmId\": \"114118\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
+        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "14:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158122, \"corporateFilmId\": \"114358\"}"
+          },
+          {
+            "horario": "18:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158121, \"corporateFilmId\": \"114358\"}"
+          },
+          {
+            "horario": "22:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158071, \"corporateFilmId\": \"114358\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "Yo soy Rocky",
+        "url": "https://www.cinemark.com.ar/peliculas/yo-soy-rocky",
+        "imagen": "/posters/yo-soy-rocky.jpg",
+        "funciones": [
+          {
+            "horario": "14:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158127, \"corporateFilmId\": \"114052\"}"
+          },
+          {
+            "horario": "22:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158110, \"corporateFilmId\": \"114052\"}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cinemark Hoyts",
+    "nombre": "Cinemark Tortugas",
+    "slug": "cinemark-tortugas",
+    "zona": "GBA Norte",
+    "direccion": "Ramal Pilar km 36,5, Tortuguitas TOM",
+    "peliculas": [
+      {
+        "titulo": "Hechizo: bienvenidos a Hexe",
+        "url": "https://www.cinemark.com.ar/peliculas/hechizo-bienvenidos-a-hexe",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "14:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133118, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "14:50",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133096, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "16:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133117, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "17:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133102, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "19:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133116, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "20:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133103, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "21:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133095, \"corporateFilmId\": \"109342\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "La nueva Focker",
+        "url": "https://www.cinemark.com.ar/peliculas/la-nueva-focker",
+        "imagen": "/posters/la-nueva-focker.jpg",
+        "funciones": [
+          {
+            "horario": "12:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133121, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "15:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133112, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "18:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133111, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "20:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133110, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "22:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133100, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "23:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133101, \"corporateFilmId\": \"114312\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LA PSICÓPATA",
+        "url": "https://www.cinemark.com.ar/peliculas/la-psicopata",
+        "imagen": "/posters/la-psicopata.jpg",
+        "funciones": [
+          {
+            "horario": "14:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133115, \"corporateFilmId\": \"114490\"}"
+          },
+          {
+            "horario": "17:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133114, \"corporateFilmId\": \"114490\"}"
+          },
+          {
+            "horario": "19:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133113, \"corporateFilmId\": \"114490\"}"
+          },
+          {
+            "horario": "22:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133105, \"corporateFilmId\": \"114490\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "Los Juegos del Hambre",
+        "url": "https://www.cinemark.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "12:40",
+            "formato": "DBOX XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133091, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "12:40",
+            "formato": "XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133091, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "13:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133109, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "15:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133108, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "15:00",
+            "formato": "DBOX 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133108, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "16:00",
+            "formato": "DBOX XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133092, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "16:00",
+            "formato": "XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133092, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "17:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133107, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "18:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133106, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "18:30",
+            "formato": "DBOX 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133106, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "19:20",
+            "formato": "DBOX XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133093, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "19:20",
+            "formato": "XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133093, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "21:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133098, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "22:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133097, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "22:10",
+            "formato": "DBOX 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133097, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "22:40",
+            "formato": "DBOX XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133094, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "22:40",
+            "formato": "XD 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133094, \"corporateFilmId\": \"110814\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "ONE PIECE: DOBLE AVENTURA",
+        "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
+        "funciones": [
+          {
+            "horario": "20:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133073, \"corporateFilmId\": \"114373\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "SHAUN, EL CORDERO",
+        "url": "https://www.cinemark.com.ar/peliculas/shaun-el-cordero-el-monstruo-de-mossy-bottom",
+        "imagen": "/posters/shaun-el-cordero-el-monstruo-de-mossy-bottom.jpg",
+        "funciones": [
+          {
+            "horario": "13:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133120, \"corporateFilmId\": \"114118\"}"
+          },
+          {
+            "horario": "15:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133119, \"corporateFilmId\": \"114118\"}"
+          },
+          {
+            "horario": "17:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133099, \"corporateFilmId\": \"114118\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
+        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "14:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133123, \"corporateFilmId\": \"114358\"}"
+          },
+          {
+            "horario": "18:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133122, \"corporateFilmId\": \"114358\"}"
+          },
+          {
+            "horario": "22:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133080, \"corporateFilmId\": \"114358\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "Yo soy Rocky",
+        "url": "https://www.cinemark.com.ar/peliculas/yo-soy-rocky",
+        "imagen": "/posters/yo-soy-rocky.jpg",
+        "funciones": [
+          {
+            "horario": "22:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133104, \"corporateFilmId\": \"114052\"}"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "cadena": "Cine Independiente",
     "nombre": "Cine Gaumont",
     "slug": "cine-gaumont",
@@ -55,6 +1079,47 @@
           {
             "horario": "18:00",
             "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Showcase",
+    "nombre": "IMAX Showcase Norte",
+    "slug": "imax-showcase-norte",
+    "zona": "GBA Norte",
+    "direccion": "Av. Ricardo Balbín 2550, Shopping Norcenter",
+    "peliculas": [
+      {
+        "titulo": "Los juegos del hambre: Amanecer en la cosecha",
+        "url": "https://cartelera.ar/pelicula/los-juegos-del-hambre-amanecer-en-la-cosecha",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "16:15",
+            "formato": "IMAX Subtitulada",
+            "df": null,
+            "cinemark": null
+          },
+          {
+            "horario": "22:35",
+            "formato": "IMAX Subtitulada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Las aventuras de Cliff Booth",
+        "url": "https://cartelera.ar/pelicula/las-aventuras-de-cliff-booth",
+        "imagen": "/posters/thX8Rs7nfgmPHfCgjoFuRovy49l.jpg",
+        "funciones": [
+          {
+            "horario": "19:40",
+            "formato": "IMAX Subtitulada",
             "df": null,
             "cinemark": null
           }
@@ -133,6 +1198,41 @@
         "funciones": [
           {
             "horario": "18:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cine Independiente",
+    "nombre": "MALBA Cine",
+    "slug": "malba-cine",
+    "zona": "CABA",
+    "direccion": "Av. Figueroa Alcorta 3415, Palermo",
+    "peliculas": [
+      {
+        "titulo": "Cerdos y acorazados",
+        "url": "https://cartelera.ar/pelicula/cerdos-y-acorazados",
+        "imagen": "/posters/zUJgHKs84sNvRZfhceRaMW89nuV.jpg",
+        "funciones": [
+          {
+            "horario": "19:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Intenciones de asesinato",
+        "url": "https://cartelera.ar/pelicula/intenciones-de-asesinato",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "21:00",
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": null
@@ -248,6 +1348,221 @@
   },
   {
     "cadena": "Cinemark Hoyts",
+    "nombre": "Caballito",
+    "slug": "cinemark-caballito",
+    "zona": "",
+    "direccion": "",
+    "peliculas": [
+      {
+        "titulo": "HECHIZO: BIENVENIDOS A HEXE",
+        "url": "https://www.cinemark.com.ar/peliculas/hechizo-bienvenidos-a-hexe",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "12:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95993, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "15:00",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95992, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "15:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95984, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "17:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95971, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "20:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95970, \"corporateFilmId\": \"109342\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LOS JUEGOS DEL HAMBRE: AMANECER",
+        "url": "https://www.cinemark.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "13:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95973, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "14:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95977, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "16:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95974, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "18:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95978, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "19:50",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95975, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "21:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95979, \"corporateFilmId\": \"110814\"}"
+          },
+          {
+            "horario": "22:50",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95976, \"corporateFilmId\": \"110814\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LA PSICÓPATA",
+        "url": "https://www.cinemark.com.ar/peliculas/la-psicopata",
+        "imagen": "/posters/la-psicopata.jpg",
+        "funciones": [
+          {
+            "horario": "13:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95981, \"corporateFilmId\": \"114490\"}"
+          },
+          {
+            "horario": "17:40",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95982, \"corporateFilmId\": \"114490\"}"
+          },
+          {
+            "horario": "23:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95983, \"corporateFilmId\": \"114490\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "SHAUN, EL CORDERO",
+        "url": "https://www.cinemark.com.ar/peliculas/shaun-el-cordero-el-monstruo-de-mossy-bottom",
+        "imagen": "/posters/shaun-el-cordero-el-monstruo-de-mossy-bottom.jpg",
+        "funciones": [
+          {
+            "horario": "13:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95966, \"corporateFilmId\": \"114118\"}"
+          },
+          {
+            "horario": "15:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95967, \"corporateFilmId\": \"114118\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LA NUEVA FOCKER",
+        "url": "https://www.cinemark.com.ar/peliculas/la-nueva-focker",
+        "imagen": "/posters/la-nueva-focker.jpg",
+        "funciones": [
+          {
+            "horario": "14:40",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95987, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "17:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95988, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "19:40",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95989, \"corporateFilmId\": \"114312\"}"
+          },
+          {
+            "horario": "22:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95990, \"corporateFilmId\": \"114312\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "PUEDES VERLO TODO",
+        "url": "https://www.cinemark.com.ar/peliculas/puedes-verlo-todo",
+        "imagen": "/posters/puedes-verlo-todo.jpg",
+        "funciones": [
+          {
+            "horario": "18:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95965, \"corporateFilmId\": \"114117\"}"
+          },
+          {
+            "horario": "22:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95972, \"corporateFilmId\": \"114117\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "YO SOY ROCKY",
+        "url": "https://www.cinemark.com.ar/peliculas/yo-soy-rocky",
+        "imagen": "/posters/yo-soy-rocky.jpg",
+        "funciones": [
+          {
+            "horario": "20:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95985, \"corporateFilmId\": \"114052\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
+        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "22:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95833, \"corporateFilmId\": \"114358\"}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cinemark Hoyts",
     "nombre": "Quilmes",
     "slug": "hoyts-quilmes",
     "zona": "",
@@ -289,47 +1604,6 @@
   },
   {
     "cadena": "Cinemark Hoyts",
-    "nombre": "DOT",
-    "slug": "hoyts-dot-baires",
-    "zona": "",
-    "direccion": "",
-    "peliculas": [
-      {
-        "titulo": "ONE PIECE: DOBLE AVENTURA",
-        "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "/posters/one-piece-doble-aventura.jpg",
-        "funciones": [
-          {
-            "horario": "20:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 111, \"sessionId\": 155677, \"corporateFilmId\": \"114373\"}"
-          }
-        ]
-      },
-      {
-        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
-        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "21:00",
-            "formato": "4D 2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 111, \"sessionId\": 155685, \"corporateFilmId\": \"114358\"}"
-          },
-          {
-            "horario": "22:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 111, \"sessionId\": 155684, \"corporateFilmId\": \"114358\"}"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "cadena": "Cinemark Hoyts",
     "nombre": "Puerto Madero",
     "slug": "cinemark-puerto-madero",
     "zona": "",
@@ -358,200 +1632,6 @@
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 730, \"sessionId\": 118594, \"corporateFilmId\": \"114358\"}"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "cadena": "Cinemark Hoyts",
-    "nombre": "Palermo",
-    "slug": "cinemark-palermo",
-    "zona": "",
-    "direccion": "",
-    "peliculas": [
-      {
-        "titulo": "ONE PIECE: DOBLE AVENTURA",
-        "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "/posters/one-piece-doble-aventura.jpg",
-        "funciones": [
-          {
-            "horario": "20:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167458, \"corporateFilmId\": \"114373\"}"
-          }
-        ]
-      },
-      {
-        "titulo": "SERET 2026 EL ANILLO",
-        "url": "https://www.cinemark.com.ar/peliculas/seret-2026-el-anillo",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "20:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167407, \"corporateFilmId\": \"114330\"}"
-          }
-        ]
-      },
-      {
-        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
-        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "22:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 167451, \"corporateFilmId\": \"114358\"}"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "cadena": "Cinemark Hoyts",
-    "nombre": "Malvinas Argentinas",
-    "slug": "cinemark-malvinas-argentinas",
-    "zona": "",
-    "direccion": "",
-    "peliculas": [
-      {
-        "titulo": "ONE PIECE: DOBLE AVENTURA",
-        "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "/posters/one-piece-doble-aventura.jpg",
-        "funciones": [
-          {
-            "horario": "20:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158079, \"corporateFilmId\": \"114373\"}"
-          }
-        ]
-      },
-      {
-        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
-        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "22:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158071, \"corporateFilmId\": \"114358\"}"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "cadena": "Cinemark Hoyts",
-    "nombre": "Moreno",
-    "slug": "hoyts-moreno",
-    "zona": "",
-    "direccion": "",
-    "peliculas": [
-      {
-        "titulo": "ONE PIECE: DOBLE AVENTURA",
-        "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "/posters/one-piece-doble-aventura.jpg",
-        "funciones": [
-          {
-            "horario": "20:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 110, \"sessionId\": 151384, \"corporateFilmId\": \"114373\"}"
-          }
-        ]
-      },
-      {
-        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
-        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "22:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 110, \"sessionId\": 151377, \"corporateFilmId\": \"114358\"}"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "cadena": "Cinemark Hoyts",
-    "nombre": "Tortugas",
-    "slug": "cinemark-tortugas",
-    "zona": "",
-    "direccion": "",
-    "peliculas": [
-      {
-        "titulo": "ONE PIECE: DOBLE AVENTURA",
-        "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "/posters/one-piece-doble-aventura.jpg",
-        "funciones": [
-          {
-            "horario": "20:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133073, \"corporateFilmId\": \"114373\"}"
-          }
-        ]
-      },
-      {
-        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
-        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "22:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 756, \"sessionId\": 133080, \"corporateFilmId\": \"114358\"}"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "cadena": "Cinemark Hoyts",
-    "nombre": "Temperley",
-    "slug": "hoyts-temperley",
-    "zona": "",
-    "direccion": "",
-    "peliculas": [
-      {
-        "titulo": "ONE PIECE: DOBLE AVENTURA",
-        "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
-        "imagen": "/posters/one-piece-doble-aventura.jpg",
-        "funciones": [
-          {
-            "horario": "20:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137380, \"corporateFilmId\": \"114373\"}"
-          }
-        ]
-      },
-      {
-        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
-        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "21:00",
-            "formato": "4D 2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137366, \"corporateFilmId\": \"114358\"}"
-          },
-          {
-            "horario": "22:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137367, \"corporateFilmId\": \"114358\"}"
           }
         ]
       }
@@ -600,8 +1680,8 @@
   },
   {
     "cadena": "Cinemark Hoyts",
-    "nombre": "Unicenter",
-    "slug": "hoyts-unicenter",
+    "nombre": "Moron",
+    "slug": "hoyts-moron",
     "zona": "",
     "direccion": "",
     "peliculas": [
@@ -614,7 +1694,7 @@
             "horario": "20:00",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260417, \"corporateFilmId\": \"114373\"}"
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137471, \"corporateFilmId\": \"114373\"}"
           }
         ]
       },
@@ -624,16 +1704,10 @@
         "imagen": "",
         "funciones": [
           {
-            "horario": "21:00",
-            "formato": "4D 2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260403, \"corporateFilmId\": \"114358\"}"
-          },
-          {
             "horario": "22:00",
-            "formato": "2D Subtitulada",
+            "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260404, \"corporateFilmId\": \"114358\"}"
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137472, \"corporateFilmId\": \"114358\"}"
           }
         ]
       }
@@ -676,8 +1750,8 @@
   },
   {
     "cadena": "Cinemark Hoyts",
-    "nombre": "Moron",
-    "slug": "hoyts-moron",
+    "nombre": "Unicenter",
+    "slug": "hoyts-unicenter",
     "zona": "",
     "direccion": "",
     "peliculas": [
@@ -690,7 +1764,89 @@
             "horario": "20:00",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137471, \"corporateFilmId\": \"114373\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260417, \"corporateFilmId\": \"114373\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
+        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "21:00",
+            "formato": "4D 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260403, \"corporateFilmId\": \"114358\"}"
+          },
+          {
+            "horario": "22:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260404, \"corporateFilmId\": \"114358\"}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cinemark Hoyts",
+    "nombre": "Temperley",
+    "slug": "hoyts-temperley",
+    "zona": "",
+    "direccion": "",
+    "peliculas": [
+      {
+        "titulo": "ONE PIECE: DOBLE AVENTURA",
+        "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
+        "funciones": [
+          {
+            "horario": "20:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137380, \"corporateFilmId\": \"114373\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
+        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "21:00",
+            "formato": "4D 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137366, \"corporateFilmId\": \"114358\"}"
+          },
+          {
+            "horario": "22:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137367, \"corporateFilmId\": \"114358\"}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cinemark Hoyts",
+    "nombre": "Moreno",
+    "slug": "hoyts-moreno",
+    "zona": "",
+    "direccion": "",
+    "peliculas": [
+      {
+        "titulo": "ONE PIECE: DOBLE AVENTURA",
+        "url": "https://www.cinemark.com.ar/peliculas/one-piece-doble-aventura",
+        "imagen": "/posters/one-piece-doble-aventura.jpg",
+        "funciones": [
+          {
+            "horario": "20:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 110, \"sessionId\": 151384, \"corporateFilmId\": \"114373\"}"
           }
         ]
       },
@@ -703,7 +1859,7 @@
             "horario": "22:00",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137472, \"corporateFilmId\": \"114358\"}"
+            "cinemark": "{\"cinemaId\": 110, \"sessionId\": 151377, \"corporateFilmId\": \"114358\"}"
           }
         ]
       }
@@ -711,8 +1867,8 @@
   },
   {
     "cadena": "Cinemark Hoyts",
-    "nombre": "Caballito",
-    "slug": "cinemark-caballito",
+    "nombre": "DOT",
+    "slug": "hoyts-dot-baires",
     "zona": "",
     "direccion": "",
     "peliculas": [
@@ -721,33 +1877,17 @@
         "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
         "imagen": "",
         "funciones": [
+          {
+            "horario": "21:00",
+            "formato": "4D 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 111, \"sessionId\": 155685, \"corporateFilmId\": \"114358\"}"
+          },
           {
             "horario": "22:00",
             "formato": "2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 734, \"sessionId\": 95833, \"corporateFilmId\": \"114358\"}"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "cadena": "Cinemark Hoyts",
-    "nombre": "San Justo",
-    "slug": "cinemark-san-justo",
-    "zona": "",
-    "direccion": "",
-    "peliculas": [
-      {
-        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
-        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "22:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 748, \"sessionId\": 96956, \"corporateFilmId\": \"114358\"}"
+            "cinemark": "{\"cinemaId\": 111, \"sessionId\": 155684, \"corporateFilmId\": \"114358\"}"
           }
         ]
       }
@@ -770,6 +1910,28 @@
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 739, \"sessionId\": 96557, \"corporateFilmId\": \"114358\"}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cinemark Hoyts",
+    "nombre": "San Justo",
+    "slug": "cinemark-san-justo",
+    "zona": "",
+    "direccion": "",
+    "peliculas": [
+      {
+        "titulo": "SPIDER-MAN: UN (NUEVO) NUEVO DÍA",
+        "url": "https://www.cinemark.com.ar/peliculas/spider-man-un-nuevo-nuevo-dia",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "22:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 748, \"sessionId\": 96956, \"corporateFilmId\": \"114358\"}"
           }
         ]
       }
@@ -800,6 +1962,394 @@
             "cinemark": null
           }
         ]
+      },
+      {
+        "titulo": "¡behemoth! Una Vida. En Piezas.",
+        "url": "https://multiplex.com.ar/peliculas/behemoth-una-vida-en-piezas/",
+        "imagen": "/posters/behemoth-una-vida-en-piezas.jpg",
+        "funciones": [
+          {
+            "horario": "13:00",
+            "formato": "2D Subtitulada",
+            "df": "182-274-228766-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "15:25",
+            "formato": "2D Subtitulada",
+            "df": "182-274-228776-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "17:50",
+            "formato": "2D Subtitulada",
+            "df": "182-274-228786-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "20:15",
+            "formato": "2D Subtitulada",
+            "df": "182-274-228796-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "22:15",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-274-228805-20261203-5",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Hermanados",
+        "url": "https://multiplex.com.ar/peliculas/hermanados/",
+        "imagen": "/posters/hermanados.jpg",
+        "funciones": [
+          {
+            "horario": "17:45",
+            "formato": "2D Doblada",
+            "df": "182-275-228789-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "La Pequeña Hermana",
+        "url": "https://multiplex.com.ar/peliculas/la-pequena-hermana/",
+        "imagen": "/posters/la-pequena-hermana.jpg",
+        "funciones": [
+          {
+            "horario": "22:40",
+            "formato": "2D Subtitulada",
+            "df": "182-276-228804-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "13:00",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-276-228767-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "17:00",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-276-228787-20261203-5",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "La Psicopata",
+        "url": "https://multiplex.com.ar/peliculas/la-psicopata/",
+        "imagen": "/posters/la-psicopata.jpg",
+        "funciones": [
+          {
+            "horario": "16:35",
+            "formato": "2D Subtitulada",
+            "df": "182-273-228808-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "20:25",
+            "formato": "2D Subtitulada",
+            "df": "182-273-228809-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Maltratada",
+        "url": "https://multiplex.com.ar/peliculas/maltratada/",
+        "imagen": "/posters/maltratada.jpg",
+        "funciones": [
+          {
+            "horario": "22:15",
+            "formato": "2D Doblada",
+            "df": "182-278-228807-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Shaun,el Cordero: El Monstruo De Mossy Bottom",
+        "url": "https://multiplex.com.ar/peliculas/shaunel-cordero-el-monstruo-de-mossy-bottom/",
+        "imagen": "/posters/shaun-el-cordero-el-monstruo-de-mossy-bottom.jpg",
+        "funciones": [
+          {
+            "horario": "14:50",
+            "formato": "2D Doblada",
+            "df": "182-277-228768-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:00",
+            "formato": "2D Doblada",
+            "df": "182-277-228779-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "18:40",
+            "formato": "2D Doblada",
+            "df": "182-277-228788-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Hechizo: Bienvenidos A Hexe",
+        "url": "https://multiplex.com.ar/peliculas/hechizo-bienvenidos-a-hexe/",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "14:00",
+            "formato": "COMFORT PLUS 2D Doblada",
+            "df": "182-264-228763-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "16:05",
+            "formato": "COMFORT PLUS 2D Doblada",
+            "df": "182-264-228773-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "18:10",
+            "formato": "COMFORT PLUS 2D Doblada",
+            "df": "182-264-228783-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "20:15",
+            "formato": "COMFORT PLUS 2D Doblada",
+            "df": "182-264-228791-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "13:00",
+            "formato": "4D + 3D Doblada",
+            "df": "182-264-228770-20261203-9",
+            "cinemark": null
+          },
+          {
+            "horario": "15:05",
+            "formato": "4D + 3D Doblada",
+            "df": "182-264-228780-20261203-9",
+            "cinemark": null
+          },
+          {
+            "horario": "17:10",
+            "formato": "4D + 3D Doblada",
+            "df": "182-264-228790-20261203-9",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "La Nueva Focker",
+        "url": "https://multiplex.com.ar/peliculas/la-nueva-focker/",
+        "imagen": "/posters/la-nueva-focker.jpg",
+        "funciones": [
+          {
+            "horario": "13:40",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-263-228762-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "15:50",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-263-228772-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "18:00",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-263-228782-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "20:10",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-263-228792-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "22:20",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-263-228801-20261203-5",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Puedes Verlo Todo",
+        "url": "https://multiplex.com.ar/peliculas/puedes-verlo-todo/",
+        "imagen": "/posters/puedes-verlo-todo.jpg",
+        "funciones": [
+          {
+            "horario": "13:45",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-257-228771-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "17:00",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-257-228781-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "19:10",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-257-228784-20261203-5",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "El Heroe De Berlin",
+        "url": "https://multiplex.com.ar/peliculas/el-heroe-de-berlin/",
+        "imagen": "/posters/el-heroe-de-berlin.jpg",
+        "funciones": [
+          {
+            "horario": "22:25",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-266-228800-20261203-5",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Los Juegos Del Hambre: Amanecer En La Cosecha",
+        "url": "https://multiplex.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha/",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "16:15",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-247-228774-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "22:20",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-247-228794-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "19:15",
+            "formato": "4D + 2D Subtitulada",
+            "df": "182-247-228810-20261203-10",
+            "cinemark": null
+          },
+          {
+            "horario": "19:45",
+            "formato": "2D + COMFORT PLUS Subtitulada",
+            "df": "182-247-228795-20261203-11",
+            "cinemark": null
+          },
+          {
+            "horario": "13:20",
+            "formato": "COMFORT PLUS 2D Doblada",
+            "df": "182-247-228764-20261203-5",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Yo Soy Rocky",
+        "url": "https://multiplex.com.ar/peliculas/yo-soy-rocky/",
+        "imagen": "/posters/yo-soy-rocky.jpg",
+        "funciones": [
+          {
+            "horario": "13:30",
+            "formato": "2D Subtitulada",
+            "df": "182-256-228769-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "19:45",
+            "formato": "2D Subtitulada",
+            "df": "182-256-228798-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Ebenezer: Los Fantasmas De Navidad",
+        "url": "https://multiplex.com.ar/peliculas/ebenezer-los-fantasmas-de-navidad/",
+        "imagen": "/posters/ebenezer-los-fantasmas-de-navidad.jpg",
+        "funciones": [
+          {
+            "horario": "22:30",
+            "formato": "2D Subtitulada",
+            "df": "182-248-228806-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Caballo Salvaje Nueve",
+        "url": "https://multiplex.com.ar/peliculas/caballo-salvaje-nueve/",
+        "imagen": "/posters/caballo-salvaje-nueve.jpg",
+        "funciones": [
+          {
+            "horario": "20:15",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-254-228793-20261203-5",
+            "cinemark": null
+          },
+          {
+            "horario": "13:00",
+            "formato": "2D + COMFORT PLUS Subtitulada",
+            "df": "182-254-228765-20261203-11",
+            "cinemark": null
+          },
+          {
+            "horario": "15:15",
+            "formato": "2D + COMFORT PLUS Subtitulada",
+            "df": "182-254-228775-20261203-11",
+            "cinemark": null
+          },
+          {
+            "horario": "17:30",
+            "formato": "2D + COMFORT PLUS Subtitulada",
+            "df": "182-254-228785-20261203-11",
+            "cinemark": null
+          },
+          {
+            "horario": "22:40",
+            "formato": "2D + COMFORT PLUS Subtitulada",
+            "df": "182-254-228803-20261203-11",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Tierra De Mi Padre",
+        "url": "https://multiplex.com.ar/peliculas/tierra-de-mi-padre/",
+        "imagen": "/posters/tierra-de-mi-padre.jpg",
+        "funciones": [
+          {
+            "horario": "15:15",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-240-228777-20261203-5",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Minotauro",
+        "url": "https://multiplex.com.ar/peliculas/minotauro/",
+        "imagen": "/posters/minotauro.jpg",
+        "funciones": [
+          {
+            "horario": "22:30",
+            "formato": "COMFORT PLUS 2D Subtitulada",
+            "df": "182-261-228802-20261203-5",
+            "cinemark": null
+          }
+        ]
       }
     ]
   },
@@ -822,9 +2372,214 @@
             "cinemark": null
           },
           {
+            "horario": "14:00",
+            "formato": "2D Doblada",
+            "df": "180-269-8770-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "17:00",
+            "formato": "2D Doblada",
+            "df": "180-269-8771-20261203-1",
+            "cinemark": null
+          },
+          {
             "horario": "22:20",
             "formato": "4D (2D) Doblada",
             "df": "180-269-8731-20261203-7",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "La Psicopata",
+        "url": "https://multiplex.com.ar/peliculas/la-psicopata/",
+        "imagen": "/posters/la-psicopata.jpg",
+        "funciones": [
+          {
+            "horario": "20:20",
+            "formato": "2D Doblada",
+            "df": "180-273-8763-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "22:30",
+            "formato": "2D Doblada",
+            "df": "180-273-8764-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Shaun,el Cordero: El Monstruo De Mossy Bottom",
+        "url": "https://multiplex.com.ar/peliculas/shaunel-cordero-el-monstruo-de-mossy-bottom/",
+        "imagen": "/posters/shaun-el-cordero-el-monstruo-de-mossy-bottom.jpg",
+        "funciones": [
+          {
+            "horario": "14:00",
+            "formato": "2D Doblada",
+            "df": "180-277-8760-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:10",
+            "formato": "2D Doblada",
+            "df": "180-277-8761-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Hechizo: Bienvenidos A Hexe",
+        "url": "https://multiplex.com.ar/peliculas/hechizo-bienvenidos-a-hexe/",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "13:50",
+            "formato": "2D Doblada",
+            "df": "180-264-8755-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:00",
+            "formato": "2D Doblada",
+            "df": "180-264-8756-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "18:10",
+            "formato": "2D Doblada",
+            "df": "180-264-8757-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "20:30",
+            "formato": "2D Doblada",
+            "df": "180-264-8758-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "12:20",
+            "formato": "4D (3D) Doblada",
+            "df": "180-264-8773-20261203-3",
+            "cinemark": null
+          },
+          {
+            "horario": "14:20",
+            "formato": "4D (3D) Doblada",
+            "df": "180-264-8774-20261203-3",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "La Nueva Focker",
+        "url": "https://multiplex.com.ar/peliculas/la-nueva-focker/",
+        "imagen": "/posters/la-nueva-focker.jpg",
+        "funciones": [
+          {
+            "horario": "14:00",
+            "formato": "2D Doblada",
+            "df": "180-263-8765-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:00",
+            "formato": "2D Doblada",
+            "df": "180-263-8766-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "18:10",
+            "formato": "2D Doblada",
+            "df": "180-263-8767-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "20:20",
+            "formato": "2D Doblada",
+            "df": "180-263-8768-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "22:45",
+            "formato": "2D Doblada",
+            "df": "180-263-8772-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Los Juegos Del Hambre: Amanecer En La Cosecha",
+        "url": "https://multiplex.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha/",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "22:30",
+            "formato": "2D Subtitulada",
+            "df": "180-247-8769-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "13:00",
+            "formato": "2D Doblada",
+            "df": "180-247-8751-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:00",
+            "formato": "2D Doblada",
+            "df": "180-247-8752-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "19:00",
+            "formato": "2D Doblada",
+            "df": "180-247-8753-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "22:00",
+            "formato": "2D Doblada",
+            "df": "180-247-8754-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:20",
+            "formato": "4D (2D) Doblada",
+            "df": "180-247-8775-20261203-7",
+            "cinemark": null
+          },
+          {
+            "horario": "19:20",
+            "formato": "4D (2D) Doblada",
+            "df": "180-247-8776-20261203-7",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Ebenezer: Los Fantasmas De Navidad",
+        "url": "https://multiplex.com.ar/peliculas/ebenezer-los-fantasmas-de-navidad/",
+        "imagen": "/posters/ebenezer-los-fantasmas-de-navidad.jpg",
+        "funciones": [
+          {
+            "horario": "18:00",
+            "formato": "2D Doblada",
+            "df": "180-248-8762-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Godzilla Minus Zero",
+        "url": "https://multiplex.com.ar/peliculas/godzilla-minus-zero/",
+        "imagen": "/posters/godzilla-minus-zero.jpg",
+        "funciones": [
+          {
+            "horario": "22:40",
+            "formato": "2D Doblada",
+            "df": "180-235-8759-20261203-1",
             "cinemark": null
           }
         ]
@@ -846,13 +2601,31 @@
           {
             "horario": "22:10",
             "formato": "2D Doblada",
-            "df": "184-269-10251-20261203-1",
+            "df": "184-269-10282-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "13:00",
+            "formato": "4D (2D) Doblada",
+            "df": "184-269-10283-20261203-7",
+            "cinemark": null
+          },
+          {
+            "horario": "16:00",
+            "formato": "4D (2D) Doblada",
+            "df": "184-269-10284-20261203-7",
             "cinemark": null
           },
           {
             "horario": "19:00",
             "formato": "4D (2D) Doblada",
-            "df": "184-269-10252-20261203-7",
+            "df": "184-269-10285-20261203-7",
+            "cinemark": null
+          },
+          {
+            "horario": "22:05",
+            "formato": "4D (2D) Doblada",
+            "df": "184-269-10286-20261203-7",
             "cinemark": null
           }
         ]
@@ -863,9 +2636,260 @@
         "imagen": "/posters/one-piece-doble-aventura.jpg",
         "funciones": [
           {
-            "horario": "20:00",
+            "horario": "15:10",
             "formato": "2D Doblada",
-            "df": "184-270-10265-20261203-1",
+            "df": "184-270-10293-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "17:35",
+            "formato": "2D Doblada",
+            "df": "184-270-10294-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Hermanados",
+        "url": "https://multiplex.com.ar/peliculas/hermanados/",
+        "imagen": "/posters/hermanados.jpg",
+        "funciones": [
+          {
+            "horario": "18:15",
+            "formato": "2D Doblada",
+            "df": "184-275-10306-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "La Psicopata",
+        "url": "https://multiplex.com.ar/peliculas/la-psicopata/",
+        "imagen": "/posters/la-psicopata.jpg",
+        "funciones": [
+          {
+            "horario": "13:05",
+            "formato": "2D Doblada",
+            "df": "184-273-10292-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "18:00",
+            "formato": "2D Doblada",
+            "df": "184-273-10280-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "22:45",
+            "formato": "2D Doblada",
+            "df": "184-273-10308-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Maltratada",
+        "url": "https://multiplex.com.ar/peliculas/maltratada/",
+        "imagen": "/posters/maltratada.jpg",
+        "funciones": [
+          {
+            "horario": "15:25",
+            "formato": "2D Doblada",
+            "df": "184-278-10297-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "21:35",
+            "formato": "2D Doblada",
+            "df": "184-278-10301-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Shaun,el Cordero: El Monstruo De Mossy Bottom",
+        "url": "https://multiplex.com.ar/peliculas/shaunel-cordero-el-monstruo-de-mossy-bottom/",
+        "imagen": "/posters/shaun-el-cordero-el-monstruo-de-mossy-bottom.jpg",
+        "funciones": [
+          {
+            "horario": "13:00",
+            "formato": "2D Doblada",
+            "df": "184-277-10303-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "14:45",
+            "formato": "2D Doblada",
+            "df": "184-277-10304-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:30",
+            "formato": "2D Doblada",
+            "df": "184-277-10305-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Hechizo: Bienvenidos A Hexe",
+        "url": "https://multiplex.com.ar/peliculas/hechizo-bienvenidos-a-hexe/",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "13:15",
+            "formato": "3D Doblada",
+            "df": "184-264-10287-20261203-2",
+            "cinemark": null
+          },
+          {
+            "horario": "15:25",
+            "formato": "3D Doblada",
+            "df": "184-264-10288-20261203-2",
+            "cinemark": null
+          },
+          {
+            "horario": "17:40",
+            "formato": "3D Doblada",
+            "df": "184-264-10289-20261203-2",
+            "cinemark": null
+          },
+          {
+            "horario": "19:55",
+            "formato": "3D Doblada",
+            "df": "184-264-10290-20261203-2",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "La Nueva Focker",
+        "url": "https://multiplex.com.ar/peliculas/la-nueva-focker/",
+        "imagen": "/posters/la-nueva-focker.jpg",
+        "funciones": [
+          {
+            "horario": "13:50",
+            "formato": "2D Doblada",
+            "df": "184-263-10278-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "15:55",
+            "formato": "2D Doblada",
+            "df": "184-263-10279-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "20:05",
+            "formato": "2D Doblada",
+            "df": "184-263-10281-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "23:10",
+            "formato": "2D Doblada",
+            "df": "184-263-10296-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Puedes Verlo Todo",
+        "url": "https://multiplex.com.ar/peliculas/puedes-verlo-todo/",
+        "imagen": "/posters/puedes-verlo-todo.jpg",
+        "funciones": [
+          {
+            "horario": "20:00",
+            "formato": "2D Subtitulada",
+            "df": "184-257-10295-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Los Juegos Del Hambre: Amanecer En La Cosecha",
+        "url": "https://multiplex.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha/",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "13:10",
+            "formato": "2D Doblada",
+            "df": "184-247-10309-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:10",
+            "formato": "2D Doblada",
+            "df": "184-247-10310-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "19:10",
+            "formato": "2D Doblada",
+            "df": "184-247-10311-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "22:10",
+            "formato": "2D Doblada",
+            "df": "184-247-10312-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Yo Soy Rocky",
+        "url": "https://multiplex.com.ar/peliculas/yo-soy-rocky/",
+        "imagen": "/posters/yo-soy-rocky.jpg",
+        "funciones": [
+          {
+            "horario": "20:15",
+            "formato": "2D Doblada",
+            "df": "184-256-10307-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Ebenezer: Los Fantasmas De Navidad",
+        "url": "https://multiplex.com.ar/peliculas/ebenezer-los-fantasmas-de-navidad/",
+        "imagen": "/posters/ebenezer-los-fantasmas-de-navidad.jpg",
+        "funciones": [
+          {
+            "horario": "16:55",
+            "formato": "2D Doblada",
+            "df": "184-248-10299-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "23:05",
+            "formato": "2D Doblada",
+            "df": "184-248-10302-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Godzilla Minus Zero",
+        "url": "https://multiplex.com.ar/peliculas/godzilla-minus-zero/",
+        "imagen": "/posters/godzilla-minus-zero.jpg",
+        "funciones": [
+          {
+            "horario": "13:00",
+            "formato": "2D Doblada",
+            "df": "184-235-10298-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "19:05",
+            "formato": "2D Doblada",
+            "df": "184-235-10300-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "22:10",
+            "formato": "2D Doblada",
+            "df": "184-235-10291-20261203-1",
             "cinemark": null
           }
         ]
@@ -885,15 +2909,326 @@
         "imagen": "/posters/spiderman-un-nuevo-nuevo-dia.jpg",
         "funciones": [
           {
+            "horario": "12:20",
+            "formato": "2D Doblada",
+            "df": "187-269-12648-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "15:20",
+            "formato": "2D Doblada",
+            "df": "187-269-12656-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "¡behemoth! Una Vida. En Piezas.",
+        "url": "https://multiplex.com.ar/peliculas/behemoth-una-vida-en-piezas/",
+        "imagen": "/posters/behemoth-una-vida-en-piezas.jpg",
+        "funciones": [
+          {
+            "horario": "12:50",
+            "formato": "2D Subtitulada",
+            "df": "187-274-12650-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "17:40",
+            "formato": "2D Subtitulada",
+            "df": "187-274-12671-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Hermanados",
+        "url": "https://multiplex.com.ar/peliculas/hermanados/",
+        "imagen": "/posters/hermanados.jpg",
+        "funciones": [
+          {
+            "horario": "18:20",
+            "formato": "2D Doblada",
+            "df": "187-275-12669-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "La Psicopata",
+        "url": "https://multiplex.com.ar/peliculas/la-psicopata/",
+        "imagen": "/posters/la-psicopata.jpg",
+        "funciones": [
+          {
+            "horario": "20:20",
+            "formato": "2D Doblada",
+            "df": "187-273-12678-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "23:10",
+            "formato": "2D Doblada",
+            "df": "187-273-12681-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Maltratada",
+        "url": "https://multiplex.com.ar/peliculas/maltratada/",
+        "imagen": "/posters/maltratada.jpg",
+        "funciones": [
+          {
+            "horario": "23:10",
+            "formato": "2D Doblada",
+            "df": "187-278-12684-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Hechizo: Bienvenidos A Hexe",
+        "url": "https://multiplex.com.ar/peliculas/hechizo-bienvenidos-a-hexe/",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "12:20",
+            "formato": "2D Doblada",
+            "df": "187-264-12644-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "13:00",
+            "formato": "2D Doblada",
+            "df": "187-264-12649-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "15:10",
+            "formato": "2D Doblada",
+            "df": "187-264-12657-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:40",
+            "formato": "2D Doblada",
+            "df": "187-264-12661-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "21:00",
+            "formato": "2D Doblada",
+            "df": "187-264-12674-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "14:30",
+            "formato": "3D Doblada",
+            "df": "187-264-12652-20261203-2",
+            "cinemark": null
+          },
+          {
+            "horario": "18:50",
+            "formato": "3D Doblada",
+            "df": "187-264-12665-20261203-2",
+            "cinemark": null
+          },
+          {
+            "horario": "12:00",
+            "formato": "4D (3D) Doblada",
+            "df": "187-264-12646-20261203-3",
+            "cinemark": null
+          },
+          {
+            "horario": "14:00",
+            "formato": "4D (3D) Doblada",
+            "df": "187-264-12654-20261203-3",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "La Nueva Focker",
+        "url": "https://multiplex.com.ar/peliculas/la-nueva-focker/",
+        "imagen": "/posters/la-nueva-focker.jpg",
+        "funciones": [
+          {
+            "horario": "13:30",
+            "formato": "PLATINUM 2D Subtitulada",
+            "df": "187-263-12651-20261203-4",
+            "cinemark": null
+          },
+          {
+            "horario": "15:40",
+            "formato": "PLATINUM 2D Subtitulada",
+            "df": "187-263-12659-20261203-4",
+            "cinemark": null
+          },
+          {
+            "horario": "17:50",
+            "formato": "PLATINUM 2D Subtitulada",
+            "df": "187-263-12672-20261203-4",
+            "cinemark": null
+          },
+          {
+            "horario": "20:00",
+            "formato": "PLATINUM 2D Subtitulada",
+            "df": "187-263-12679-20261203-4",
+            "cinemark": null
+          },
+          {
+            "horario": "22:10",
+            "formato": "PLATINUM 2D Subtitulada",
+            "df": "187-263-12687-20261203-4",
+            "cinemark": null
+          },
+          {
+            "horario": "14:10",
+            "formato": "2D Doblada",
+            "df": "187-263-12653-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:20",
+            "formato": "2D Doblada",
+            "df": "187-263-12662-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "18:30",
+            "formato": "2D Doblada",
+            "df": "187-263-12666-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "20:40",
+            "formato": "2D Doblada",
+            "df": "187-263-12675-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "22:50",
+            "formato": "2D Doblada",
+            "df": "187-263-12682-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Los Juegos Del Hambre: Amanecer En La Cosecha",
+        "url": "https://multiplex.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha/",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "20:10",
+            "formato": "2D Subtitulada",
+            "df": "187-247-12676-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "13:30",
+            "formato": "2D Doblada",
+            "df": "187-247-12643-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:30",
+            "formato": "2D Doblada",
+            "df": "187-247-12660-20261203-1",
+            "cinemark": null
+          },
+          {
             "horario": "19:30",
             "formato": "2D Doblada",
-            "df": "187-269-12623-20261203-1",
+            "df": "187-247-12673-20261203-1",
             "cinemark": null
           },
           {
             "horario": "22:30",
             "formato": "2D Doblada",
-            "df": "187-269-12624-20261203-1",
+            "df": "187-247-12680-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "16:00",
+            "formato": "4D (2D) Doblada",
+            "df": "187-247-12663-20261203-7",
+            "cinemark": null
+          },
+          {
+            "horario": "19:00",
+            "formato": "4D (2D) Doblada",
+            "df": "187-247-12667-20261203-7",
+            "cinemark": null
+          },
+          {
+            "horario": "22:00",
+            "formato": "4D (2D) Doblada",
+            "df": "187-247-12683-20261203-7",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Yo Soy Rocky",
+        "url": "https://multiplex.com.ar/peliculas/yo-soy-rocky/",
+        "imagen": "/posters/yo-soy-rocky.jpg",
+        "funciones": [
+          {
+            "horario": "19:50",
+            "formato": "2D Doblada",
+            "df": "187-256-12677-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "22:20",
+            "formato": "2D Doblada",
+            "df": "187-256-12685-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Ebenezer: Los Fantasmas De Navidad",
+        "url": "https://multiplex.com.ar/peliculas/ebenezer-los-fantasmas-de-navidad/",
+        "imagen": "/posters/ebenezer-los-fantasmas-de-navidad.jpg",
+        "funciones": [
+          {
+            "horario": "15:30",
+            "formato": "2D Doblada",
+            "df": "187-248-12658-20261203-1",
+            "cinemark": null
+          },
+          {
+            "horario": "22:20",
+            "formato": "2D Doblada",
+            "df": "187-248-12686-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "El Gato Con Sombrero",
+        "url": "https://multiplex.com.ar/peliculas/el-gato-con-sombrero/",
+        "imagen": "/posters/el-gato-con-sombrero.jpg",
+        "funciones": [
+          {
+            "horario": "12:05",
+            "formato": "2D Doblada",
+            "df": "187-243-12645-20261203-1",
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Caballo Salvaje Nueve",
+        "url": "https://multiplex.com.ar/peliculas/caballo-salvaje-nueve/",
+        "imagen": "/posters/caballo-salvaje-nueve.jpg",
+        "funciones": [
+          {
+            "horario": "17:20",
+            "formato": "2D Subtitulada",
+            "df": "187-254-12670-20261203-1",
             "cinemark": null
           }
         ]
