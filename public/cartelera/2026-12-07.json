@@ -925,7 +925,7 @@
             "horario": "17:00",
             "formato": "2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260714, \"corporateFilmId\": \"114490\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261032, \"corporateFilmId\": \"114490\"}"
           },
           {
             "horario": "19:50",
@@ -1210,6 +1210,12 @@
             "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260710, \"corporateFilmId\": \"114358\"}"
           },
           {
+            "horario": "16:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261034, \"corporateFilmId\": \"114358\"}"
+          },
+          {
             "horario": "21:00",
             "formato": "4D 2D Doblada",
             "df": null,
@@ -1233,12 +1239,6 @@
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260688, \"corporateFilmId\": \"114052\"}"
-          },
-          {
-            "horario": "17:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260689, \"corporateFilmId\": \"114052\"}"
           },
           {
             "horario": "19:45",
@@ -2581,14 +2581,14 @@
       },
       {
         "titulo": "Hermanados",
-        "url": "https://cartelera.ar/pelicula/hermanados",
+        "url": "https://www.cinemark.com.ar/peliculas/hermanados",
         "imagen": "/posters/hermanados.jpg",
         "funciones": [
           {
             "horario": "22:20",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": null
+            "cinemark": "{\"cinemaId\": 103, \"sessionId\": 190802, \"corporateFilmId\": \"114491\"}"
           }
         ]
       },
@@ -2750,12 +2750,6 @@
             "cinemark": "{\"cinemaId\": 103, \"sessionId\": 190896, \"corporateFilmId\": \"110814\"}"
           },
           {
-            "horario": "17:50",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 103, \"sessionId\": 190908, \"corporateFilmId\": \"110814\"}"
-          },
-          {
             "horario": "18:40",
             "formato": "2D Doblada",
             "df": null,
@@ -2884,6 +2878,12 @@
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 103, \"sessionId\": 190792, \"corporateFilmId\": \"114358\"}"
+          },
+          {
+            "horario": "17:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 103, \"sessionId\": 191063, \"corporateFilmId\": \"114358\"}"
           },
           {
             "horario": "22:00",
@@ -3865,12 +3865,6 @@
             "cinemark": "{\"cinemaId\": 102, \"sessionId\": 187454, \"corporateFilmId\": \"110814\"}"
           },
           {
-            "horario": "18:20",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 187459, \"corporateFilmId\": \"110814\"}"
-          },
-          {
             "horario": "19:35",
             "formato": "2D Doblada",
             "df": null,
@@ -3944,6 +3938,12 @@
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 102, \"sessionId\": 187458, \"corporateFilmId\": \"114358\"}"
+          },
+          {
+            "horario": "18:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 187695, \"corporateFilmId\": \"114358\"}"
           },
           {
             "horario": "21:00",
@@ -5695,19 +5695,6 @@
         ]
       },
       {
-        "titulo": "Winnipeg: El barco de la esperanza",
-        "url": "https://cartelera.ar/pelicula/winnipeg-el-barco-de-la-esperanza",
-        "imagen": "/posters/kbyVwqt7QRW40YQJdMdBRka89Z4.jpg",
-        "funciones": [
-          {
-            "horario": "18:15",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
         "titulo": "Recen por mí: la historia de Francisco",
         "url": "https://cartelera.ar/pelicula/recen-por-mi-la-historia-de-francisco",
         "imagen": "/posters/recen-por-mi-la-historia-de-francisco.jpg",
@@ -6744,31 +6731,6 @@
             "cinemark": null
           }
         ]
-      },
-      {
-        "titulo": "Shaun, el cordero: El monstruo de Mossy Bottom",
-        "url": "https://cartelera.ar/pelicula/shaun-el-cordero-el-monstruo-de-mossy-bottom",
-        "imagen": "/posters/shaun-el-cordero-el-monstruo-de-mossy-bottom.jpg",
-        "funciones": [
-          {
-            "horario": "14:05",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          },
-          {
-            "horario": "15:40",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          },
-          {
-            "horario": "17:40",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
       }
     ]
   },
@@ -6799,25 +6761,6 @@
         "funciones": [
           {
             "horario": "14:50",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "La vida es así",
-        "url": "https://cartelera.ar/pelicula/la-vida-es-asi",
-        "imagen": "/posters/qvaD0vZ78w3hFuEBGyhpEkmHUOS.jpg",
-        "funciones": [
-          {
-            "horario": "16:30",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          },
-          {
-            "horario": "19:10",
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": null

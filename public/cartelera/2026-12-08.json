@@ -925,7 +925,7 @@
             "horario": "17:00",
             "formato": "2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260775, \"corporateFilmId\": \"114490\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261030, \"corporateFilmId\": \"114490\"}"
           },
           {
             "horario": "19:50",
@@ -1210,6 +1210,12 @@
             "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260771, \"corporateFilmId\": \"114358\"}"
           },
           {
+            "horario": "16:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261020, \"corporateFilmId\": \"114358\"}"
+          },
+          {
             "horario": "21:00",
             "formato": "4D 2D Doblada",
             "df": null,
@@ -1233,12 +1239,6 @@
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260749, \"corporateFilmId\": \"114052\"}"
-          },
-          {
-            "horario": "17:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260750, \"corporateFilmId\": \"114052\"}"
           },
           {
             "horario": "19:45",
@@ -2581,14 +2581,14 @@
       },
       {
         "titulo": "Hermanados",
-        "url": "https://cartelera.ar/pelicula/hermanados",
+        "url": "https://www.cinemark.com.ar/peliculas/hermanados",
         "imagen": "/posters/hermanados.jpg",
         "funciones": [
           {
             "horario": "22:20",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": null
+            "cinemark": "{\"cinemaId\": 103, \"sessionId\": 190821, \"corporateFilmId\": \"114491\"}"
           }
         ]
       },
@@ -2750,12 +2750,6 @@
             "cinemark": "{\"cinemaId\": 103, \"sessionId\": 190911, \"corporateFilmId\": \"110814\"}"
           },
           {
-            "horario": "17:50",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 103, \"sessionId\": 190923, \"corporateFilmId\": \"110814\"}"
-          },
-          {
             "horario": "18:40",
             "formato": "2D Doblada",
             "df": null,
@@ -2884,6 +2878,12 @@
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 103, \"sessionId\": 190811, \"corporateFilmId\": \"114358\"}"
+          },
+          {
+            "horario": "17:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 103, \"sessionId\": 191064, \"corporateFilmId\": \"114358\"}"
           },
           {
             "horario": "22:00",
@@ -3865,12 +3865,6 @@
             "cinemark": "{\"cinemaId\": 102, \"sessionId\": 187498, \"corporateFilmId\": \"110814\"}"
           },
           {
-            "horario": "18:20",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 187503, \"corporateFilmId\": \"110814\"}"
-          },
-          {
             "horario": "19:35",
             "formato": "2D Doblada",
             "df": null,
@@ -3944,6 +3938,12 @@
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 102, \"sessionId\": 187502, \"corporateFilmId\": \"114358\"}"
+          },
+          {
+            "horario": "18:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 187690, \"corporateFilmId\": \"114358\"}"
           },
           {
             "horario": "21:00",
@@ -5299,158 +5299,6 @@
     ]
   },
   {
-    "cadena": "Cine Independiente",
-    "nombre": "Cine Gaumont",
-    "slug": "cine-gaumont",
-    "zona": "CABA",
-    "direccion": "Av. Rivadavia 1635, Congreso",
-    "peliculas": [
-      {
-        "titulo": "Prince of Persia: Las arenas del tiempo",
-        "url": "https://cartelera.ar/pelicula/prince-of-persia-las-arenas-del-tiempo",
-        "imagen": "/posters/vhATwS2BVbVvu5ltv8F1aodLTPE.jpg",
-        "funciones": [
-          {
-            "horario": "18:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "La cena",
-        "url": "https://cartelera.ar/pelicula/la-cena",
-        "imagen": "/posters/fyWqPumuqXk32OICtKV58gFfIoq.jpg",
-        "funciones": [
-          {
-            "horario": "14:45",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "Quiero Tu Sexo",
-        "url": "https://cartelera.ar/pelicula/quiero-tu-sexo",
-        "imagen": "/posters/aMFx35t0T61S1ILDZrycPFRu95u.jpg",
-        "funciones": [
-          {
-            "horario": "22:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "Annemarie",
-        "url": "https://cartelera.ar/pelicula/annemarie",
-        "imagen": "/posters/uQLnV6G5fxWcjWvFs1igin3YykH.jpg",
-        "funciones": [
-          {
-            "horario": "14:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "Tiempos de ilusión (Juste une illusion)",
-        "url": "https://cartelera.ar/pelicula/tiempos-de-ilusion-juste-une-illusion",
-        "imagen": "/posters/eWPq3wSvJEMakESTXzaBECUNBYr.jpg",
-        "funciones": [
-          {
-            "horario": "15:40",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "4 historias increíbles",
-        "url": "https://cartelera.ar/pelicula/4-historias-increibles",
-        "imagen": "/posters/sziY5fb814jqmmClq5CUmfeb1dA.jpg",
-        "funciones": [
-          {
-            "horario": "14:30",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "Museo de la subversión",
-        "url": "https://cartelera.ar/pelicula/museo-de-la-subversion",
-        "imagen": "/posters/7pQOiHXrhhaC9cJmAtlbSvQcUQw.jpg",
-        "funciones": [
-          {
-            "horario": "20:30",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "Recen por mí: la historia de Francisco",
-        "url": "https://cartelera.ar/pelicula/recen-por-mi-la-historia-de-francisco",
-        "imagen": "/posters/recen-por-mi-la-historia-de-francisco.jpg",
-        "funciones": [
-          {
-            "horario": "17:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "Maltratada",
-        "url": "https://cartelera.ar/pelicula/maltratada",
-        "imagen": "/posters/maltratada.jpg",
-        "funciones": [
-          {
-            "horario": "21:30",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "Hermanados",
-        "url": "https://cartelera.ar/pelicula/hermanados",
-        "imagen": "/posters/hermanados.jpg",
-        "funciones": [
-          {
-            "horario": "19:30",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "Semana de Cannes en Cine Gaumont 2026 - FJORD",
-        "url": "https://cartelera.ar/pelicula/semana-de-cannes-en-cine-gaumont-2026-fjord",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "20:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      }
-    ]
-  },
-  {
     "cadena": "Cinemark Hoyts",
     "nombre": "Cinemark Puerto Madero",
     "slug": "cinemark-puerto-madero",
@@ -5727,6 +5575,158 @@
         "funciones": [
           {
             "horario": "19:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cine Independiente",
+    "nombre": "Cine Gaumont",
+    "slug": "cine-gaumont",
+    "zona": "CABA",
+    "direccion": "Av. Rivadavia 1635, Congreso",
+    "peliculas": [
+      {
+        "titulo": "Prince of Persia: Las arenas del tiempo",
+        "url": "https://cartelera.ar/pelicula/prince-of-persia-las-arenas-del-tiempo",
+        "imagen": "/posters/vhATwS2BVbVvu5ltv8F1aodLTPE.jpg",
+        "funciones": [
+          {
+            "horario": "18:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "La cena",
+        "url": "https://cartelera.ar/pelicula/la-cena",
+        "imagen": "/posters/fyWqPumuqXk32OICtKV58gFfIoq.jpg",
+        "funciones": [
+          {
+            "horario": "14:45",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Quiero Tu Sexo",
+        "url": "https://cartelera.ar/pelicula/quiero-tu-sexo",
+        "imagen": "/posters/aMFx35t0T61S1ILDZrycPFRu95u.jpg",
+        "funciones": [
+          {
+            "horario": "22:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Annemarie",
+        "url": "https://cartelera.ar/pelicula/annemarie",
+        "imagen": "/posters/uQLnV6G5fxWcjWvFs1igin3YykH.jpg",
+        "funciones": [
+          {
+            "horario": "14:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Tiempos de ilusión (Juste une illusion)",
+        "url": "https://cartelera.ar/pelicula/tiempos-de-ilusion-juste-une-illusion",
+        "imagen": "/posters/eWPq3wSvJEMakESTXzaBECUNBYr.jpg",
+        "funciones": [
+          {
+            "horario": "15:40",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "4 historias increíbles",
+        "url": "https://cartelera.ar/pelicula/4-historias-increibles",
+        "imagen": "/posters/sziY5fb814jqmmClq5CUmfeb1dA.jpg",
+        "funciones": [
+          {
+            "horario": "14:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Museo de la subversión",
+        "url": "https://cartelera.ar/pelicula/museo-de-la-subversion",
+        "imagen": "/posters/7pQOiHXrhhaC9cJmAtlbSvQcUQw.jpg",
+        "funciones": [
+          {
+            "horario": "20:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Recen por mí: la historia de Francisco",
+        "url": "https://cartelera.ar/pelicula/recen-por-mi-la-historia-de-francisco",
+        "imagen": "/posters/recen-por-mi-la-historia-de-francisco.jpg",
+        "funciones": [
+          {
+            "horario": "17:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Maltratada",
+        "url": "https://cartelera.ar/pelicula/maltratada",
+        "imagen": "/posters/maltratada.jpg",
+        "funciones": [
+          {
+            "horario": "21:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Hermanados",
+        "url": "https://cartelera.ar/pelicula/hermanados",
+        "imagen": "/posters/hermanados.jpg",
+        "funciones": [
+          {
+            "horario": "19:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": null
+          }
+        ]
+      },
+      {
+        "titulo": "Semana de Cannes en Cine Gaumont 2026 - LA BOLA NEGRA",
+        "url": "https://cartelera.ar/pelicula/semana-de-cannes-en-cine-gaumont-2026-la-bola-negra",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "20:00",
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": null
@@ -6718,31 +6718,6 @@
             "cinemark": null
           }
         ]
-      },
-      {
-        "titulo": "Shaun, el cordero: El monstruo de Mossy Bottom",
-        "url": "https://cartelera.ar/pelicula/shaun-el-cordero-el-monstruo-de-mossy-bottom",
-        "imagen": "/posters/shaun-el-cordero-el-monstruo-de-mossy-bottom.jpg",
-        "funciones": [
-          {
-            "horario": "14:05",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          },
-          {
-            "horario": "15:40",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          },
-          {
-            "horario": "17:40",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
       }
     ]
   },
@@ -6773,25 +6748,6 @@
         "funciones": [
           {
             "horario": "14:50",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          }
-        ]
-      },
-      {
-        "titulo": "La vida es así",
-        "url": "https://cartelera.ar/pelicula/la-vida-es-asi",
-        "imagen": "/posters/qvaD0vZ78w3hFuEBGyhpEkmHUOS.jpg",
-        "funciones": [
-          {
-            "horario": "16:30",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          },
-          {
-            "horario": "19:10",
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": null
