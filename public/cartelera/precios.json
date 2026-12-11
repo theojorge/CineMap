@@ -13,6 +13,24 @@
         }
       }
     },
+    "cine-cosmos": {
+      "cadena": "Cine Independiente",
+      "nombre": "Cine Cosmos",
+      "formatos": {
+        "2d subtitulada": {
+          "formato": "2D Subtitulada",
+          "precio_general": null,
+          "precio_jubilado": null,
+          "precio_menor": null
+        },
+        "2d doblada": {
+          "formato": "2D Doblada",
+          "precio_general": null,
+          "precio_jubilado": null,
+          "precio_menor": null
+        }
+      }
+    },
     "cine-gaumont": {
       "cadena": "Cine Independiente",
       "nombre": "Cine Gaumont",
@@ -811,6 +829,12 @@
         },
         "3d iv doblada": {
           "formato": "3D IV Doblada",
+          "precio_general": null,
+          "precio_jubilado": null,
+          "precio_menor": null
+        },
+        "3d iv subtitulada": {
+          "formato": "3D IV Subtitulada",
           "precio_general": null,
           "precio_jubilado": null,
           "precio_menor": null
@@ -1651,24 +1675,6 @@
         },
         "infinity vision 3d doblada": {
           "formato": "INFINITY VISION 3D Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        }
-      }
-    },
-    "cine-cosmos": {
-      "cadena": "Cine Independiente",
-      "nombre": "Cine Cosmos",
-      "formatos": {
-        "2d subtitulada": {
-          "formato": "2D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "2d doblada": {
-          "formato": "2D Doblada",
           "precio_general": null,
           "precio_jubilado": null,
           "precio_menor": null
