@@ -2591,143 +2591,6 @@
   },
   {
     "cadena": "Cinemark Hoyts",
-    "nombre": "Soleil",
-    "slug": "cinemark-soleil",
-    "zona": "",
-    "direccion": "",
-    "peliculas": [
-      {
-        "titulo": "AVENGERS: DOOMSDAY",
-        "url": "https://www.cinemark.com.ar/peliculas/avengers-doomsday",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "11:00",
-            "formato": "2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97123, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "12:20",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 96782, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "12:50",
-            "formato": "3D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94588, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "14:00",
-            "formato": "2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94403, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "14:30",
-            "formato": "2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97124, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "15:00",
-            "formato": "3D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94398, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "15:50",
-            "formato": "3D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 96783, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "16:20",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94589, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "17:30",
-            "formato": "2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94404, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "18:00",
-            "formato": "2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97125, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "18:30",
-            "formato": "3D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94399, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "19:10",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 96784, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "19:50",
-            "formato": "3D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94590, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "21:00",
-            "formato": "2D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94405, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "21:30",
-            "formato": "2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97126, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "22:00",
-            "formato": "3D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94400, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "22:30",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 96785, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "23:20",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94591, \"corporateFilmId\": \"109355\"}"
-          }
-        ]
-      },
-      {
-        "titulo": "DUNA: PARTE TRES",
-        "url": "https://www.cinemark.com.ar/peliculas/duna-parte-tres",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "22:30",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 95463, \"corporateFilmId\": \"112486\"}"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "cadena": "Cinemark Hoyts",
     "nombre": "Tortugas",
     "slug": "cinemark-tortugas",
     "zona": "",
@@ -4424,6 +4287,137 @@
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": "{\"cinemaId\": 733, \"sessionId\": 166120, \"corporateFilmId\": \"112486\"}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cinemark Hoyts",
+    "nombre": "Soleil",
+    "slug": "cinemark-soleil",
+    "zona": "",
+    "direccion": "",
+    "peliculas": [
+      {
+        "titulo": "AVENGERS: DOOMSDAY",
+        "url": "https://www.cinemark.com.ar/peliculas/avengers-doomsday",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "12:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 96782, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "12:50",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94588, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "14:00",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94403, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "14:30",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97124, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "15:00",
+            "formato": "3D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94398, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "15:50",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 96783, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "16:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94589, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "17:30",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94404, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "18:00",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97125, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "18:30",
+            "formato": "3D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94399, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "19:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 96784, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "19:50",
+            "formato": "3D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94590, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "21:00",
+            "formato": "2D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94405, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "21:30",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97126, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "22:00",
+            "formato": "3D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94400, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "22:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 96785, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "23:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94591, \"corporateFilmId\": \"109355\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "DUNA: PARTE TRES",
+        "url": "https://www.cinemark.com.ar/peliculas/duna-parte-tres",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "22:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 95463, \"corporateFilmId\": \"112486\"}"
           }
         ]
       }
