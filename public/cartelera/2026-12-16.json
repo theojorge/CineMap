@@ -732,12 +732,6 @@
             "cinemark": null
           },
           {
-            "horario": "21:05",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          },
-          {
             "horario": "22:40",
             "formato": "2D Subtitulada",
             "df": null,
@@ -1055,20 +1049,8 @@
         "imagen": "/posters/10441-duna-parte-tres.jpg",
         "funciones": [
           {
-            "horario": "14:10",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          },
-          {
             "horario": "16:20",
             "formato": "2D Doblada",
-            "df": null,
-            "cinemark": null
-          },
-          {
-            "horario": "17:20",
-            "formato": "2D Subtitulada",
             "df": null,
             "cinemark": null
           },
@@ -1080,18 +1062,6 @@
           },
           {
             "horario": "19:30",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          },
-          {
-            "horario": "20:30",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": null
-          },
-          {
-            "horario": "21:30",
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": null
@@ -1288,8 +1258,8 @@
         ]
       },
       {
-        "titulo": "Festival Caligari Diciembre 2026 - Stalker",
-        "url": "https://cartelera.ar/pelicula/festival-caligari-diciembre-2026-stalker",
+        "titulo": "Festival Caligari Diciembre 2026 - ¡que Bello Es Vivir!",
+        "url": "https://cartelera.ar/pelicula/festival-caligari-diciembre-2026-que-bello-es-vivir",
         "imagen": "",
         "funciones": [
           {
@@ -1882,8 +1852,8 @@
   },
   {
     "cadena": "Cinemark Hoyts",
-    "nombre": "Moron",
-    "slug": "hoyts-moron",
+    "nombre": "Unicenter",
+    "slug": "hoyts-unicenter",
     "zona": "",
     "direccion": "",
     "peliculas": [
@@ -1894,249 +1864,508 @@
         "funciones": [
           {
             "horario": "00:00",
-            "formato": "DBOX 3D Doblada",
+            "formato": "DBOX 3D IV Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135069, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255023, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "00:00",
-            "formato": "3D Doblada",
+            "formato": "3D IV Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135069, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255023, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "00:00",
+            "formato": "PREMIER 2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255662, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "00:10",
+            "formato": "4D 3D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255019, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "00:15",
-            "formato": "2D Subtitulada",
+            "formato": "PREMIER 2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135070, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255664, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "00:15",
+            "formato": "2D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255024, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "00:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260867, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "00:30",
-            "formato": "3D Subtitulada",
+            "formato": "DBOX 2D IV Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135068, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255022, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "00:30",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255022, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "00:40",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137929, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260436, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "00:45",
+            "formato": "3D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255020, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "00:50",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137930, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "01:00",
-            "formato": "DBOX 2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135067, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "01:00",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135067, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255628, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "01:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260869, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "01:10",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138203, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 257024, \"corporateFilmId\": \"109355\"}"
           },
           {
-            "horario": "01:35",
+            "horario": "01:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260868, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "01:30",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138204, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261345, \"corporateFilmId\": \"109355\"}"
           },
           {
-            "horario": "12:10",
+            "horario": "01:40",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261346, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "01:50",
             "formato": "DBOX 2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135071, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261344, \"corporateFilmId\": \"109355\"}"
           },
           {
-            "horario": "12:10",
+            "horario": "01:50",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135071, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261344, \"corporateFilmId\": \"109355\"}"
           },
           {
-            "horario": "12:30",
+            "horario": "10:30",
+            "formato": "PREMIER 2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255742, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "10:30",
+            "formato": "2D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255040, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "10:50",
+            "formato": "3D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255030, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "11:15",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137939, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260870, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "11:30",
+            "formato": "4D 3D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255026, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "11:30",
+            "formato": "DBOX 3D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255039, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "11:30",
+            "formato": "3D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255039, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "11:30",
+            "formato": "PREMIER 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255739, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "11:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255747, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "12:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261487, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "12:15",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261406, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "12:50",
-            "formato": "2D Doblada",
+            "formato": "DBOX 2D IV Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135074, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255035, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "12:50",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255035, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "13:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260871, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "13:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 259965, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "14:00",
-            "formato": "3D Doblada",
+            "formato": "PREMIER 2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135078, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255741, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "14:00",
+            "formato": "2D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255045, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "14:20",
+            "formato": "3D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255031, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "14:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261392, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "14:45",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137935, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260872, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "15:00",
-            "formato": "DBOX 3D Doblada",
+            "formato": "4D 3D IV Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135082, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255025, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "15:00",
-            "formato": "3D Doblada",
+            "formato": "DBOX 3D IV Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135082, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255041, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "15:00",
+            "formato": "3D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255041, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "15:00",
+            "formato": "PREMIER 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255740, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "15:20",
+            "formato": "3D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255750, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "15:30",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138233, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261488, \"corporateFilmId\": \"109355\"}"
           },
           {
-            "horario": "15:40",
-            "formato": "DBOX 2D Doblada",
+            "horario": "15:45",
+            "formato": "2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135075, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261407, \"corporateFilmId\": \"109355\"}"
           },
           {
-            "horario": "15:40",
-            "formato": "2D Doblada",
+            "horario": "16:15",
+            "formato": "2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135075, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "16:00",
-            "formato": "3D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137940, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260875, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "16:20",
-            "formato": "2D Doblada",
+            "formato": "DBOX 2D IV Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135086, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255036, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "16:20",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255036, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "17:00",
+            "formato": "3D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 259966, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "17:30",
-            "formato": "3D Doblada",
+            "formato": "PREMIER 2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135079, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255746, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "17:30",
+            "formato": "2D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255046, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "17:50",
+            "formato": "3D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255032, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "18:00",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137936, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261394, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "18:15",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260873, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "18:30",
-            "formato": "DBOX 3D Doblada",
+            "formato": "4D 3D IV Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135083, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255027, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "18:30",
-            "formato": "3D Doblada",
+            "formato": "DBOX 3D IV Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135083, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255042, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "18:30",
+            "formato": "3D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255042, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "18:30",
+            "formato": "PREMIER 2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255745, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "18:50",
-            "formato": "2D Doblada",
+            "formato": "3D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138234, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255749, \"corporateFilmId\": \"109355\"}"
           },
           {
-            "horario": "19:10",
-            "formato": "DBOX 2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135076, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "19:10",
+            "horario": "19:00",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135076, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261489, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "19:15",
-            "formato": "2D Doblada",
+            "formato": "2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137941, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261408, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "19:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260876, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "19:50",
+            "formato": "DBOX 2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255037, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "19:50",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255037, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "20:30",
             "formato": "2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135087, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 259967, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "21:00",
-            "formato": "3D Doblada",
+            "formato": "PREMIER 2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135080, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255743, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "21:00",
+            "formato": "2D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255047, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "21:20",
+            "formato": "3D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255033, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "21:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261393, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "21:45",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137937, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260874, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "22:00",
-            "formato": "DBOX 3D Doblada",
+            "formato": "4D 3D IV Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135084, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255028, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "22:00",
-            "formato": "3D Doblada",
+            "formato": "DBOX 3D IV Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135084, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255043, \"corporateFilmId\": \"109355\"}"
           },
           {
-            "horario": "22:15",
+            "horario": "22:00",
+            "formato": "3D IV Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255043, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "22:00",
+            "formato": "PREMIER 2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255744, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "22:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255748, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "22:30",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138235, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261490, \"corporateFilmId\": \"109355\"}"
           },
           {
-            "horario": "22:40",
-            "formato": "DBOX 2D Doblada",
+            "horario": "22:45",
+            "formato": "2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135077, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "22:40",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135077, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261409, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "23:00",
-            "formato": "2D Doblada",
+            "formato": "2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137942, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260877, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "23:20",
-            "formato": "2D Subtitulada",
+            "formato": "DBOX 2D IV Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135088, \"corporateFilmId\": \"109355\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255038, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "23:20",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255038, \"corporateFilmId\": \"109355\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "HECHIZO: BIENVENIDOS A HEXE",
+        "url": "https://www.cinemark.com.ar/peliculas/hechizo-bienvenidos-a-hexe",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "11:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261495, \"corporateFilmId\": \"109342\"}"
+          },
+          {
+            "horario": "11:45",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261486, \"corporateFilmId\": \"109342\"}"
           }
         ]
       },
@@ -2146,28 +2375,90 @@
         "imagen": "",
         "funciones": [
           {
-            "horario": "12:00",
-            "formato": "2D Doblada",
+            "horario": "12:30",
+            "formato": "DBOX 2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137933, \"corporateFilmId\": \"112486\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253608, \"corporateFilmId\": \"112486\"}"
           },
           {
-            "horario": "15:30",
+            "horario": "12:30",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137932, \"corporateFilmId\": \"112486\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253608, \"corporateFilmId\": \"112486\"}"
           },
           {
-            "horario": "19:00",
+            "horario": "16:00",
+            "formato": "DBOX 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253609, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "16:00",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137931, \"corporateFilmId\": \"112486\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253609, \"corporateFilmId\": \"112486\"}"
           },
           {
-            "horario": "22:30",
+            "horario": "19:20",
+            "formato": "DBOX 2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253610, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "19:20",
             "formato": "2D Subtitulada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 134472, \"corporateFilmId\": \"112486\"}"
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253610, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "19:40",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261493, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "22:45",
+            "formato": "DBOX 2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253611, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "22:45",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253611, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "23:10",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261494, \"corporateFilmId\": \"112486\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LA NUEVA FOCKER",
+        "url": "https://www.cinemark.com.ar/peliculas/la-nueva-focker",
+        "imagen": "/posters/la-nueva-focker.jpg",
+        "funciones": [
+          {
+            "horario": "13:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261491, \"corporateFilmId\": \"114312\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LOS JUEGOS DEL HAMBRE: AMANECER",
+        "url": "https://www.cinemark.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "16:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261492, \"corporateFilmId\": \"110814\"}"
           }
         ]
       }
@@ -2505,10 +2796,34 @@
             "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137638, \"corporateFilmId\": \"112486\"}"
           },
           {
+            "horario": "12:30",
+            "formato": "DBOX 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137973, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "12:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137973, \"corporateFilmId\": \"112486\"}"
+          },
+          {
             "horario": "15:30",
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137637, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "16:00",
+            "formato": "DBOX 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137972, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "16:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 109, \"sessionId\": 137972, \"corporateFilmId\": \"112486\"}"
           },
           {
             "horario": "19:00",
@@ -2521,6 +2836,311 @@
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 109, \"sessionId\": 133793, \"corporateFilmId\": \"112486\"}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cadena": "Cinemark Hoyts",
+    "nombre": "Moron",
+    "slug": "hoyts-moron",
+    "zona": "",
+    "direccion": "",
+    "peliculas": [
+      {
+        "titulo": "AVENGERS: DOOMSDAY",
+        "url": "https://www.cinemark.com.ar/peliculas/avengers-doomsday",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "00:00",
+            "formato": "DBOX 3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135069, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "00:00",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135069, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "00:15",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135070, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "00:30",
+            "formato": "3D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135068, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "00:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137929, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "00:50",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137930, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "01:00",
+            "formato": "DBOX 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135067, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "01:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135067, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "01:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138203, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "01:35",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138204, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "11:40",
+            "formato": "DBOX 3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138265, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "11:40",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138265, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "12:10",
+            "formato": "DBOX 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135071, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "12:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135071, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "12:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137939, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "12:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135074, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "14:00",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135078, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "14:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137935, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "15:00",
+            "formato": "DBOX 3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135082, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "15:00",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135082, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "15:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138233, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "15:40",
+            "formato": "DBOX 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135075, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "15:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135075, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "16:00",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137940, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "16:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135086, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "17:30",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135079, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "17:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137936, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "18:30",
+            "formato": "DBOX 3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135083, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "18:30",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135083, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "18:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138234, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "19:10",
+            "formato": "DBOX 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135076, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "19:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135076, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "19:15",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137941, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "19:50",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135087, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "21:00",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135080, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "21:20",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137937, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "22:00",
+            "formato": "DBOX 3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135084, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "22:00",
+            "formato": "3D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135084, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "22:15",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 138235, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "22:40",
+            "formato": "DBOX 2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135077, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "22:40",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135077, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "23:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137942, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "23:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 135088, \"corporateFilmId\": \"109355\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "DUNA: PARTE TRES",
+        "url": "https://www.cinemark.com.ar/peliculas/duna-parte-tres",
+        "imagen": "",
+        "funciones": [
+          {
+            "horario": "12:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137933, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "15:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137932, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "19:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 137931, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "22:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 101, \"sessionId\": 134472, \"corporateFilmId\": \"112486\"}"
           }
         ]
       }
@@ -2611,6 +3231,12 @@
             "cinemark": "{\"cinemaId\": 748, \"sessionId\": 94811, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "11:45",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 748, \"sessionId\": 97556, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "12:15",
             "formato": "2D Doblada",
             "df": null,
@@ -2695,6 +3321,12 @@
             "cinemark": "{\"cinemaId\": 748, \"sessionId\": 94812, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "18:50",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 748, \"sessionId\": 97558, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "19:15",
             "formato": "2D Doblada",
             "df": null,
@@ -2751,10 +3383,29 @@
         ]
       },
       {
+        "titulo": "HECHIZO: BIENVENIDOS A HEXE",
+        "url": "https://www.cinemark.com.ar/peliculas/hechizo-bienvenidos-a-hexe",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "11:15",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 748, \"sessionId\": 97555, \"corporateFilmId\": \"109342\"}"
+          }
+        ]
+      },
+      {
         "titulo": "DUNA: PARTE TRES",
         "url": "https://www.cinemark.com.ar/peliculas/duna-parte-tres",
         "imagen": "",
         "funciones": [
+          {
+            "horario": "15:15",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 748, \"sessionId\": 97557, \"corporateFilmId\": \"112486\"}"
+          },
           {
             "horario": "22:30",
             "formato": "2D Doblada",
@@ -2940,6 +3591,12 @@
             "cinemark": "{\"cinemaId\": 749, \"sessionId\": 154629, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "15:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158806, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "15:20",
             "formato": "2D Doblada",
             "df": null,
@@ -3094,6 +3751,32 @@
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": "{\"cinemaId\": 749, \"sessionId\": 155038, \"corporateFilmId\": \"109355\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "HECHIZO: BIENVENIDOS A HEXE",
+        "url": "https://www.cinemark.com.ar/peliculas/hechizo-bienvenidos-a-hexe",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "11:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158807, \"corporateFilmId\": \"109342\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LOS JUEGOS DEL HAMBRE: AMANECER",
+        "url": "https://www.cinemark.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "11:45",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 749, \"sessionId\": 158805, \"corporateFilmId\": \"110814\"}"
           }
         ]
       },
@@ -3986,6 +4669,12 @@
             "cinemark": "{\"cinemaId\": 730, \"sessionId\": 119150, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "02:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 730, \"sessionId\": 119149, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "10:30",
             "formato": "3D Subtitulada",
             "df": null,
@@ -4026,6 +4715,12 @@
             "formato": "3D Subtitulada",
             "df": null,
             "cinemark": "{\"cinemaId\": 730, \"sessionId\": 116497, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "14:40",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 730, \"sessionId\": 119178, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "15:00",
@@ -4134,6 +4829,19 @@
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": "{\"cinemaId\": 730, \"sessionId\": 116495, \"corporateFilmId\": \"109355\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LOS JUEGOS DEL HAMBRE: AMANECER",
+        "url": "https://www.cinemark.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "11:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 730, \"sessionId\": 119177, \"corporateFilmId\": \"110814\"}"
           }
         ]
       },
@@ -4285,10 +4993,22 @@
             "cinemark": "{\"cinemaId\": 733, \"sessionId\": 164883, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "14:45",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 168411, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "15:00",
             "formato": "3D Subtitulada",
             "df": null,
             "cinemark": "{\"cinemaId\": 733, \"sessionId\": 164888, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "15:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 168408, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "15:40",
@@ -4387,6 +5107,12 @@
             "cinemark": "{\"cinemaId\": 733, \"sessionId\": 164890, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "22:20",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 168407, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "22:40",
             "formato": "2D Subtitulada",
             "df": null,
@@ -4407,10 +5133,42 @@
         ]
       },
       {
+        "titulo": "LA NUEVA FOCKER",
+        "url": "https://www.cinemark.com.ar/peliculas/la-nueva-focker",
+        "imagen": "/posters/la-nueva-focker.jpg",
+        "funciones": [
+          {
+            "horario": "11:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 168414, \"corporateFilmId\": \"114312\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LOS JUEGOS DEL HAMBRE: AMANECER",
+        "url": "https://www.cinemark.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "11:30",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 168413, \"corporateFilmId\": \"110814\"}"
+          }
+        ]
+      },
+      {
         "titulo": "DUNA: PARTE TRES",
         "url": "https://www.cinemark.com.ar/peliculas/duna-parte-tres",
         "imagen": "",
         "funciones": [
+          {
+            "horario": "12:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 168410, \"corporateFilmId\": \"112486\"}"
+          },
           {
             "horario": "12:45",
             "formato": "2D Subtitulada",
@@ -4422,6 +5180,12 @@
             "formato": "2D Subtitulada",
             "df": null,
             "cinemark": "{\"cinemaId\": 733, \"sessionId\": 163905, \"corporateFilmId\": \"112486\"}"
+          },
+          {
+            "horario": "19:00",
+            "formato": "2D Subtitulada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 168409, \"corporateFilmId\": \"112486\"}"
           },
           {
             "horario": "19:20",
@@ -4436,513 +5200,17 @@
             "cinemark": "{\"cinemaId\": 733, \"sessionId\": 163903, \"corporateFilmId\": \"112486\"}"
           }
         ]
-      }
-    ]
-  },
-  {
-    "cadena": "Cinemark Hoyts",
-    "nombre": "Unicenter",
-    "slug": "hoyts-unicenter",
-    "zona": "",
-    "direccion": "",
-    "peliculas": [
-      {
-        "titulo": "AVENGERS: DOOMSDAY",
-        "url": "https://www.cinemark.com.ar/peliculas/avengers-doomsday",
-        "imagen": "",
-        "funciones": [
-          {
-            "horario": "00:00",
-            "formato": "3D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255023, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "00:00",
-            "formato": "PREMIER 2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255662, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "00:10",
-            "formato": "4D 3D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255019, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "00:15",
-            "formato": "PREMIER 2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255664, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "00:15",
-            "formato": "2D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255024, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "00:20",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260867, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "00:30",
-            "formato": "DBOX 2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255022, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "00:30",
-            "formato": "2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255022, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "00:40",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260436, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "00:45",
-            "formato": "3D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255020, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "00:50",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255628, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "01:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260869, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "01:10",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 257024, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "01:20",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260868, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "01:30",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261345, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "01:40",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261346, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "01:50",
-            "formato": "DBOX 2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261344, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "01:50",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261344, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "10:30",
-            "formato": "PREMIER 2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255742, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "10:30",
-            "formato": "2D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255040, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "10:50",
-            "formato": "3D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255030, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "11:15",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260870, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "11:30",
-            "formato": "4D 3D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255026, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "11:30",
-            "formato": "3D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255039, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "11:30",
-            "formato": "PREMIER 2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255739, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "11:50",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255747, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "12:15",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261406, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "12:50",
-            "formato": "DBOX 2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255035, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "12:50",
-            "formato": "2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255035, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "13:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260871, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "13:20",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 259965, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "14:00",
-            "formato": "PREMIER 2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255741, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "14:00",
-            "formato": "2D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255045, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "14:20",
-            "formato": "3D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255031, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "14:30",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261392, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "14:45",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260872, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "15:00",
-            "formato": "4D 3D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255025, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "15:00",
-            "formato": "3D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255041, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "15:00",
-            "formato": "PREMIER 2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255740, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "15:20",
-            "formato": "3D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255750, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "15:45",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261407, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "16:15",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260875, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "16:20",
-            "formato": "DBOX 2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255036, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "16:20",
-            "formato": "2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255036, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "17:00",
-            "formato": "3D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 259966, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "17:30",
-            "formato": "PREMIER 2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255746, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "17:30",
-            "formato": "2D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255046, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "17:50",
-            "formato": "3D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255032, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "18:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261394, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "18:15",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260873, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "18:30",
-            "formato": "4D 3D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255027, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "18:30",
-            "formato": "3D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255042, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "18:30",
-            "formato": "PREMIER 2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255745, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "18:50",
-            "formato": "3D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255749, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "19:15",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261408, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "19:30",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260876, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "19:50",
-            "formato": "DBOX 2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255037, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "19:50",
-            "formato": "2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255037, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "20:30",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 259967, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "21:00",
-            "formato": "PREMIER 2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255743, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "21:00",
-            "formato": "2D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255047, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "21:20",
-            "formato": "3D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255033, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "21:30",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261393, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "21:45",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260874, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "22:00",
-            "formato": "4D 3D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255028, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "22:00",
-            "formato": "DBOX 3D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255043, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "22:00",
-            "formato": "3D IV Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255043, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "22:00",
-            "formato": "PREMIER 2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255744, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "22:20",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255748, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "22:45",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 261409, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "23:00",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 260877, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "23:20",
-            "formato": "DBOX 2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255038, \"corporateFilmId\": \"109355\"}"
-          },
-          {
-            "horario": "23:20",
-            "formato": "2D IV Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 255038, \"corporateFilmId\": \"109355\"}"
-          }
-        ]
       },
       {
-        "titulo": "DUNA: PARTE TRES",
-        "url": "https://www.cinemark.com.ar/peliculas/duna-parte-tres",
-        "imagen": "",
+        "titulo": "HECHIZO: BIENVENIDOS A HEXE",
+        "url": "https://www.cinemark.com.ar/peliculas/hechizo-bienvenidos-a-hexe",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
         "funciones": [
           {
-            "horario": "12:30",
-            "formato": "DBOX 2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253608, \"corporateFilmId\": \"112486\"}"
-          },
-          {
-            "horario": "12:30",
+            "horario": "12:00",
             "formato": "2D Doblada",
             "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253608, \"corporateFilmId\": \"112486\"}"
-          },
-          {
-            "horario": "16:00",
-            "formato": "DBOX 2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253609, \"corporateFilmId\": \"112486\"}"
-          },
-          {
-            "horario": "16:00",
-            "formato": "2D Doblada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253609, \"corporateFilmId\": \"112486\"}"
-          },
-          {
-            "horario": "19:20",
-            "formato": "DBOX 2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253610, \"corporateFilmId\": \"112486\"}"
-          },
-          {
-            "horario": "19:20",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253610, \"corporateFilmId\": \"112486\"}"
-          },
-          {
-            "horario": "22:45",
-            "formato": "DBOX 2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253611, \"corporateFilmId\": \"112486\"}"
-          },
-          {
-            "horario": "22:45",
-            "formato": "2D Subtitulada",
-            "df": null,
-            "cinemark": "{\"cinemaId\": 104, \"sessionId\": 253611, \"corporateFilmId\": \"112486\"}"
+            "cinemark": "{\"cinemaId\": 733, \"sessionId\": 168412, \"corporateFilmId\": \"109342\"}"
           }
         ]
       }
@@ -5416,6 +5684,12 @@
             "cinemark": "{\"cinemaId\": 102, \"sessionId\": 187580, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "01:45",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 188136, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "10:50",
             "formato": "2D Doblada",
             "df": null,
@@ -5438,6 +5712,12 @@
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 102, \"sessionId\": 183938, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "12:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 188079, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "12:15",
@@ -5500,6 +5780,12 @@
             "cinemark": "{\"cinemaId\": 102, \"sessionId\": 183939, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "15:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 188080, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "15:45",
             "formato": "2D Doblada",
             "df": null,
@@ -5558,6 +5844,12 @@
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 102, \"sessionId\": 183940, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "19:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 188081, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "19:15",
@@ -5620,6 +5912,12 @@
             "cinemark": "{\"cinemaId\": 102, \"sessionId\": 183941, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "22:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 188082, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "22:45",
             "formato": "2D Doblada",
             "df": null,
@@ -5642,6 +5940,45 @@
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 102, \"sessionId\": 187950, \"corporateFilmId\": \"109355\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "HECHIZO: BIENVENIDOS A HEXE",
+        "url": "https://www.cinemark.com.ar/peliculas/hechizo-bienvenidos-a-hexe",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "11:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 188076, \"corporateFilmId\": \"109342\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LOS JUEGOS DEL HAMBRE: AMANECER",
+        "url": "https://www.cinemark.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "11:15",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 188078, \"corporateFilmId\": \"110814\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "LA NUEVA FOCKER",
+        "url": "https://www.cinemark.com.ar/peliculas/la-nueva-focker",
+        "imagen": "/posters/la-nueva-focker.jpg",
+        "funciones": [
+          {
+            "horario": "11:35",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 102, \"sessionId\": 188077, \"corporateFilmId\": \"114312\"}"
           }
         ]
       },
@@ -5805,6 +6142,12 @@
             "cinemark": "{\"cinemaId\": 110, \"sessionId\": 148407, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "15:10",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 110, \"sessionId\": 152109, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "15:20",
             "formato": "2D Doblada",
             "df": null,
@@ -5963,6 +6306,19 @@
         ]
       },
       {
+        "titulo": "LOS JUEGOS DEL HAMBRE: AMANECER",
+        "url": "https://www.cinemark.com.ar/peliculas/los-juegos-del-hambre-amanecer-en-la-cosecha",
+        "imagen": "/posters/los-juegos-del-hambre-amanecer-en-la-cosecha.jpg",
+        "funciones": [
+          {
+            "horario": "12:00",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 110, \"sessionId\": 152108, \"corporateFilmId\": \"110814\"}"
+          }
+        ]
+      },
+      {
         "titulo": "DUNA: PARTE TRES",
         "url": "https://www.cinemark.com.ar/peliculas/duna-parte-tres",
         "imagen": "",
@@ -5990,6 +6346,19 @@
             "formato": "2D Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 110, \"sessionId\": 147808, \"corporateFilmId\": \"112486\"}"
+          }
+        ]
+      },
+      {
+        "titulo": "HECHIZO: BIENVENIDOS A HEXE",
+        "url": "https://www.cinemark.com.ar/peliculas/hechizo-bienvenidos-a-hexe",
+        "imagen": "/posters/hechizo-bienvenidos-a-hexe.jpg",
+        "funciones": [
+          {
+            "horario": "12:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 110, \"sessionId\": 152110, \"corporateFilmId\": \"109342\"}"
           }
         ]
       }
@@ -6038,6 +6407,12 @@
             "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97094, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "01:45",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97173, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "10:30",
             "formato": "2D IV Doblada",
             "df": null,
@@ -6054,6 +6429,12 @@
             "formato": "3D IV Doblada",
             "df": null,
             "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94457, \"corporateFilmId\": \"109355\"}"
+          },
+          {
+            "horario": "12:00",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97170, \"corporateFilmId\": \"109355\"}"
           },
           {
             "horario": "12:20",
@@ -6116,6 +6497,12 @@
             "cinemark": "{\"cinemaId\": 739, \"sessionId\": 94459, \"corporateFilmId\": \"109355\"}"
           },
           {
+            "horario": "19:00",
+            "formato": "2D IV Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97172, \"corporateFilmId\": \"109355\"}"
+          },
+          {
             "horario": "19:10",
             "formato": "2D Doblada",
             "df": null,
@@ -6164,6 +6551,12 @@
         "url": "https://www.cinemark.com.ar/peliculas/duna-parte-tres",
         "imagen": "",
         "funciones": [
+          {
+            "horario": "15:30",
+            "formato": "2D Doblada",
+            "df": null,
+            "cinemark": "{\"cinemaId\": 739, \"sessionId\": 97171, \"corporateFilmId\": \"112486\"}"
+          },
           {
             "horario": "22:30",
             "formato": "2D Doblada",
