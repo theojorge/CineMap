@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { X, ExternalLink, Armchair } from "lucide-react";
+import { X, ExternalLink, Armchair, Film } from "lucide-react";
 import { ButacasMap } from "@/components/butacas-map";
 import type { Funcion } from "@/lib/cines/types";
 import { consultarButacasPlan, planearButacas } from "@/lib/cines/butacas-ui";
@@ -46,8 +46,8 @@ export function MoviePopup({
   }, [butacasQuery.isError, butacasQuery.error]);
 
   return (
-    <div className="pointer-events-auto fixed bottom-4 left-4 z-50 w-[28rem] max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-surface shadow-panel">
-      <div className="flex items-start justify-between border-b border-border p-4">
+    <div className="pointer-events-auto fixed bottom-4 left-4 z-50 flex max-h-[calc(100dvh-2rem)] w-[28rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-panel">
+      <div className="flex shrink-0 items-start justify-between border-b border-border p-4">
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-lg font-medium text-fg">{movieTitle}</h3>
           <p className="text-sm text-fg-muted">{cineName}</p>
@@ -61,7 +61,7 @@ export function MoviePopup({
           <X className="size-4" />
         </button>
       </div>
-      <div className="p-4">
+      <div className="shrink-0 p-4">
         <div className="mb-4 grid grid-cols-[6rem_1fr] gap-4">
           {movieImage ? (
             <img
@@ -70,7 +70,9 @@ export function MoviePopup({
               className="aspect-[2/3] w-24 rounded-md border border-border object-cover"
             />
           ) : (
-            <div className="aspect-[2/3] w-24 rounded-md border border-border bg-surface-2" />
+            <div className="flex aspect-[2/3] w-24 items-center justify-center rounded-md border border-border bg-surface-2 text-fg-subtle">
+              <Film className="size-6" />
+            </div>
           )}
           <div className="min-w-0">
             <div className="mb-3 flex items-center gap-2">
@@ -102,18 +104,15 @@ export function MoviePopup({
         </a>
       </div>
       {butacasOpen ? (
-        <ButacasMap
-          butacas={
-            butacasQuery.isPending
-              ? []
-              : butacasQuery.data && butacasQuery.isSuccess
-                ? butacasQuery.data
-                : []
-          }
-          isLoading={butacasQuery.isPending}
-          error={butacasQuery.isError ? butacasQuery.error.message : undefined}
-          onClose={() => setButacasOpen(false)}
-        />
+        <div className="flex min-h-0 flex-1 flex-col border-t border-border">
+          <ButacasMap
+            butacas={butacasQuery.data?.butacas ?? []}
+            resumen={butacasQuery.data?.resumen}
+            isLoading={butacasQuery.isPending}
+            error={butacasQuery.isError ? butacasQuery.error.message : undefined}
+            onClose={() => setButacasOpen(false)}
+          />
+        </div>
       ) : null}
     </div>
   );
