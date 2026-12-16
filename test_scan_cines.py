@@ -7,6 +7,8 @@ from scan_cines import (
     armar_df_atlas,
     armar_df_multiplex,
     armar_payload_cinemark,
+    armar_payload_cinepolis,
+    armar_payload_showcase,
     elegir_funcion_atlas,
     elegir_url_pelicula,
     extraer_cards_v2,
@@ -15,6 +17,19 @@ from scan_cines import (
     fecha_df_multiplex,
     formato_cinepolis,
     formato_directo,
+    normalizar_formato_showcase,
+    parsear_precios_cinemark_categorias,
+    parsear_precios_cinepolis_data,
+    parsear_precios_showcase,
+    parsear_tarifas_multiplex,
+    precio_multiplex_para,
+    precio_showcase,
+    fusionar_cartelera_como_fallback,
+    fusionar_precios,
+    funcion_key,
+    Cine,
+    Funcion,
+    Pelicula,
 )
 
 
@@ -281,6 +296,211 @@ class TestMultiplexSitioNuevo(unittest.TestCase):
         self.assertEqual(list(cards.keys()), ["195"])
         self.assertEqual(cards["195"]["titulo"], "DUNA: PARTE TRES")
         self.assertEqual(cards["195"]["url"], "https://multiplex.com.ar/peliculas/duna-parte-tres")
+
+
+class TestPayloadCinepolis(unittest.TestCase):
+    def test_arma_payload_con_session_y_cine_vista(self):
+        showtime = {
+            "sessionId": "27730",
+            "cinemaVistaId": "2011",
+            "experience": None,
+            "isAllocatedSeating": True,
+        }
+        self.assertEqual(
+            armar_payload_cinepolis(showtime),
+            {"cinepolis": '{"sessionId": "27730", "cinemaVistaId": "2011"}'},
+        )
+
+    def test_incluye_experience_si_existe(self):
+        payload = armar_payload_cinepolis(
+            {
+                "sessionId": 123,
+                "cinemaVistaId": 456,
+                "experience": {"name": "VIP"},
+                "isAllocatedSeating": True,
+            }
+        )["cinepolis"]
+        import json as _json
+
+        self.assertEqual(
+            _json.loads(payload),
+            {"sessionId": "123", "cinemaVistaId": "456", "experience": "VIP"},
+        )
+
+    def test_incluye_movie_id_y_cinema_id_para_link_de_compra(self):
+        import json as _json
+
+        payload = armar_payload_cinepolis(
+            {"sessionId": 123, "cinemaVistaId": 456, "isAllocatedSeating": True},
+            movie_id="avengers-doomsday",
+            cinema_id="cinepolis-avellaneda-buenos-aires",
+        )["cinepolis"]
+        self.assertEqual(
+            _json.loads(payload),
+            {
+                "sessionId": "123",
+                "cinemaVistaId": "456",
+                "movieId": "avengers-doomsday",
+                "cinemaId": "cinepolis-avellaneda-buenos-aires",
+            },
+        )
+
+    def test_sin_ids_o_sin_asientos_numerados_devuelve_vacio(self):
+        self.assertEqual(armar_payload_cinepolis({}), {})
+        self.assertEqual(
+            armar_payload_cinepolis({"cinemaVistaId": "2011"}), {}
+        )
+        self.assertEqual(
+            armar_payload_cinepolis(
+                {"sessionId": "1", "cinemaVistaId": "2", "isAllocatedSeating": False}
+            ),
+            {},
+        )
+
+
+class TestPayloadShowcase(unittest.TestCase):
+    def test_arma_payload_con_ids_y_fecha(self):
+        self.assertEqual(
+            armar_payload_showcase("6079", "11", "87490A", "442475", "2026-12-16"),
+            {
+                "showcase": '{"filmId": "6079", "performanceId": "442475", "cinemaId": "11", "showId": "87490A", "date": "2026-12-16"}'
+            },
+        )
+
+    def test_ids_numericos_se_convierten_a_string(self):
+        import json as _json
+
+        payload = _json.loads(
+            armar_payload_showcase(6079, 11, "87490A", 442475, "2026-12-16")["showcase"]
+        )
+        self.assertEqual(payload["filmId"], "6079")
+        self.assertEqual(payload["performanceId"], "442475")
+        self.assertEqual(payload["cinemaId"], "11")
+
+    def test_sin_ids_o_fecha_invalida_devuelve_vacio(self):
+        self.assertEqual(armar_payload_showcase(None, "11", "X", "1", "2026-12-16"), {})
+        self.assertEqual(armar_payload_showcase("1", "11", "X", "1", "16/12/2026"), {})
+
+    def test_normaliza_formatos_de_showcase(self):
+        self.assertEqual(normalizar_formato_showcase("2D-Doblada"), "2d doblada")
+        self.assertEqual(normalizar_formato_showcase("IMAX-Subtitulado"), "imax subtitulada")
+        self.assertEqual(
+            normalizar_formato_showcase("INFINITY VISION 3D-Doblada"),
+            "infinity vision 3d doblada",
+        )
+
+
+class TestPreciosDirectos(unittest.TestCase):
+    def test_precios_cinemark_categorias(self):
+        categorias = [
+            {
+                "categoryId": 1,
+                "title": "GENERAL",
+                "tickets": [
+                    {"title": "Entrada General", "buyOptions": [{"value": 2200000}]}
+                ],
+            },
+            {
+                "categoryId": 11,
+                "title": "ENTRADAS ESPECIALES",
+                "tickets": [
+                    {"title": "Entrada Menores (2 a 12 años)", "buyOptions": [{"value": 1760000}]},
+                    {"title": "Entrada Mayores de 60 años", "buyOptions": [{"value": 1760000}]},
+                ],
+            },
+        ]
+        self.assertEqual(parsear_precios_cinemark_categorias(categorias), (22000, 17600, 17600))
+
+    def test_precios_cinepolis_data(self):
+        data = {
+            "tickets": [
+                {
+                    "tickets": [
+                        {"description": "Entrada General", "priceInCents": 1840000, "isPackageTicket": False},
+                        {"description": "Niño", "priceInCents": 1460000, "isPackageTicket": False},
+                        {"description": "Mayor De 65 Años", "priceInCents": 1460000, "isPackageTicket": False},
+                        {"description": "Combo", "priceInCents": 999, "isPackageTicket": True},
+                    ]
+                }
+            ]
+        }
+        self.assertEqual(parsear_precios_cinepolis_data(data), (18400, 14600, 14600))
+
+    def test_precios_multiplex_por_dia(self):
+        html = """
+        <div data-mp-panel="belgrano">
+          <article class="mp-price-card" data-formats="2D">
+            <div class="mp-price-card__title">2D Multiplex Belgrano</div>
+            <div class="mp-price-card__row"><span>Promo Precios Bajos Jue, Sáb y Dom</span><span class="mp-price-card__value">$13.000</span></div>
+            <div class="mp-price-card__row"><span>Lunes a miércoles</span><span class="mp-price-card__value">$8.000</span></div>
+            <div class="mp-price-card__row"><span>Tarifa general</span><span class="mp-price-card__value">$16.000</span></div>
+            <div class="mp-price-card__row"><span>Mayores de 65 / menores de 12</span><span class="mp-price-card__value">$12.000</span></div>
+          </article>
+        </div>
+        """
+        tarifas = parsear_tarifas_multiplex(html)
+        tarjeta = tarifas["belgrano"][0]
+        self.assertEqual(precio_multiplex_para(tarjeta, 2), (8000, 12000, 12000))  # miércoles
+        self.assertEqual(precio_multiplex_para(tarjeta, 3), (13000, 12000, 12000))  # jueves
+        self.assertEqual(precio_multiplex_para(tarjeta, 4), (16000, 12000, 12000))  # viernes
+
+    def test_precios_showcase_por_dia(self):
+        js = """
+        let haedo = [
+          { id: 0, title: "Salas 2d", type: [ { general: "General... <b>$16.000</b>", ninos: "Niños... <b>$12.000</b>", promo: "Promo... <b>$12.000</b>", matinee: "Miércoles... <b>$8.000</b>", }, ], },
+        ];
+        """
+        tarifas = parsear_precios_showcase(js)["showcase-haedo"]
+        self.assertEqual(precio_showcase(tarifas, "showcase-haedo", "2D-Doblada", "2026-12-16"), (8000, 12000, 12000))
+        self.assertEqual(precio_showcase(tarifas, "showcase-haedo", "2D-Doblada", "2026-12-17"), (16000, 12000, 12000))
+        self.assertEqual(precio_showcase(tarifas, "showcase-haedo", "2D-Doblada", "2026-12-14"), (12000, 12000, 12000))
+
+    def test_fusion_fallback_completa_precios_y_funciones(self):
+        directo = Cine(cadena="Showcase", nombre="Showcase Belgrano", slug="showcase-belgrano")
+        peli_directa = Pelicula(titulo="Puedes verlo todo", url="u1")
+        peli_directa.funciones.append(Funcion(horario="20:00", formato="2D Subtitulada"))
+        directo.peliculas.append(peli_directa)
+        fallback = Cine(cadena="Showcase", nombre="Showcase Belgrano", slug="showcase-belgrano", zona="CABA", direccion="Monroe 1655")
+        peli_fallback = Pelicula(titulo="You Can See Everything", url="u2", imagen="/p.jpg")
+        peli_fallback.funciones.append(Funcion(horario="20:00", formato="2D Subtitulada", precio_general=15000, precio_jubilado=9000, precio_menor=9000))
+        peli_fallback.funciones.append(Funcion(horario="22:00", formato="2D Subtitulada", precio_general=15000))
+        fallback.peliculas.append(peli_fallback)
+        fusion = fusionar_cartelera_como_fallback([directo], [fallback])
+        self.assertEqual(len(fusion), 1)
+        cine = fusion[0]
+        self.assertEqual(cine.zona, "CABA")
+        self.assertEqual(len(cine.peliculas), 1)
+        self.assertEqual(cine.peliculas[0].titulo, "Puedes verlo todo")
+        self.assertEqual(cine.peliculas[0].imagen, "/p.jpg")
+        precios = {f.horario: (f.precio_general, f.precio_jubilado) for f in cine.peliculas[0].funciones}
+        self.assertEqual(precios["20:00"], (15000, 9000))
+        self.assertEqual(precios["22:00"][0], 15000)
+
+    def test_fusionar_precios_pisa_con_lo_nuevo_y_conserva_faltantes(self):
+        generados = {
+            "cine": {
+                "cadena": "X",
+                "nombre": "Cine",
+                "formatos": {"2d": {"formato": "2D", "precio_general": 8000, "precio_jubilado": None, "precio_menor": None}},
+            }
+        }
+        existentes = {
+            "cines": {
+                "cine": {
+                    "cadena": "X",
+                    "nombre": "Cine",
+                    "formatos": {
+                        "2d": {"formato": "2D", "precio_general": 15000, "precio_jubilado": 9000, "precio_menor": 9000},
+                        "3d": {"formato": "3D", "precio_general": 19000, "precio_jubilado": 12000, "precio_menor": 12000},
+                    },
+                }
+            }
+        }
+        resultado = fusionar_precios(generados, existentes)
+        formatos = resultado["cines"]["cine"]["formatos"]
+        self.assertEqual(formatos["2d"]["precio_general"], 8000)
+        self.assertEqual(formatos["2d"]["precio_jubilado"], 9000)
+        self.assertEqual(formatos["3d"]["precio_general"], 19000)
 
 
 class TestFormatoCinepolis(unittest.TestCase):

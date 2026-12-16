@@ -1,8 +1,17 @@
-import { ExternalLink, MapPin, X } from "lucide-react";
+import { ExternalLink, MapPin, Navigation, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { Cine, CineSeed, Funcion } from "@/lib/cines/types";
-import { isUpcomingFuncion } from "@/lib/utils";
+import {
+  distanciaKm,
+  formatDistancia,
+  formatFullDate,
+  formatPrice,
+  googleMapsUrl,
+  isUpcomingFuncion,
+  shortFormat,
+  todayAR,
+} from "@/lib/utils";
 import { useMemo, useEffect } from "react";
 import { preloadImage } from "@/lib/image-cache";
 
@@ -17,12 +26,25 @@ type Props = {
     movieUrl?: string,
   ) => void;
   selectedDate?: string;
+  esFavorito?: boolean;
+  onToggleFavorito?: () => void;
+  userPos?: { lat: number; lng: number } | null;
+  className?: string;
 };
 
-export function CinemaPanel({ cine, loaded, onClose, onSelectFuncion, selectedDate }: Props) {
-  const peliculas = "peliculas" in cine ? cine.peliculas : [];
-
+export function CinemaPanel({
+  cine,
+  loaded,
+  onClose,
+  onSelectFuncion,
+  selectedDate,
+  esFavorito,
+  onToggleFavorito,
+  userPos,
+  className,
+}: Props) {
   const filteredPeliculas = useMemo(() => {
+    const peliculas = "peliculas" in cine ? cine.peliculas : [];
     if (!selectedDate) return peliculas;
     return peliculas
       .map((p) => ({
@@ -30,7 +52,7 @@ export function CinemaPanel({ cine, loaded, onClose, onSelectFuncion, selectedDa
         funciones: p.funciones.filter((f) => isUpcomingFuncion(f.horario, selectedDate)),
       }))
       .filter((p) => p.funciones.length > 0);
-  }, [peliculas, selectedDate]);
+  }, [cine, selectedDate]);
 
   // Preload images
   useEffect(() => {
@@ -42,9 +64,14 @@ export function CinemaPanel({ cine, loaded, onClose, onSelectFuncion, selectedDa
   }, [filteredPeliculas]);
 
   const n = filteredPeliculas.reduce((sum, p) => sum + p.funciones.length, 0);
+  const esHoy = !selectedDate || selectedDate === todayAR();
+  const distancia = userPos ? distanciaKm(userPos, { lat: cine.lat, lng: cine.lng }) : null;
 
   return (
-    <aside className="pointer-events-auto flex max-h-[52vh] w-full shrink-0 flex-col overflow-hidden rounded-t-xl border border-border bg-surface shadow-panel md:h-full md:max-h-none md:w-96 md:rounded-xl">
+    <aside
+      className={`pointer-events-auto flex max-h-[60vh] w-full shrink-0 flex-col overflow-hidden rounded-t-xl border border-border bg-surface shadow-panel md:h-full md:max-h-none md:w-96 md:rounded-xl ${className ?? ""}`}
+      aria-label={`Cine ${cine.nombre}`}
+    >
       <header className="flex items-start gap-3 border-b border-border p-4">
         <div className="min-w-0 flex-1">
           <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">
@@ -55,36 +82,63 @@ export function CinemaPanel({ cine, loaded, onClose, onSelectFuncion, selectedDa
             <MapPin className="mt-0.5 size-3.5 shrink-0" />
             <span>{cine.direccion}</span>
           </p>
+          {distancia !== null ? (
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-fg-muted">
+              <Navigation className="size-3.5 shrink-0" />
+              A {formatDistancia(distancia)} de tu ubicación
+            </p>
+          ) : null}
+          {selectedDate && !esHoy ? (
+            <p className="mt-1 text-xs text-fg-subtle capitalize">{formatFullDate(selectedDate)}</p>
+          ) : null}
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex size-11 shrink-0 items-center justify-center rounded-md text-fg-muted hover:bg-surface-2 hover:text-fg"
-          aria-label="Cerrar"
-        >
-          <X className="size-5" />
-        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          {onToggleFavorito ? (
+            <button
+              type="button"
+              onClick={onToggleFavorito}
+              className={`flex size-11 items-center justify-center rounded-md hover:bg-surface-2 ${
+                esFavorito ? "text-amber-300" : "text-fg-muted hover:text-fg"
+              }`}
+              aria-label={esFavorito ? "Quitar de favoritos" : "Agregar a favoritos"}
+              aria-pressed={Boolean(esFavorito)}
+              title={esFavorito ? "Quitar de favoritos" : "Agregar a favoritos"}
+            >
+              <Star className={`size-5 ${esFavorito ? "fill-current" : ""}`} />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex size-11 shrink-0 items-center justify-center rounded-md text-fg-muted hover:bg-surface-2 hover:text-fg"
+            aria-label="Cerrar"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
       </header>
 
-      <div className="flex gap-2 border-b border-border p-4">
-        <Button asChild className="flex-1">
+      <div className="flex flex-wrap gap-2 border-b border-border p-4">
+        <Button asChild className="flex-1 basis-full sm:basis-36">
           <a href={cine.sitioWeb} target="_blank" rel="noopener noreferrer">
             Comprar entradas
             <ExternalLink />
           </a>
         </Button>
-        <Button asChild variant="outline">
-          <a href={cine.carteleraUrl} target="_blank" rel="noopener noreferrer">
-            Ficha
+        <Button asChild variant="outline" className="flex-1 px-3 sm:flex-none">
+          <a href={googleMapsUrl(cine.lat, cine.lng)} target="_blank" rel="noopener noreferrer">
+            Cómo llegar
           </a>
         </Button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div className="scrollbar-slim min-h-0 flex-1 overflow-y-auto p-4">
         {!loaded ? (
           <p className="text-sm text-fg-muted">Cargando horarios…</p>
         ) : filteredPeliculas.length === 0 ? (
-          <p className="text-sm text-fg-muted">Sin funciones hoy.</p>
+          <p className="text-sm text-fg-muted">
+            {esHoy ? "Sin funciones para hoy." : "Sin funciones para esta fecha."}
+          </p>
         ) : (
           <ul className="flex flex-col gap-3">
             {filteredPeliculas.map((p) => (
@@ -93,7 +147,7 @@ export function CinemaPanel({ cine, loaded, onClose, onSelectFuncion, selectedDa
                   {p.imagen ? (
                     <img
                       src={p.imagen}
-                      alt={p.titulo}
+                      alt={`Póster de ${p.titulo}`}
                       loading="lazy"
                       width="56"
                       height="80"
@@ -104,8 +158,8 @@ export function CinemaPanel({ cine, loaded, onClose, onSelectFuncion, selectedDa
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="mb-2 flex items-baseline justify-between gap-2">
-                      <h3 className="text-sm font-medium text-fg truncate">{p.titulo}</h3>
-                      <span className="text-xs tabular-nums text-fg-subtle shrink-0">
+                      <h3 className="truncate text-sm font-medium text-fg">{p.titulo}</h3>
+                      <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
                         {p.funciones.length}
                       </span>
                     </div>
@@ -116,7 +170,7 @@ export function CinemaPanel({ cine, loaded, onClose, onSelectFuncion, selectedDa
                           type="button"
                           onClick={() => onSelectFuncion?.(p.titulo, f, p.imagen, p.url)}
                           className="inline-flex min-h-9 min-w-14 items-center justify-center gap-1.5 rounded-sm border border-border bg-surface px-2.5 py-1.5 text-xs text-fg hover:border-cream hover:bg-surface-2"
-                          title={`${f.formato} — ver en mapa`}
+                          title={`${f.formato} — ver detalles`}
                         >
                           <span className="font-medium tabular-nums">{f.horario}</span>
                           <span className="text-fg-subtle">{shortFormat(f.formato)}</span>
@@ -148,19 +202,4 @@ export function CinemaPanel({ cine, loaded, onClose, onSelectFuncion, selectedDa
       ) : null}
     </aside>
   );
-}
-
-function formatPrice(price: number): string {
-  return new Intl.NumberFormat("es-AR", {
-    style: "currency",
-    currency: "ARS",
-    maximumFractionDigits: 0,
-  }).format(price);
-}
-
-function shortFormat(formato: string): string {
-  return formato
-    .replace(/subtitulada/i, "SUB")
-    .replace(/doblada/i, "DOB")
-    .replace(/castellano/i, "CAST");
 }

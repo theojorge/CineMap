@@ -6,7 +6,7 @@ type MapProps = {
   visibleSlugs: Set<string> | null;
   selectedSlug: string | null;
   loaded: boolean;
-  onSelect: (slug: string) => void;
+  onSelect: (slug: string | null) => void;
 };
 
 export function MapLoader(props: MapProps) {

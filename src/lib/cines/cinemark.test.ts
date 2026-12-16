@@ -2,10 +2,14 @@ import { describe, expect, test } from "vitest";
 import {
   elegirEntradaGeneral,
   esCineCinemark,
+  extraerTokenCanalCinemark,
   mapearAsientosCinemark,
   mapearResumenCinemark,
+  mapearSesionCinemark,
   parseDatosFuncionCinemark,
 } from "./cinemark";
+
+const htmlToken = String.raw`<script>self.__next_f.push([1,"{\"SALES_CHANNEL_TOKEN_TICKET_CANDY\":\"abc123token\",\"X\":\"y\"}"])</script>`;
 
 describe("esCineCinemark", () => {
   test("reconoce la cadena del seed de Cinemark Hoyts", () => {
@@ -181,5 +185,41 @@ describe("mapearAsientosCinemark", () => {
 
   test("sin áreas devuelve lista vacía", () => {
     expect(mapearAsientosCinemark({ areas: [] })).toEqual([]);
+  });
+});
+
+describe("extraerTokenCanalCinemark", () => {
+  test("extrae el token del HTML escapado de Next", () => {
+    expect(extraerTokenCanalCinemark(htmlToken)).toBe("abc123token");
+  });
+
+  test("devuelve null si no está el token", () => {
+    expect(extraerTokenCanalCinemark("<html></html>")).toBeNull();
+  });
+});
+
+describe("mapearSesionCinemark", () => {
+  test("extrae memberSessionId, memberId y email", () => {
+    expect(
+      mapearSesionCinemark({
+        user: {
+          email: "persona@example.com",
+          memberSessionId: "session-uuid",
+          memberId: "12345678",
+          isGuest: false,
+        },
+      }),
+    ).toEqual({
+      memberSessionId: "session-uuid",
+      memberId: "12345678",
+      email: "persona@example.com",
+    });
+  });
+
+  test("devuelve null sin usuario o sin ids de miembro", () => {
+    expect(mapearSesionCinemark(null)).toBeNull();
+    expect(mapearSesionCinemark({})).toBeNull();
+    expect(mapearSesionCinemark({ user: { memberId: "1" } })).toBeNull();
+    expect(mapearSesionCinemark({ user: { memberSessionId: "x" } })).toBeNull();
   });
 });

@@ -12,6 +12,7 @@ permissions:
 jobs:
   update-cartelera:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,8 +25,22 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Run scanner unit tests
+        run: python -m unittest test_scan_cines -v
+
       - name: Refresh cartelera and posters
-        run: python scan_cines.py --json-dir public/cartelera --csv-dir cartelera-csv --delay 1.5
+        env:
+          CINEMARK_USER: ${{ secrets.CINEMARK_USER }}
+          CINEMARK_PASS: ${{ secrets.CINEMARK_PASS }}
+        run: >
+          python scan_cines.py
+          --json-dir public/cartelera
+          --csv-dir cartelera-csv
+          --delay 1.5
+          --debug
+
+      - name: Validate cartelera before committing
+        run: python validate_cartelera.py --json-dir public/cartelera
 
       - name: Commit changes
         run: |

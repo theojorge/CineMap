@@ -26,14 +26,13 @@ export function ButacasMap({ butacas, onClose, isLoading, error, resumen }: Prop
   }
 
   if (!butacas || butacas.length === 0) {
-    return (
-      <PanelEstado
-        text={
-          error ? "No se pudieron obtener las butacas" : "No hay información de butacas disponible."
-        }
-        onClose={onClose}
-      />
-    );
+    const mensaje =
+      error && /^Showcase:|credenciales/i.test(error)
+        ? error.replace(/^Showcase:\s*/i, "")
+        : error
+          ? "No se pudieron obtener las butacas"
+          : "No hay información de butacas disponible.";
+    return <PanelEstado text={mensaje} onClose={onClose} />;
   }
 
   const zonas = butacas.reduce(
@@ -51,7 +50,7 @@ export function ButacasMap({ butacas, onClose, isLoading, error, resumen }: Prop
   const total = butacas.length;
 
   return (
-    <div className="flex min-h-0 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-4 py-3">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold tracking-tight text-fg">

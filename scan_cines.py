@@ -52,6 +52,18 @@ BASE_URL = "https://cartelera.ar"
 CINEMARK_BASE_URL = "https://bff.cinemark.com.ar/api"
 MULTIPLEX_BASE_URL = "https://multiplex.com.ar"
 MULTIPLEX_PRECIOS_URL = f"{MULTIPLEX_BASE_URL}/precios/"
+CINEMARK_WEB_URL = "https://www.cinemark.com.ar"
+SHOWCASE_DATA_URL = "https://todoshowcase.com/cron/data.js"
+CINEPOLIS_TICKETS_Q = """query Tickets($countryId: String!, $sessionId: String!, $cinemaVistaId: String!, $userSessionId: String) {
+  tickets(countryId: $countryId, cinemaVistaId: $cinemaVistaId, sessionId: $sessionId, userSessionId: $userSessionId) {
+    areaCategoryCode
+    tickets { id ticketTypeCode ticketCode description ticketDescription priceInCents bookingFee taxInCents displaySequence quantityAvailablePerOrder type isPackageTicket }
+  }
+}"""
+ALIAS_TITULOS_FUENTES = {
+    "puedes verlo todo": "you can see everything",
+    "el angel guardian": "el angel",
+}
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (compatible; ScanCinesBot/1.0; uso personal; "
@@ -223,6 +235,8 @@ class Funcion:
     #  - cinemark: payload JSON {cinemaId, sessionId, corporateFilmId} del BFF
     df: Optional[str] = None
     cinemark: Optional[str] = None
+    cinepolis: Optional[str] = None
+    showcase: Optional[str] = None
 
 
 @dataclass
@@ -797,10 +811,35 @@ def score_titulo(a: str, b: str) -> float:
     return max(interseccion / len(set_a | set_b), interseccion / min(len(set_a), len(set_b)))
 
 
+def titulo_canonico_fuente(titulo: str) -> str:
+    normalizado = normalizar_titulo(titulo)
+    return ALIAS_TITULOS_FUENTES.get(normalizado, normalizado)
+
+
+def leer_env_local() -> dict:
+    """Lee variables de .env sin depender de que estén exportadas."""
+    valores = {}
+    ruta = os.path.join(os.getcwd(), ".env")
+    try:
+        with open(ruta, "r", encoding="utf-8") as f:
+            for linea in f:
+                m = re.match(r"^\s*([A-Za-z0-9_]+)\s*=\s*(.*?)\s*$", linea)
+                if not m:
+                    continue
+                valores[m.group(1)] = m.group(2).replace('"', "").replace("'", "")
+    except OSError:
+        pass
+    return valores
+
+
+def variable_env(nombre: str) -> str:
+    return (os.environ.get(nombre) or leer_env_local().get(nombre) or "").strip()
+
+
 def encontrar_pelicula(peliculas: list, titulo: str):
-    clave = normalizar_titulo(titulo)
+    clave = titulo_canonico_fuente(titulo)
     for pelicula in peliculas:
-        if normalizar_titulo(pelicula.titulo) == clave:
+        if titulo_canonico_fuente(pelicula.titulo) == clave:
             return pelicula
 
     mejor = None
@@ -811,6 +850,173 @@ def encontrar_pelicula(peliculas: list, titulo: str):
             mejor = pelicula
             mejor_score = score
     return mejor if mejor_score >= 0.72 else None
+
+
+def fusionar_cartelera_como_fallback(
+    cines_primarios: list,
+    cines_fallback: list,
+    debug: bool = False,
+) -> list:
+    """Los scrapers directos son la fuente principal; cartelera.ar completa
+    cines/funciones faltantes y precios que no se pudieron obtener directo."""
+    por_slug = {cine.slug: cine for cine in cines_primarios}
+
+    for cine_fallback in cines_fallback:
+        cine_primario = por_slug.get(cine_fallback.slug)
+        if cine_primario is None:
+            cines_primarios.append(cine_fallback)
+            por_slug[cine_fallback.slug] = cine_fallback
+            continue
+
+        if not cine_primario.zona:
+            cine_primario.zona = cine_fallback.zona
+        if not cine_primario.direccion:
+            cine_primario.direccion = cine_fallback.direccion
+        if not cine_primario.nombre:
+            cine_primario.nombre = cine_fallback.nombre
+
+        indice_fallback = construir_indice_precios(todas_las_funciones(cine_fallback))
+        for pelicula in cine_primario.peliculas:
+            pelicula_fallback = encontrar_pelicula(cine_fallback.peliculas, pelicula.titulo)
+            if pelicula_fallback is not None:
+                if not pelicula.url:
+                    pelicula.url = pelicula_fallback.url
+                if not pelicula.imagen:
+                    pelicula.imagen = pelicula_fallback.imagen
+
+                for funcion in pelicula.funciones:
+                    coincidencia = None
+                    for ff in pelicula_fallback.funciones:
+                        if ff.horario == funcion.horario and formatos_compatibles_para_precio(
+                            ff.formato, funcion.formato
+                        ):
+                            coincidencia = ff
+                            break
+                    if coincidencia is not None:
+                        if funcion.precio_general is None and coincidencia.precio_general is not None:
+                            funcion.precio_general = coincidencia.precio_general
+                        if funcion.precio_jubilado is None:
+                            funcion.precio_jubilado = coincidencia.precio_jubilado
+                        if funcion.precio_menor is None:
+                            funcion.precio_menor = coincidencia.precio_menor
+                    if funcion.precio_general is None:
+                        precio = precio_desde_indice(indice_fallback, funcion)
+                        if precio:
+                            funcion.precio_general, funcion.precio_jubilado, funcion.precio_menor = precio
+
+                for ff in pelicula_fallback.funciones:
+                    existe = any(
+                        f.horario == ff.horario
+                        and formatos_compatibles_para_precio(f.formato, ff.formato)
+                        for f in pelicula.funciones
+                    )
+                    if not existe:
+                        pelicula.funciones.append(ff)
+                pelicula.funciones.sort(key=lambda f: (f.horario, f.formato))
+            else:
+                cine_primario.peliculas.append(pelicula_fallback)
+
+            for funcion in pelicula.funciones:
+                if funcion.precio_general is None:
+                    precio = precio_desde_indice(indice_fallback, funcion)
+                    if precio:
+                        funcion.precio_general, funcion.precio_jubilado, funcion.precio_menor = precio
+
+        cine_primario.peliculas = [p for p in cine_primario.peliculas if p.funciones]
+        cine_primario.peliculas.sort(key=lambda p: normalizar_texto(p.titulo))
+
+    if debug:
+        log(
+            f"Fallback cartelera: {len(cines_fallback)} cines procesados; "
+            f"total {len(cines_primarios)} cines.",
+            True,
+            debug,
+        )
+    return cines_primarios
+
+
+def cines_desde_json_dict(data: list) -> list:
+    cines = []
+    for cine_json in data or []:
+        cine = Cine(
+            cadena=cine_json.get("cadena", ""),
+            nombre=cine_json.get("nombre", cine_json.get("slug", "")),
+            slug=cine_json.get("slug", ""),
+            zona=cine_json.get("zona", ""),
+            direccion=cine_json.get("direccion", ""),
+        )
+        for pelicula_json in cine_json.get("peliculas", []) or []:
+            pelicula = Pelicula(
+                titulo=pelicula_json.get("titulo", ""),
+                url=pelicula_json.get("url", ""),
+                imagen=pelicula_json.get("imagen", ""),
+            )
+            for funcion_json in pelicula_json.get("funciones", []) or []:
+                pelicula.funciones.append(
+                    Funcion(
+                        horario=funcion_json.get("horario", ""),
+                        formato=funcion_json.get("formato", ""),
+                        precio_general=funcion_json.get("precio_general"),
+                        precio_jubilado=funcion_json.get("precio_jubilado"),
+                        precio_menor=funcion_json.get("precio_menor"),
+                        df=funcion_json.get("df"),
+                        cinemark=funcion_json.get("cinemark"),
+                        cinepolis=funcion_json.get("cinepolis"),
+                        showcase=funcion_json.get("showcase"),
+                    )
+                )
+            if pelicula.funciones:
+                cine.peliculas.append(pelicula)
+        cines.append(cine)
+    return cines
+
+
+def preservar_cadenas_sin_datos(cines: list, json_path: str, debug: bool = False) -> list:
+    """Si una cadena quedó sin ningún cine (por ejemplo, un scraper bloqueado),
+    conserva sus cines del JSON anterior en vez de borrarlos."""
+    existentes = cargar_json_existente(json_path)
+    if not existentes:
+        return cines
+    cadenas_actuales = {cine.cadena for cine in cines}
+    faltantes = [
+        cine
+        for cine in cines_desde_json_dict(existentes if isinstance(existentes, list) else [])
+        if cine.cadena and cine.cadena not in cadenas_actuales and cine.peliculas
+    ]
+    if faltantes:
+        log(
+            f"!! cadenas sin datos: conservando {len(faltantes)} cines del JSON anterior",
+            False,
+            debug,
+        )
+        cines.extend(faltantes)
+    return cines
+
+
+def preservar_imagenes_previas(cines: list, json_path: str) -> list:
+    """Si una corrida no descarg? posters (o un scraper no los encontr?),
+    conserva los que ya estaban referenciados en el JSON anterior de la fecha."""
+    existentes = cargar_json_existente(json_path)
+    if not existentes or not isinstance(existentes, list):
+        return cines
+    por_titulo = {}
+    for cine_json in existentes:
+        for peli_json in cine_json.get("peliculas") or []:
+            imagen = peli_json.get("imagen") or ""
+            if not imagen.startswith("/posters/"):
+                continue
+            if os.path.exists(os.path.join("public", imagen.lstrip("/"))):
+                por_titulo.setdefault(normalizar_texto(peli_json.get("titulo", "")), imagen)
+    if not por_titulo:
+        return cines
+    for cine in cines:
+        for pelicula in cine.peliculas:
+            if pelicula.imagen:
+                continue
+            imagen = por_titulo.get(normalizar_texto(pelicula.titulo))
+            if imagen:
+                pelicula.imagen = imagen
+    return cines
 
 
 def funcion_key(funcion: Funcion) -> tuple:
@@ -1092,6 +1298,31 @@ def formato_cinemark(showtime: dict) -> str:
     return re.sub(r"\s+", " ", formato).strip()
 
 
+def armar_payload_cinepolis(showtime: dict, movie_id=None, cinema_id=None) -> dict:
+    """Identificadores para pedir el mapa de butacas de Cinépolis
+    (`funcion.cinepolis` en el JSON): sessionId, cinemaVistaId y experience."""
+    session_id = showtime.get("sessionId")
+    cinema_vista_id = showtime.get("cinemaVistaId")
+    if session_id in (None, "") or cinema_vista_id in (None, ""):
+        return {}
+    if showtime.get("isAllocatedSeating") is False:
+        return {}
+    payload = {
+        "sessionId": str(session_id),
+        "cinemaVistaId": str(cinema_vista_id),
+    }
+    if movie_id not in (None, ""):
+        payload["movieId"] = str(movie_id)
+    if cinema_id not in (None, ""):
+        payload["cinemaId"] = str(cinema_id)
+    experience = showtime.get("experience")
+    if isinstance(experience, dict):
+        experience_name = str(experience.get("name") or "").strip()
+        if experience_name:
+            payload["experience"] = experience_name
+    return {"cinepolis": json.dumps(payload, ensure_ascii=False)}
+
+
 def armar_payload_cinemark(showtime: dict, theater: dict) -> dict:
     """Identificadores que el cliente necesita para pedir el mapa de asientos
     on-demand (`funcion.cinemark` en el JSON). Solo se completa si el showtime
@@ -1294,6 +1525,228 @@ def enriquecer_atlas_con_df(
     return cines
 
 
+def normalizar_ascii(valor) -> str:
+    import unicodedata
+
+    texto = unicodedata.normalize("NFKD", str(valor or "")).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", " ", texto.lower()).strip()
+
+
+_cinemark_precios_ctx = None
+
+
+def parsear_precios_cinemark_categorias(categorias) -> Optional[tuple]:
+    """Extrae (general, jubilado, menor) de las categorías de /get-prices."""
+    if not isinstance(categorias, list):
+        return None
+    general = jubilado = menor = None
+    for cat in categorias:
+        if not isinstance(cat, dict):
+            continue
+        cat_title = normalizar_ascii(cat.get("title"))
+        es_general_cat = str(cat.get("categoryId")) == "1" or cat_title == "general"
+        for ticket in cat.get("tickets") or []:
+            if not isinstance(ticket, dict):
+                continue
+            if ticket.get("isPackageTicket"):
+                continue
+            opciones = ticket.get("buyOptions") or []
+            if not opciones or not isinstance(opciones[0], dict):
+                continue
+            valor = opciones[0].get("value")
+            if not isinstance(valor, (int, float)):
+                continue
+            precio = int(round(valor / 100))
+            titulo = normalizar_ascii(ticket.get("title") or ticket.get("description") or "")
+            if general is None and es_general_cat:
+                general = precio
+            if menor is None and ("menor" in titulo or "nino" in titulo):
+                menor = precio
+            if jubilado is None and ("mayor" in titulo or "jubilad" in titulo):
+                jubilado = precio
+    if general is None and jubilado is None and menor is None:
+        return None
+    return (general, jubilado, menor)
+
+
+def obtener_contexto_precios_cinemark(debug: bool = False):
+    global _cinemark_precios_ctx
+    if _cinemark_precios_ctx is not None:
+        return _cinemark_precios_ctx or None
+    usuario = variable_env("CINEMARK_USER")
+    password = variable_env("CINEMARK_PASS")
+    if not usuario or not password:
+        log("Cinemark precios: sin CINEMARK_USER/CINEMARK_PASS; se usa fallback.", True, debug)
+        return None
+    ua = CINEMARK_HEADERS["User-Agent"]
+    web_headers = {
+        "User-Agent": ua,
+        "Origin": CINEMARK_WEB_URL,
+        "Referer": f"{CINEMARK_WEB_URL}/",
+        "Accept": "application/json",
+    }
+    session = requests.Session()
+    try:
+        csrf = session.get(
+            f"{CINEMARK_WEB_URL}/api/auth/csrf", headers=web_headers, timeout=20
+        ).json()
+        token_csrf = csrf.get("csrfToken")
+        if not token_csrf:
+            raise RuntimeError("CSRF vacío")
+        login = session.post(
+            f"{CINEMARK_WEB_URL}/api/auth/callback/credentials",
+            headers={**web_headers, "Content-Type": "application/x-www-form-urlencoded"},
+            data={
+                "csrfToken": token_csrf,
+                "email": usuario,
+                "password": password,
+                "json": "true",
+                "callbackUrl": f"{CINEMARK_WEB_URL}/",
+            },
+            timeout=20,
+        )
+        if login.status_code != 200 or "CredentialsSignin" in login.text:
+            raise RuntimeError(f"login falló ({login.status_code})")
+        sesion = session.get(
+            f"{CINEMARK_WEB_URL}/api/auth/session", headers=web_headers, timeout=20
+        ).json()
+        user = sesion.get("user") or {}
+        member_session = user.get("memberSessionId")
+        member_id = user.get("memberId")
+        if not member_session or not member_id:
+            raise RuntimeError("sesión sin memberSessionId/memberId")
+        home = session.get(
+            f"{CINEMARK_WEB_URL}/", headers={"User-Agent": ua}, timeout=20
+        ).text
+        token = re.search(
+            r'\\?"SALES_CHANNEL_TOKEN_TICKET_CANDY\\?":\\?"([^"\\]+)\\?"', home
+        )
+        if not token:
+            raise RuntimeError("no se encontró el token de canal")
+        ip = variable_env("CINEMARK_X_CLIENT_IP")
+        if not ip:
+            try:
+                ip = requests.get(
+                    "https://api.ipify.org?format=json", timeout=4
+                ).json().get("ip", "")
+            except Exception:
+                ip = ""
+        if not ip:
+            try:
+                ip = requests.get("https://icanhazip.com", timeout=4).text.strip()
+            except Exception:
+                ip = ""
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "country": "AR",
+            "User-Agent": ua,
+            "member-session-id": str(member_session),
+            "x-client-ip": ip or "0.0.0.0",
+            "Origin": CINEMARK_WEB_URL,
+            "Referer": f"{CINEMARK_WEB_URL}/",
+        }
+        _cinemark_precios_ctx = {
+            "headers": headers,
+            "token": token.group(1),
+            "member_id": str(member_id),
+        }
+        log("Cinemark precios: login OK.", True, debug)
+        return _cinemark_precios_ctx
+    except Exception as e:
+        log(f"!! Cinemark precios: no se pudo iniciar sesión ({e}); se usa fallback.", False, debug)
+        _cinemark_precios_ctx = False
+        return None
+
+
+def obtener_precios_cinemark_funcion(ctx, cinema_id, session_id, feature=0) -> Optional[tuple]:
+    try:
+        resp = requests.get(
+            f"{CINEMARK_BASE_URL}/get-prices",
+            params={
+                "cinemaId": cinema_id,
+                "sessionId": session_id,
+                "feature": feature,
+                "salesChannelToken": ctx["token"],
+                "memberId": ctx["member_id"],
+            },
+            headers=ctx["headers"],
+            timeout=20,
+        )
+        if resp.status_code != 200:
+            return None
+        data = resp.json()
+        if data.get("code") != 0:
+            return None
+        return parsear_precios_cinemark_categorias(data.get("data"))
+    except Exception:
+        return None
+
+
+def enriquecer_precios_cinemark_directo(cines: list, debug: bool = False) -> None:
+    ctx = obtener_contexto_precios_cinemark(debug)
+    if not ctx:
+        return
+    claves = {}
+    for cine in cines:
+        for pelicula in cine.peliculas:
+            for funcion in pelicula.funciones:
+                if not funcion.cinemark:
+                    continue
+                try:
+                    payload = json.loads(funcion.cinemark)
+                except Exception:
+                    continue
+                cinema_id = payload.get("cinemaId")
+                session_id = payload.get("sessionId")
+                feature = payload.get("feature", 0) or 0
+                if cinema_id is None or session_id is None:
+                    continue
+                try:
+                    clave = (int(cinema_id), int(session_id), int(feature))
+                except (TypeError, ValueError):
+                    continue
+                claves[clave] = None
+    if not claves:
+        return
+
+    def traer(clave):
+        return clave, obtener_precios_cinemark_funcion(ctx, *clave)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for clave, precio in pool.map(traer, list(claves.keys())):
+            claves[clave] = precio
+
+    asignadas = 0
+    total_funciones = 0
+    for cine in cines:
+        for pelicula in cine.peliculas:
+            for funcion in pelicula.funciones:
+                if not funcion.cinemark:
+                    continue
+                total_funciones += 1
+                try:
+                    payload = json.loads(funcion.cinemark)
+                    clave = (
+                        int(payload.get("cinemaId")),
+                        int(payload.get("sessionId")),
+                        int(payload.get("feature", 0) or 0),
+                    )
+                except Exception:
+                    continue
+                precio = claves.get(clave)
+                if precio and precio[0] is not None:
+                    funcion.precio_general = precio[0]
+                    funcion.precio_jubilado = precio[1]
+                    funcion.precio_menor = precio[2]
+                    asignadas += 1
+    log(
+        f"Cinemark precios directos: {asignadas}/{total_funciones} funciones con tarifa.",
+        True,
+        debug,
+    )
+
+
 def escanear_cinemark_directo(fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
     session = requests.Session()
     session.headers.update(CINEMARK_HEADERS)
@@ -1340,13 +1793,12 @@ def escanear_cinemark_directo(fecha: str, debug: bool = False, descargar_imagene
             if corporativo not in imagenes_movie:
                 local = poster_local_existente(titulo, url_pelicula)
                 poster_url = movie.get("posterUrl") or ""
+                nombre_poster = f"cinemark-{slug_desde_texto(movie_slug or titulo)}.jpg"
+                ruta_poster = os.path.join("public/posters", nombre_poster)
+                if not local and os.path.exists(ruta_poster):
+                    local = f"/posters/{nombre_poster}"
                 if not local and descargar_imagenes and poster_url:
-                    nombre_poster = f"cinemark-{slug_desde_texto(movie_slug or titulo)}.jpg"
-                    ruta_poster = os.path.join("public/posters", nombre_poster)
-                    if os.path.exists(ruta_poster):
-                        local = f"/posters/{nombre_poster}"
-                    else:
-                        local = descargar_imagen(poster_url, session, nombre=nombre_poster)
+                    local = descargar_imagen(poster_url, session, nombre=nombre_poster)
                 imagenes_movie[corporativo] = local
             peliculas[slug][movie_key] = Pelicula(
                 titulo=titulo,
@@ -1364,6 +1816,8 @@ def escanear_cinemark_directo(fecha: str, debug: bool = False, descargar_imagene
 
     for slug, cine in cines.items():
         cine.peliculas = list(peliculas[slug].values())
+
+    enriquecer_precios_cinemark_directo(list(cines.values()), debug=debug)
 
     if debug:
         total = sum(len(p.funciones) for c in cines.values() for p in c.peliculas)
@@ -1480,6 +1934,150 @@ def fecha_df_multiplex(funcion: dict, fecha_iso: str) -> str:
     return fecha_iso
 
 
+def dias_desde_etiqueta(label: str) -> list:
+    mapa = {"lun": 0, "mar": 1, "mie": 2, "jue": 3, "vie": 4, "sab": 5, "dom": 6}
+    texto = normalizar_ascii(label)
+    tokens = re.findall(r"\b(lun|mar|mie|jue|vie|sab|dom)[a-z]*\b", texto)
+    if not tokens:
+        return []
+    if len(tokens) >= 2 and re.search(
+        rf"\b{tokens[0]}[a-z]*\s+a\s+{tokens[1]}[a-z]*\b", texto
+    ):
+        return list(range(mapa[tokens[0]], mapa[tokens[1]] + 1))
+    return sorted({mapa[t] for t in tokens})
+
+
+def parsear_tarifas_multiplex(html_texto: str) -> dict:
+    """Parsea /precios/ de Multiplex: panel -> tarjetas por formato con
+    precios por día de la semana, tarifa general y niños/mayores."""
+    soup = BeautifulSoup(html_texto, "html.parser")
+    resultado = {}
+    vistos = set()
+    for panel in soup.select("[data-mp-panel]"):
+        nombre = panel.get("data-mp-panel")
+        cards = panel.select("article.mp-price-card")
+        if not cards or nombre in vistos:
+            continue
+        vistos.add(nombre)
+        tarjetas = []
+        for card in cards:
+            title_el = card.select_one(".mp-price-card__title")
+            titulo = title_el.get_text(" ", strip=True) if title_el else ""
+            tarjeta = {
+                "formatos": normalizar_ascii(card.get("data-formats") or ""),
+                "titulo": normalizar_ascii(titulo),
+                "por_dia": {},
+                "general": None,
+                "online": None,
+                "ninos": None,
+            }
+            for row in card.select(".mp-price-card__row"):
+                valor_el = row.select_one(".mp-price-card__value")
+                precio = None
+                if valor_el:
+                    precio = parsear_precio(valor_el.get_text(strip=True))
+                    if precio is None:
+                        m = re.search(r"\$?\s*([\d.]+)", valor_el.get_text(strip=True))
+                        if m:
+                            precio = parsear_precio(m.group(1))
+                if precio is None:
+                    continue
+                texto_row = row.get_text(" ", strip=True)
+                if valor_el:
+                    texto_row = texto_row.replace(valor_el.get_text(" ", strip=True), " ")
+                etiqueta = normalizar_ascii(texto_row)
+                if "mayores" in etiqueta or "menores" in etiqueta or "jubilad" in etiqueta:
+                    tarjeta["ninos"] = precio
+                elif "tarifa general" in etiqueta:
+                    tarjeta["general"] = precio
+                elif "online" in etiqueta:
+                    tarjeta["online"] = precio
+                else:
+                    dias = dias_desde_etiqueta(etiqueta)
+                    for dia in dias:
+                        tarjeta["por_dia"].setdefault(dia, precio)
+            tarjetas.append(tarjeta)
+        if tarjetas:
+            resultado[nombre] = tarjetas
+    return resultado
+
+
+def _familia_tarjeta_multiplex(tarjeta: dict) -> tuple:
+    attrs = set(tarjeta.get("formatos", "").split())
+    titulo = tarjeta.get("titulo", "")
+    if "4d" in attrs or "4d" in titulo:
+        if "sin efecto 3d" in titulo:
+            return "4d", "2d"
+        if "con efecto 3d" in titulo:
+            return "4d", "3d"
+        if "3d" in attrs:
+            return "4d", "3d"
+        if "2d" in attrs:
+            return "4d", "2d"
+        return "4d", ""
+    if "comfortplus" in attrs or "comfort plus" in titulo:
+        family = "comfortplus"
+    elif "xtremo" in attrs or "xtremo" in titulo:
+        family = "xtremo"
+    elif "platinum" in attrs or "platinum" in titulo:
+        family = "platinum"
+    elif "laser4k" in attrs or "laser" in titulo or "4k" in titulo:
+        family = "laser4k"
+    else:
+        family = "standard"
+    dim = "3d" if "3d" in attrs else "2d" if "2d" in attrs else ""
+    return family, dim
+
+
+def elegir_tarjeta_multiplex(tarjetas: list, tecnologia: str):
+    if not tarjetas:
+        return None
+    tech = normalizar_ascii(tecnologia)
+    if "4d" in tech:
+        familia_deseada = "4d"
+        dim_deseada = "3d" if "3d" in tech else "2d" if "2d" in tech else ""
+    else:
+        if "comfort" in tech:
+            familia_deseada = "comfortplus"
+        elif "xtremo" in tech or "extremo" in tech:
+            familia_deseada = "xtremo"
+        elif "platinum" in tech:
+            familia_deseada = "platinum"
+        elif "laser" in tech or "4k" in tech:
+            familia_deseada = "laser4k"
+        else:
+            familia_deseada = "standard"
+        dim_deseada = "3d" if "3d" in tech else "2d" if "2d" in tech else ""
+    mejor, mejor_score = None, -1
+    for tarjeta in tarjetas:
+        fam, dim = _familia_tarjeta_multiplex(tarjeta)
+        if familia_deseada == "4d" and fam != "4d":
+            continue
+        if familia_deseada != "4d" and fam == "4d":
+            continue
+        score = 0
+        if fam == familia_deseada:
+            score += 10
+        if dim and dim_deseada and dim == dim_deseada:
+            score += 3
+        elif not dim and dim_deseada:
+            score += 1
+        elif dim and not dim_deseada:
+            score += 1
+        if score > mejor_score and (score >= 10 or dim == dim_deseada):
+            mejor, mejor_score = tarjeta, score
+    return mejor
+
+
+def precio_multiplex_para(tarjeta: Optional[dict], dia_semana: int):
+    if not tarjeta:
+        return (None, None, None)
+    general = tarjeta["por_dia"].get(dia_semana)
+    if general is None:
+        general = tarjeta.get("online") if tarjeta.get("online") is not None else tarjeta.get("general")
+    return (general, tarjeta.get("ninos"), tarjeta.get("ninos"))
+
+
 def escanear_multiplex_directo(fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
     """Escanea Multiplex directo desde su sitio nuevo: las películas salen de
     las tarjetas `.v2-mcard` del home y las funciones de
@@ -1489,9 +2087,18 @@ def escanear_multiplex_directo(fecha: str, debug: bool = False, descargar_imagen
     resp_home = session.get(MULTIPLEX_BASE_URL, timeout=30)
     resp_home.raise_for_status()
     meta = extraer_cards_v2(resp_home.text, MULTIPLEX_BASE_URL)
+    tarifas_multiplex = {}
+    try:
+        precios_html = session.get(MULTIPLEX_PRECIOS_URL, timeout=30)
+        precios_html.raise_for_status()
+        tarifas_multiplex = parsear_tarifas_multiplex(precios_html.text)
+    except Exception as e:
+        log(f"!! Multiplex precios: {e}; se usa fallback cartelera.")
     cines = {}
 
     for cod_complejo, (slug, nombre) in MULTIPLEX_COMPLEJOS.items():
+        panel = slug.replace("multiplex-", "")
+        tarjetas_cine = tarifas_multiplex.get(panel, [])
         resp = session.get(
             f"{MULTIPLEX_BASE_URL}/Cartelera/HorariosPorComplejo",
             params={"codComplejo": cod_complejo, "fecha": fecha},
@@ -1516,14 +2123,24 @@ def escanear_multiplex_directo(fecha: str, debug: bool = False, descargar_imagen
             pelicula = Pelicula(titulo=titulo, url=url_pelicula, imagen=imagen)
             vistas = set()
             for grupo in pelicula_json.get("grupos", []) or []:
-                formato = formato_directo(grupo.get("tecnologiaNombre"), grupo.get("idioma"))
+                tecnologia = str(grupo.get("tecnologiaNombre") or "")
+                formato = formato_directo(tecnologia, grupo.get("idioma"))
+                tarjeta = elegir_tarjeta_multiplex(tarjetas_cine, tecnologia)
                 for funcion_json in grupo.get("funciones", []) or []:
                     horario = funcion_json.get("horaComienzoOriginal") or funcion_json.get("horaComienzoAjustada") or ""
                     if not horario:
                         continue
+                    fecha_funcion = fecha_df_multiplex(funcion_json, fecha)
+                    try:
+                        dia_semana = datetime.fromisoformat(fecha_funcion).weekday()
+                    except ValueError:
+                        dia_semana = datetime.fromisoformat(fecha).weekday()
+                    precio_general, precio_jubilado, precio_menor = precio_multiplex_para(
+                        tarjeta, dia_semana
+                    )
                     df = armar_df_multiplex(
                         complejo=cod_complejo,
-                        fecha_iso=fecha_df_multiplex(funcion_json, fecha),
+                        fecha_iso=fecha_funcion,
                         pelicula_id=cod_pelicula,
                         funcion_id=str(funcion_json.get("codFuncion") or ""),
                         tech_code=str(funcion_json.get("codTecnologia") or ""),
@@ -1532,7 +2149,16 @@ def escanear_multiplex_directo(fecha: str, debug: bool = False, descargar_imagen
                     if clave in vistas:
                         continue
                     vistas.add(clave)
-                    pelicula.funciones.append(Funcion(horario=horario, formato=formato, df=df))
+                    pelicula.funciones.append(
+                        Funcion(
+                            horario=horario,
+                            formato=formato,
+                            precio_general=precio_general,
+                            precio_jubilado=precio_jubilado,
+                            precio_menor=precio_menor,
+                            df=df,
+                        )
+                    )
             if pelicula.funciones:
                 pelicula.funciones.sort(key=lambda f: (f.horario, f.formato))
                 peliculas.append(pelicula)
@@ -1672,6 +2298,169 @@ def _cinepolis_graphql(session: requests.Session, url: str, operation: str, quer
     return data.get("data") or {}
 
 
+CINEPOLIS_TICKET_GRAPHQL_URL = "https://api-g.cinepolis.com/v1/ticket/graphql"
+
+
+def parsear_precios_cinepolis_data(data) -> Optional[tuple]:
+    if not isinstance(data, dict):
+        return None
+    areas = data.get("tickets")
+    if not isinstance(areas, list):
+        return None
+    opciones = []
+    for area in areas:
+        if not isinstance(area, dict):
+            continue
+        for ticket in area.get("tickets") or []:
+            if not isinstance(ticket, dict) or ticket.get("isPackageTicket"):
+                continue
+            price = ticket.get("priceInCents")
+            if not isinstance(price, (int, float)):
+                continue
+            desc = normalizar_ascii(
+                ticket.get("description") or ticket.get("ticketDescription") or ""
+            )
+            opciones.append((desc, int(round(price / 100))))
+    if not opciones:
+        return None
+    general = menor = jubilado = None
+    for desc, precio in sorted(opciones, key=lambda x: len(x[0])):
+        if general is None and "entrada general" in desc:
+            general = precio
+        if menor is None and ("nino" in desc or "menor" in desc):
+            menor = precio
+        if jubilado is None and ("mayor" in desc or "jubilad" in desc or "65" in desc):
+            jubilado = precio
+    if general is None:
+        for desc, precio in opciones:
+            if "nino" not in desc and "mayor" not in desc and "jubilad" not in desc:
+                general = precio
+                break
+        if general is None:
+            general = opciones[0][1]
+    return (general, jubilado, menor)
+
+
+_cinepolis_rate_limit_hasta = 0.0
+
+
+def obtener_precios_cinepolis_funcion(pair, intentos: int = 2) -> Optional[tuple]:
+    global _cinepolis_rate_limit_hasta
+    if time.time() < _cinepolis_rate_limit_hasta:
+        return None
+    cinema_vista_id, session_id = pair
+    for intento in range(intentos):
+        try:
+            if intento == 0:
+                time.sleep(0.35)
+            else:
+                time.sleep(2.5)
+            resp = requests.post(
+                CINEPOLIS_TICKET_GRAPHQL_URL,
+                headers=CINEPOLIS_API_HEADERS,
+                json={
+                    "operationName": "Tickets",
+                    "query": CINEPOLIS_TICKETS_Q,
+                    "variables": {
+                        "countryId": "AR",
+                        "cinemaVistaId": str(cinema_vista_id),
+                        "sessionId": str(session_id),
+                    },
+                },
+                timeout=30,
+            )
+            if resp.status_code == 429:
+                # Cloudflare de Cinepolis limita por IP: se corta el resto de
+                # la corrida y se usa el fallback de cartelera/precios previos.
+                _cinepolis_rate_limit_hasta = time.time() + 600
+                return None
+            resp.raise_for_status()
+            body = resp.json()
+            if body.get("errors"):
+                return None
+            precio = parsear_precios_cinepolis_data(body.get("data"))
+            if precio:
+                return precio
+            return None
+        except Exception:
+            return None
+    return None
+
+
+def clave_precio_cinepolis(formato: str) -> str:
+    normalizado = normalizar_ascii(formato)
+    normalizado = re.sub(
+        r"\b(subtitulada|doblada|castellano|espanol|ingles)\b", " ", normalizado
+    )
+    return re.sub(r"\s+", " ", normalizado).strip()
+
+
+def enriquecer_precios_cinepolis_directo(cines: list, debug: bool = False) -> None:
+    grupos = {}
+    for cine in cines:
+        for pelicula in cine.peliculas:
+            for funcion in pelicula.funciones:
+                if not funcion.cinepolis:
+                    continue
+                try:
+                    payload = json.loads(funcion.cinepolis)
+                except Exception:
+                    continue
+                if not payload.get("sessionId") or not payload.get("cinemaVistaId"):
+                    continue
+                clave = (str(payload["cinemaVistaId"]), clave_precio_cinepolis(funcion.formato))
+                pair = (str(payload["cinemaVistaId"]), str(payload["sessionId"]))
+                grupos.setdefault(clave, [])
+                if pair not in grupos[clave]:
+                    grupos[clave].append(pair)
+    if not grupos:
+        return
+
+    def resolver(item):
+        clave, pares = item
+        # Varias funciones del mismo cine/formato comparten tarifa: alcanza
+        # con consultar una sesión (máximo 3 intentos por grupo).
+        for pair in pares[:3]:
+            precio = obtener_precios_cinepolis_funcion(pair)
+            if precio and precio[0] is not None:
+                return clave, precio
+        return clave, None
+
+    precios = {}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for clave, precio in pool.map(resolver, list(grupos.items())):
+            precios[clave] = precio
+
+    asignadas = 0
+    total_funciones = 0
+    for cine in cines:
+        for pelicula in cine.peliculas:
+            for funcion in pelicula.funciones:
+                if not funcion.cinepolis:
+                    continue
+                total_funciones += 1
+                try:
+                    payload = json.loads(funcion.cinepolis)
+                    clave = (
+                        str(payload.get("cinemaVistaId")),
+                        clave_precio_cinepolis(funcion.formato),
+                    )
+                except Exception:
+                    continue
+                precio = precios.get(clave)
+                if precio and precio[0] is not None:
+                    funcion.precio_general = precio[0]
+                    funcion.precio_jubilado = precio[1]
+                    funcion.precio_menor = precio[2]
+                    asignadas += 1
+    log(
+        f"Cinepolis precios directos: {asignadas}/{total_funciones} funciones con tarifa "
+        f"({len(grupos)} combinaciones).",
+        True,
+        debug,
+    )
+
+
 def escanear_cinepolis_directo(fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
     """Escanea Cinépolis directo contra la API GraphQL pública de su
     frontend (Movies + Billboard). Solo los cines de CABA/GBA del seed."""
@@ -1717,13 +2506,17 @@ def escanear_cinepolis_directo(fecha: str, debug: bool = False, descargar_imagen
                 if media.get("code") == "poster":
                     break
         local = poster_local_existente(titulo, "")
-        if not local and descargar_imagenes:
-            nombre_archivo = f"cinepolis-{slug_desde_texto(movie_id)}.jpg"
-            candidato = os.path.join("public/posters", nombre_archivo)
-            if os.path.exists(candidato):
-                local = f"/posters/{nombre_archivo}"
-            elif poster_url:
-                local = descargar_imagen(poster_url, session, nombre=nombre_archivo)
+        nombre_archivo = f"cinepolis-{slug_desde_texto(movie_id)}.jpg"
+        candidato = os.path.join("public/posters", nombre_archivo)
+        if not local and not os.path.exists(candidato):
+            nombre_titulo = f"cinepolis-{slug_desde_texto(titulo)}.jpg"
+            candidato_titulo = os.path.join("public/posters", nombre_titulo)
+            if os.path.exists(candidato_titulo):
+                nombre_archivo, candidato = nombre_titulo, candidato_titulo
+        if not local and os.path.exists(candidato):
+            local = f"/posters/{nombre_archivo}"
+        if not local and descargar_imagenes and poster_url:
+            local = descargar_imagen(poster_url, session, nombre=nombre_archivo)
 
         try:
             billboard_data = _cinepolis_graphql(
@@ -1765,7 +2558,13 @@ def escanear_cinepolis_directo(fecha: str, debug: bool = False, descargar_imagen
                                 url=f"https://cinepolis.com/ar?movie={movie_id}",
                                 imagen=local,
                             )
-                        cache[titulo].funciones.append(Funcion(horario=horario, formato=formato))
+                        cache[titulo].funciones.append(
+                            Funcion(
+                                horario=horario,
+                                formato=formato,
+                                **armar_payload_cinepolis(showtime, movie_id=movie_id, cinema_id=cine_id),
+                            )
+                        )
 
     resultado = []
     for cine_id, cine in cines_por_id.items():
@@ -1788,10 +2587,446 @@ def escanear_cinepolis_directo(fecha: str, debug: bool = False, descargar_imagen
             cine.peliculas = peliculas
             resultado.append(cine)
 
+    enriquecer_precios_cinepolis_directo(resultado, debug=debug)
+
     if debug:
         total = sum(len(p.funciones) for c in resultado for p in c.peliculas)
         log(f"Cinepolis directo: {len(resultado)} cines, {total} funciones para {fecha}.", True, debug)
     return resultado
+
+
+VOYALCINE_API_URL = "https://api.voyalcine.net"
+SHOWCASE_CINES_VOYALCINE = {
+    11: "showcase-haedo",
+    13: "showcase-norte-norcenter",
+    14: "showcase-belgrano",
+    15: "showcase-quilmes",
+    18: "imax-showcase-norte",
+}
+SHOWCASE_ALIAS_TITULOS = {
+    "you can see everything": "puedes verlo todo",
+    "el angel": "el angel guardian",
+}
+
+
+SHOWCASE_COMPLEJOS = {
+    11: ("showcase-haedo", "Showcase Haedo"),
+    13: ("showcase-norte-norcenter", "Showcase Norte (Norcenter)"),
+    14: ("showcase-belgrano", "Showcase Belgrano"),
+    15: ("showcase-quilmes", "Showcase Quilmes"),
+    18: ("imax-showcase-norte", "IMAX Showcase Norte"),
+}
+SHOWCASE_PRECIOS_VARS = {
+    "belgrano": "showcase-belgrano",
+    "norcenter": "showcase-norte-norcenter",
+    "haedo": "showcase-haedo",
+    "quilmes": "showcase-quilmes",
+    "ImaxPrices": "imax-showcase-norte",
+}
+
+
+def _categoria_precio_showcase(titulo: str) -> Optional[str]:
+    texto = normalizar_ascii(titulo)
+    if "promocion" in texto or "2x1" in texto:
+        return None
+    if "2d" in texto and "3d" in texto:
+        return "imax"
+    if "superseat" in texto:
+        return "3d superseat" if "3d" in texto else "2d superseat"
+    if "3d" in texto:
+        return "3d"
+    if "2d" in texto:
+        return "2d"
+    return None
+
+
+def _precio_desde_texto_showcase(texto: str) -> Optional[int]:
+    m = re.search(r"\$([\d.,]+)", texto or "")
+    if not m:
+        return None
+    return parsear_precio(m.group(1))
+
+
+def parsear_precios_showcase(js_text: str) -> dict:
+    """Parsea todoshowcase.com/cron/data.js -> {slug: {categoria: precios}}."""
+    resultado = {}
+    for variable, slug in SHOWCASE_PRECIOS_VARS.items():
+        m = re.search(rf"let\s+{re.escape(variable)}\s*=\s*\[(.*?)\];", js_text, re.S)
+        if not m:
+            continue
+        bloque = m.group(1)
+        titles = list(re.finditer(r'title\s*:\s*"((?:[^"\\]|\\.)*)"', bloque))
+        tarifas = {}
+        for idx, tm in enumerate(titles):
+            categoria = _categoria_precio_showcase(tm.group(1))
+            if not categoria:
+                continue
+            fin = titles[idx + 1].start() if idx + 1 < len(titles) else len(bloque)
+            segmento = bloque[tm.end() : fin]
+            entry = {}
+            for campo in ("general", "ninos", "promo", "matinee"):
+                fm = re.search(rf'{campo}\s*:\s*"((?:[^"\\]|\\.)*)"', segmento)
+                entry[campo] = _precio_desde_texto_showcase(fm.group(1)) if fm else None
+            tarifas.setdefault(categoria, entry)
+        resultado[slug] = tarifas
+    return resultado
+
+
+def precio_showcase(tarifas_cine: dict, cine_slug: str, formato: str, fecha_iso: str):
+    if not tarifas_cine:
+        return (None, None, None)
+    f = normalizar_ascii(formato)
+    tipo = "2d"
+    if cine_slug == "imax-showcase-norte" or "imax" in f:
+        categoria = "imax"
+    else:
+        tipo = "3d" if "3d" in f else "2d"
+        categoria = f"{tipo} superseat" if "superseat" in f else tipo
+    entry = (
+        tarifas_cine.get(categoria)
+        or tarifas_cine.get(tipo)
+        or tarifas_cine.get("2d")
+        or tarifas_cine.get("imax")
+    )
+    if not entry:
+        return (None, None, None)
+    try:
+        dia = datetime.fromisoformat(fecha_iso).weekday()
+    except ValueError:
+        dia = 0
+    field = "promo" if dia in (0, 1) else "matinee" if dia == 2 else "general"
+    general = entry.get(field) or entry.get("general")
+    ninos = entry.get("ninos")
+    return (general, ninos, ninos)
+
+
+def formato_showcase_directo(descripcion: str) -> str:
+    texto = re.sub(r"\s*-\s*", " ", str(descripcion or ""))
+    texto = re.sub(r"(?i)subtitulado", "Subtitulada", texto)
+    texto = re.sub(r"(?i)doblada", "Doblada", texto)
+    return re.sub(r"\s+", " ", texto).strip()
+
+
+def escanear_showcase_directo(fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
+    """Escanea Showcase directo desde la API pública de Voyalcine
+    (cartelera + funciones) y precios desde todoshowcase.com/cron/data.js."""
+    session = requests.Session()
+    session.headers.update({"User-Agent": HEADERS["User-Agent"], "Accept": "application/json"})
+    try:
+        films = fetch_voyalcine_json(session, "/films?complex=showcase")
+    except Exception as e:
+        log(f"!! Showcase directo: no se pudo consultar Voyalcine: {e}")
+        return []
+    if not isinstance(films, list):
+        return []
+    tarifas = {}
+    try:
+        data_js = session.get(
+            SHOWCASE_DATA_URL, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=30
+        ).text
+        tarifas = parsear_precios_showcase(data_js)
+    except Exception as e:
+        log(f"!! Showcase precios: {e}; se usa fallback cartelera.")
+
+    cines_por_slug = {
+        slug: {"cine": Cine(cadena="Showcase", nombre=nombre, slug=slug), "peliculas": {}}
+        for slug, nombre in SHOWCASE_COMPLEJOS.values()
+    }
+
+    for film in films:
+        if not isinstance(film, dict):
+            continue
+        film_id = film.get("id")
+        if film_id is None:
+            continue
+        titulo = str(film.get("name") or f"Pelicula {film_id}")
+        try:
+            tree = fetch_voyalcine_json(session, f"/films/{film_id}/tree/showcase")
+        except Exception as e:
+            log(f"!! Showcase arbol {film_id}: {e}")
+            continue
+        url_pelicula = f"https://entradas.todoshowcase.com/showcase/pelicula?filmid={film_id}"
+        imagen = poster_local_existente(titulo, url_pelicula)
+        nombre_archivo = f"showcase-{film_id}.jpg"
+        ruta = os.path.join("public/posters", nombre_archivo)
+        if not imagen and not os.path.exists(ruta):
+            nombre_titulo = f"showcase-{slug_desde_texto(titulo)}.jpg"
+            ruta_titulo = os.path.join("public/posters", nombre_titulo)
+            if os.path.exists(ruta_titulo):
+                nombre_archivo, ruta = nombre_titulo, ruta_titulo
+        if not imagen and os.path.exists(ruta):
+            imagen = f"/posters/{nombre_archivo}"
+        if not imagen and descargar_imagenes:
+            try:
+                imagen = descargar_imagen(
+                    f"https://static.voyalcine.net/Uploads/i{film_id}_big.jpg",
+                    session,
+                    nombre=nombre_archivo,
+                )
+            except Exception:
+                imagen = ""
+        for dia_key, cines_dia in (tree.get("days") or {}).items():
+            if not isinstance(cines_dia, list):
+                continue
+            for cine_api in cines_dia:
+                if not isinstance(cine_api, dict):
+                    continue
+                cine_id = cine_api.get("id")
+                info_cine = SHOWCASE_COMPLEJOS.get(cine_id)
+                if not info_cine:
+                    continue
+                slug = info_cine[0]
+                for fmt in cine_api.get("formats") or []:
+                    show_id = fmt.get("showId")
+                    fmt_desc = str(fmt.get("formatDescription") or "")
+                    formato = formato_showcase_directo(fmt_desc)
+                    for perf in fmt.get("performances") or []:
+                        perf_id = perf.get("performanceId")
+                        show_time = str(perf.get("showTime") or "")
+                        es_trasnoche = show_time.startswith("N ")
+                        horario = show_time[2:] if es_trasnoche else show_time
+                        if not re.match(r"^\d{1,2}:\d{2}$", horario):
+                            continue
+                        h, m = horario.split(":")
+                        horario = f"{int(h):02d}:{m}"
+                        if es_trasnoche:
+                            try:
+                                fecha_mostrar = (
+                                    datetime.fromisoformat(dia_key) + timedelta(days=1)
+                                ).date().isoformat()
+                            except ValueError:
+                                continue
+                        else:
+                            fecha_mostrar = dia_key
+                        if fecha_mostrar != fecha:
+                            continue
+                        payload = armar_payload_showcase(
+                            film_id, cine_id, show_id, perf_id, dia_key
+                        )
+                        if not payload:
+                            continue
+                        clave_peli = str(film_id)
+                        cache = cines_por_slug[slug]["peliculas"]
+                        if clave_peli not in cache:
+                            cache[clave_peli] = Pelicula(
+                                titulo=titulo, url=url_pelicula, imagen=imagen
+                            )
+                        pelicula = cache[clave_peli]
+                        clave_funcion = (horario, formato, payload.get("showcase"))
+                        if any(
+                            (f.horario, f.formato, f.showcase) == clave_funcion
+                            for f in pelicula.funciones
+                        ):
+                            continue
+                        precio_general, precio_jubilado, precio_menor = precio_showcase(
+                            tarifas.get(slug, {}), slug, fmt_desc, fecha
+                        )
+                        pelicula.funciones.append(
+                            Funcion(
+                                horario=horario,
+                                formato=formato,
+                                precio_general=precio_general,
+                                precio_jubilado=precio_jubilado,
+                                precio_menor=precio_menor,
+                                showcase=payload["showcase"],
+                            )
+                        )
+
+    resultado = []
+    for slug, _nombre in SHOWCASE_COMPLEJOS.values():
+        data_cine = cines_por_slug[slug]
+        peliculas = [p for p in data_cine["peliculas"].values() if p.funciones]
+        if not peliculas:
+            continue
+        for pelicula in peliculas:
+            pelicula.funciones.sort(key=lambda f: (f.horario, f.formato))
+        peliculas.sort(key=lambda p: normalizar_texto(p.titulo))
+        data_cine["cine"].peliculas = peliculas
+        resultado.append(data_cine["cine"])
+    if debug:
+        total = sum(len(p.funciones) for c in resultado for p in c.peliculas)
+        log(f"Showcase directo: {len(resultado)} cines, {total} funciones para {fecha}.", True, debug)
+    return resultado
+
+
+def normalizar_formato_showcase(formato: str) -> str:
+    n = normalizar_texto(formato or "")
+    return n.replace("subtitulado", "subtitulada")
+
+
+def armar_payload_showcase(
+    film_id,
+    cinema_id,
+    show_id,
+    performance_id,
+    fecha: str,
+) -> dict:
+    """Identificadores publicos de VoyAlCine para una funcion de Showcase
+    (`funcion.showcase` en el JSON). El mapa de butacas de Showcase requiere
+    sesion en su sitio, pero estos ids permiten enlazar la funcion exacta."""
+    if film_id in (None, "") or cinema_id in (None, ""):
+        return {}
+    if show_id in (None, "") or performance_id in (None, ""):
+        return {}
+    if not fecha or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(fecha)):
+        return {}
+    payload = {
+        "filmId": str(film_id),
+        "performanceId": str(performance_id),
+        "cinemaId": str(cinema_id),
+        "showId": str(show_id),
+        "date": str(fecha),
+    }
+    return {"showcase": json.dumps(payload, ensure_ascii=False)}
+
+
+def fetch_voyalcine_json(session: requests.Session, path: str):
+    resp = session.get(f"{VOYALCINE_API_URL}{path}", timeout=30)
+    resp.raise_for_status()
+    return resp.json()
+
+
+def enriquecer_showcase_con_payload(
+    cines: list,
+    fecha: str,
+    debug: bool = False,
+) -> list:
+    """Completa `funcion.showcase` para las funciones de Showcase cruzando
+    la cartelera con la API publica de VoyAlCine (pelicula + complejo +
+    formato + horario)."""
+    session = requests.Session()
+    session.headers.update({"User-Agent": HEADERS["User-Agent"], "Accept": "application/json"})
+    try:
+        films = fetch_voyalcine_json(session, "/films?complex=showcase")
+    except Exception as e:
+        log(f"!! no se pudo consultar VoyAlCine: {e}")
+        return cines
+    if not isinstance(films, list):
+        return cines
+    por_titulo = {
+        normalizar_texto(str(f.get("name") or "")): f
+        for f in films
+        if isinstance(f, dict) and f.get("name")
+    }
+    arboles: dict = {}
+    completadas = 0
+    for cine in cines:
+        if cine.cadena != "Showcase":
+            continue
+        for pelicula in cine.peliculas:
+            tnorm = normalizar_texto(pelicula.titulo)
+            film = por_titulo.get(tnorm)
+            if film is None:
+                alias = SHOWCASE_ALIAS_TITULOS.get(tnorm)
+                if alias:
+                    film = por_titulo.get(alias)
+            if film is None:
+                continue
+            fid = film.get("id")
+            if fid is None:
+                continue
+            if fid not in arboles:
+                try:
+                    arboles[fid] = fetch_voyalcine_json(
+                        session, f"/films/{fid}/tree/showcase"
+                    )
+                except Exception as e:
+                    log(f"!! no se pudo traer arbol VoyAlCine {fid}: {e}")
+                    arboles[fid] = {}
+            tree = arboles[fid] or {}
+            day = (tree.get("days") or {}).get(fecha) or []
+            for cine_api in day:
+                cine_id = cine_api.get("id")
+                if SHOWCASE_CINES_VOYALCINE.get(cine_id) != cine.slug:
+                    continue
+                for fmt in cine_api.get("formats") or []:
+                    show_id = fmt.get("showId")
+                    fmt_norm = normalizar_formato_showcase(str(fmt.get("formatDescription") or ""))
+                    for perf in fmt.get("performances") or []:
+                        show_time = str(perf.get("showTime") or "")
+                        if show_time.startswith("N "):
+                            continue
+                        perf_id = perf.get("performanceId")
+                        for funcion in pelicula.funciones:
+                            if funcion.showcase:
+                                continue
+                            if funcion.horario != show_time:
+                                continue
+                            if normalizar_formato_showcase(funcion.formato) != fmt_norm:
+                                continue
+                            payload = armar_payload_showcase(
+                                fid, cine_id, show_id, perf_id, fecha
+                            )
+                            if payload:
+                                funcion.showcase = payload["showcase"]
+                                completadas += 1
+    if debug:
+        log(f"Showcase: {completadas} funciones con payload.", True, debug)
+    return cines
+
+
+def cargar_meta_seed() -> dict:
+    ruta = os.path.join(os.getcwd(), "src", "lib", "cines", "seed.ts")
+    try:
+        with open(ruta, "r", encoding="utf-8") as f:
+            texto = f.read()
+    except OSError:
+        return {}
+    meta = {}
+    for bloque in re.finditer(r'\{\s*slug:\s*"([^"]+)"([\s\S]*?)\}', texto):
+        slug = bloque.group(1)
+        cuerpo = bloque.group(2)
+        zona = re.search(r'zona:\s*"([^"]*)"', cuerpo)
+        direccion = re.search(r'direccion:\s*"([^"]*)"', cuerpo)
+        nombre = re.search(r'nombre:\s*"([^"]*)"', cuerpo)
+        meta[slug] = {
+            "zona": zona.group(1) if zona else "",
+            "direccion": direccion.group(1) if direccion else "",
+            "nombre": nombre.group(1) if nombre else "",
+        }
+    return meta
+
+
+def aplicar_meta_seed(cines: list) -> list:
+    meta = cargar_meta_seed()
+    for cine in cines:
+        datos = meta.get(cine.slug)
+        if not datos:
+            continue
+        if not cine.zona:
+            cine.zona = datos.get("zona", "")
+        if not cine.direccion:
+            cine.direccion = datos.get("direccion", "")
+        if not cine.nombre:
+            cine.nombre = datos.get("nombre", "")
+    return cines
+
+
+def escanear_directo(
+    cadenas: tuple,
+    fecha: str,
+    debug: bool = False,
+    descargar_imagenes: bool = False,
+) -> list:
+    """Ejecuta los scrapers directos de cada cadena como fuente principal."""
+    scanners = (
+        ("Cinemark Hoyts", escanear_cinemark_directo),
+        ("Multiplex", escanear_multiplex_directo),
+        ("Atlas Cines", escanear_atlas_directo),
+        ("Cinépolis", escanear_cinepolis_directo),
+        ("Showcase", escanear_showcase_directo),
+    )
+    resultado = []
+    for cadena, scanner in scanners:
+        if cadenas and not cadena_matchea(cadena, "", cadenas):
+            continue
+        try:
+            cines = scanner(fecha, debug=debug, descargar_imagenes=descargar_imagenes)
+            log(f"Directo {cadena}: {len(cines)} cines.", True, debug)
+            resultado.extend(cines)
+        except Exception as e:
+            log(f"!! directo {cadena} falló: {e}")
+    return aplicar_meta_seed(resultado)
 
 
 def enriquecer_con_scrapers_directos(cines: list, fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
@@ -2062,10 +3297,6 @@ def exportar_json(cines: list, path: str):
                     pelicula.get("titulo", ""),
                     pelicula.get("url", ""),
                 )
-            for funcion in pelicula["funciones"]:
-                funcion.pop("precio_general", None)
-                funcion.pop("precio_jubilado", None)
-                funcion.pop("precio_menor", None)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
@@ -2082,6 +3313,8 @@ def precio_a_dict(precio: tuple, formato: str) -> dict:
 def agregar_precio_tarifario(tarifario: dict, formato: str, precio: tuple):
     clave = clave_formato_precio(formato)
     actual = tarifario.get(clave)
+    if all(valor is None for valor in precio):
+        return
     if actual is None:
         tarifario[clave] = precio_a_dict(precio, formato)
         return
@@ -2148,23 +3381,39 @@ def fusionar_precios(generados: dict, existentes: dict) -> dict:
         ]
     resultado = {
         "version": 1,
-        "cines": generados,
+        "cines": {},
         "promociones": promociones,
     }
+    # Lo generado en esta corrida (fuentes directas) pisa lo viejo.
+    for slug, cine in generados.items():
+        resultado["cines"][slug] = {
+            **cine,
+            "formatos": {clave: dict(precio) for clave, precio in (cine.get("formatos") or {}).items()},
+        }
+    # Del archivo anterior sólo se conservan cines/formatos que ya no vinieron.
     for slug, cine_existente in existentes.get("cines", {}).items():
-        cine_resultado = resultado["cines"].setdefault(
-            slug,
-            {
+        if slug not in resultado["cines"]:
+            resultado["cines"][slug] = {
                 "cadena": cine_existente.get("cadena", ""),
                 "nombre": cine_existente.get("nombre", slug),
-                "formatos": {},
-            },
-        )
-        for clave, precio_existente in cine_existente.get("formatos", {}).items():
-            if precio_existente.get("precio_general") is not None:
-                cine_resultado["formatos"][clave] = precio_existente
+                "formatos": {
+                    clave: dict(precio)
+                    for clave, precio in (cine_existente.get("formatos") or {}).items()
+                },
+            }
+            continue
+        formatos = resultado["cines"][slug]["formatos"]
+        for clave, precio_existente in (cine_existente.get("formatos") or {}).items():
+            actual = formatos.get(clave)
+            if actual is None:
+                formatos[clave] = dict(precio_existente)
             else:
-                cine_resultado["formatos"].setdefault(clave, precio_existente)
+                combinado = dict(actual)
+                for campo in ("precio_general", "precio_jubilado", "precio_menor"):
+                    if combinado.get(campo) is None and precio_existente.get(campo) is not None:
+                        combinado[campo] = precio_existente[campo]
+                formatos[clave] = combinado
+    resultado["cines"] = dict(sorted(resultado["cines"].items()))
     return resultado
 
 
@@ -2407,15 +3656,38 @@ def main():
         csv_path = args.csv if args.csv and len(fechas) == 1 else os.path.join(args.csv_dir, f"{fecha}.csv")
 
         log(f"\n=== Escaneando fecha {fecha} ===")
-        cines = escanear(args.zonas, cadenas, fecha, args.delay, debug=args.debug, descargar_imagenes=args.descargar_imagenes)
+        cines_directos = []
         if args.usar_extras:
-            cines = enriquecer_con_scrapers_directos(
-                cines,
+            cines_directos = escanear_directo(
+                cadenas,
                 fecha,
                 debug=args.debug,
                 descargar_imagenes=args.descargar_imagenes,
             )
+        try:
+            cines_cartelera = escanear(
+                args.zonas,
+                cadenas,
+                fecha,
+                args.delay,
+                debug=args.debug,
+                descargar_imagenes=args.descargar_imagenes,
+            )
+        except Exception as e:
+            log(f"!! cartelera.ar falló para {fecha}: {e}")
+            cines_cartelera = []
+        if args.usar_extras:
+            cines = fusionar_cartelera_como_fallback(
+                cines_directos, cines_cartelera, debug=args.debug
+            )
             cines = enriquecer_atlas_con_df(cines, fecha, debug=args.debug)
+            cines = enriquecer_showcase_con_payload(cines, fecha, debug=args.debug)
+            if not cadenas:
+                cines = preservar_cadenas_sin_datos(cines, json_path, debug=args.debug)
+            cines = aplicar_meta_seed(cines)
+        else:
+            cines = cines_cartelera
+        cines = preservar_imagenes_previas(cines, json_path)
         filtrar_funciones_pasadas(cines, fecha)
         exportar_json(cines, json_path)
         exportar_csv(cines, csv_path)

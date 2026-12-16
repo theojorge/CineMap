@@ -1,5 +1,12 @@
 import { useEffect, useMemo } from "react";
-import { MapContainer, TileLayer, Marker, ZoomControl, useMap } from "react-leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  ZoomControl,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import L from "leaflet";
 import { MAP_CENTER, MAP_ZOOM } from "@/lib/cines/seed";
 import type { Cine, CineSeed } from "@/lib/cines/types";
@@ -11,7 +18,7 @@ type Props = {
   visibleSlugs: Set<string> | null;
   selectedSlug: string | null;
   loaded: boolean;
-  onSelect: (slug: string) => void;
+  onSelect: (slug: string | null) => void;
 };
 
 // Límites del mapa: cubre CABA + GBA (todos los cines del seed) con margen.
@@ -30,6 +37,13 @@ function pinIcon(selected: boolean, dimmed: boolean, count: number, loaded: bool
     iconSize: [28, 36],
     iconAnchor: [14, 34],
   });
+}
+
+function MapClickHandler({ onDeselect }: { onDeselect: () => void }) {
+  useMapEvents({
+    click: () => onDeselect(),
+  });
+  return null;
 }
 
 function FlyToSelected({ cine }: { cine: CineSeed | undefined }) {
@@ -84,14 +98,21 @@ export function CinemaMap({ cines, visibleSlugs, selectedSlug, loaded, onSelect 
       />
       <ZoomControl position="bottomright" />
       <InvalidateSize />
+      <MapClickHandler onDeselect={() => onSelect(null)} />
       <FlyToSelected cine={selected} />
       {cines.map((c, i) => {
         const count = countFunciones(c);
+        const label = loaded
+          ? `${c.nombre} — ${count} ${count === 1 ? "función" : "funciones"}`
+          : c.nombre;
         return (
           <Marker
             key={`${c.slug}-${c.slug === selectedSlug}-${count}`}
             position={[c.lat, c.lng]}
             icon={icons[i]}
+            title={label}
+            alt={label}
+            keyboard
             zIndexOffset={c.slug === selectedSlug ? 1000 : 0}
             eventHandlers={{ click: () => onSelect(c.slug) }}
           />
@@ -99,11 +120,4 @@ export function CinemaMap({ cines, visibleSlugs, selectedSlug, loaded, onSelect 
       })}
     </MapContainer>
   );
-}
-
-function shortFormat(formato: string): string {
-  return formato
-    .replace(/subtitulada/i, "SUB")
-    .replace(/doblada/i, "DOB")
-    .replace(/castellano/i, "CAST");
 }

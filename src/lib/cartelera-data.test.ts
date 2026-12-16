@@ -1,0 +1,42 @@
+import { describe, expect, test } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const DIR = join(process.cwd(), "public", "cartelera");
+const TIME_RE = /^([01]?\d|2[0-3]):[0-5]\d$/;
+
+const archivos = readdirSync(DIR).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f));
+
+describe("integridad de los JSON de cartelera", () => {
+  test("hay archivos de cartelera para validar", () => {
+    expect(archivos.length).toBeGreaterThan(0);
+  });
+
+  for (const archivo of archivos) {
+    test(`${archivo} tiene estructura válida, cines y horarios correctos`, () => {
+      const datos = JSON.parse(readFileSync(join(DIR, archivo), "utf8")) as Array<{
+        slug: string;
+        peliculas: Array<{
+          titulo: string;
+          funciones: Array<{ horario: string; formato: string }>;
+        }>;
+      }>;
+      expect(Array.isArray(datos)).toBe(true);
+      expect(datos.length).toBeGreaterThanOrEqual(25);
+      let funciones = 0;
+      for (const cine of datos) {
+        expect(typeof cine.slug).toBe("string");
+        expect(Array.isArray(cine.peliculas)).toBe(true);
+        for (const pelicula of cine.peliculas) {
+          expect(pelicula.titulo.length).toBeGreaterThan(0);
+          for (const funcion of pelicula.funciones) {
+            funciones++;
+            expect(funcion.horario).toMatch(TIME_RE);
+            expect(funcion.formato.length).toBeGreaterThan(0);
+          }
+        }
+      }
+      expect(funciones).toBeGreaterThan(100);
+    });
+  }
+});

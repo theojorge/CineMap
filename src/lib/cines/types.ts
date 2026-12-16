@@ -8,6 +8,8 @@ export type Funcion = {
   promociones?: string[];
   df?: string;
   cinemark?: string;
+  cinepolis?: string;
+  showcase?: string;
 };
 
 export type Pelicula = {

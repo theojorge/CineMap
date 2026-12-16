@@ -21,10 +21,18 @@ import { createServerFn } from "@tanstack/react-start";
 import type { Session as WreqSession } from "wreq-js";
 import { ATLAS_BASE_URL, parseAtlasSeats, parseAtlasTickets } from "./atlas";
 import {
+  CINEPOLIS_TICKET_URL,
+  mapearAsientosCinepolis,
+  type DatosFuncionCinepolis,
+} from "./cinepolis";
+import { parseDatosFuncionShowcase, type EntradaButacasShowcase } from "./showcase";
+import { esUrlMultiplexPermitida } from "./compra-url";
+import {
   CINEMARK_BASE_URL,
   elegirEntradaGeneral,
   mapearAsientosCinemark,
   mapearResumenCinemark,
+  type CredencialesCinemarkResueltas,
   type DatosFuncionCinemark,
   type ResumenDisponibilidadCinemark,
 } from "./cinemark";
@@ -49,6 +57,33 @@ export type ButacasResponse = {
   /** Cuando la cadena solo expone disponibilidad agregada (Cinemark sin sesión). */
   resumen?: ResumenDisponibilidadCinemark;
 };
+
+const CACHE_BUTACAS_TTL_MS = 60_000;
+const CACHE_BUTACAS_MAX = 200;
+const cacheButacas = new Map<string, { expira: number; valor: ButacasResponse }>();
+
+/**
+ * Cachea respuestas exitosas de butacas por unos segundos para evitar
+ * scrapear el sitio de la cadena en cada apertura o cambio de vista.
+ */
+async function conCacheButacas(
+  key: string,
+  fn: () => Promise<ButacasResponse>,
+): Promise<ButacasResponse> {
+  const ahora = Date.now();
+  const existente = cacheButacas.get(key);
+  if (existente && existente.expira > ahora) return existente.valor;
+
+  const valor = await fn();
+  if (valor.success) {
+    if (cacheButacas.size >= CACHE_BUTACAS_MAX) {
+      const primera = cacheButacas.keys().next().value;
+      if (primera !== undefined) cacheButacas.delete(primera);
+    }
+    cacheButacas.set(key, { expira: ahora + CACHE_BUTACAS_TTL_MS, valor });
+  }
+  return valor;
+}
 
 const MULTIPLEX_BASE_URL = "https://multiplex.com.ar";
 
@@ -188,7 +223,7 @@ export const obtenerButacas = createServerFn({ method: "GET" })
 
     // Fallback: si no hay df pero sí la URL de la película en multiplex.com.ar,
     // extraer el df de la página antes de scrapear (todo server-side).
-    if (!df && data.peliculaUrl && !data.peliculaUrl.includes("cartelera.ar")) {
+    if (!df && data.peliculaUrl && esUrlMultiplexPermitida(data.peliculaUrl)) {
       try {
         const resp = await fetch(data.peliculaUrl, { headers: HEADERS });
         if (resp.ok) {
@@ -210,7 +245,7 @@ export const obtenerButacas = createServerFn({ method: "GET" })
       } satisfies ButacasResponse;
     }
 
-    return scrapearButacas(df);
+    return conCacheButacas(`multiplex:${df}`, () => scrapearButacas(df));
   });
 
 const ATLAS_HEADERS: Record<string, string> = {
@@ -344,16 +379,18 @@ export const obtenerButacasAtlas = createServerFn({ method: "GET" })
         error: "No se pudo obtener el código de función (df)",
       } satisfies ButacasResponse;
     }
-    return scrapearButacasAtlas(data.df);
+    return conCacheButacas(`atlas:${data.df}`, () => scrapearButacasAtlas(data.df as string));
   });
 
-const CINEMARK_HEADERS = (): Record<string, string> => ({
+const CINEMARK_HEADERS = (
+  credenciales: CredencialesCinemarkResueltas,
+): Record<string, string> => ({
   Accept: "application/json",
   "Content-Type": "application/json",
   country: "AR",
   "User-Agent": HEADERS["User-Agent"],
-  "member-session-id": process.env.CINEMARK_MEMBER_SESSION_ID ?? "",
-  "x-client-ip": process.env.CINEMARK_X_CLIENT_IP ?? "",
+  "member-session-id": credenciales.sesion.memberSessionId,
+  "x-client-ip": credenciales.xClientIp,
   Origin: "https://www.cinemark.com.ar",
   Referer: "https://www.cinemark.com.ar/",
 });
@@ -364,25 +401,15 @@ const CINEMARK_HEADERS = (): Record<string, string> => ({
  *   1) GET  /api/get-prices                -> entrada "GENERAL" con su precio
  *   2) POST /api/order-tickets             -> arma un pedido temporal (transIdTemp)
  *   3) GET  /api/order-get-map?transIdTemp -> layout real de asientos (seatStatus)
- * Requiere la sesión autenticada del usuario en variables de entorno
- * (ver .env.example). El pedido temporal expira a los ~5 minutos.
+ * La sesión se resuelve automáticamente con CINEMARK_USER/CINEMARK_PASS o con
+ * las variables de sesión manuales (ver cinemark-auth.ts). El pedido temporal
+ * expira a los ~5 minutos.
  */
 async function scrapearButacasCinemarkConSesion(
   datos: DatosFuncionCinemark,
+  credenciales: CredencialesCinemarkResueltas,
 ): Promise<ButacasResponse> {
-  const memberSessionId = process.env.CINEMARK_MEMBER_SESSION_ID;
-  const xClientIp = process.env.CINEMARK_X_CLIENT_IP;
-  const salesChannelToken = process.env.CINEMARK_SALES_CHANNEL_TOKEN;
-  const memberId = process.env.CINEMARK_MEMBER_ID;
-
-  if (!memberSessionId || !xClientIp || !salesChannelToken || !memberId) {
-    return {
-      success: false,
-      error:
-        "Cinemark: faltan credenciales en .env " +
-        "(CINEMARK_MEMBER_SESSION_ID, CINEMARK_X_CLIENT_IP, CINEMARK_SALES_CHANNEL_TOKEN, CINEMARK_MEMBER_ID)",
-    };
-  }
+  const { sesion, salesChannelToken, fullName, email, phone } = credenciales;
 
   if (!Number.isFinite(datos.cinemaId) || !Number.isFinite(datos.sessionId)) {
     return {
@@ -391,10 +418,11 @@ async function scrapearButacasCinemarkConSesion(
     };
   }
 
-  const headers = CINEMARK_HEADERS();
+  const headers = CINEMARK_HEADERS(credenciales);
   const feature = datos.feature ?? 0;
   const cineId = datos.cinemaId;
   const sesId = datos.sessionId;
+  const memberId = sesion.memberId;
 
   try {
     const preciosRes = await fetch(
@@ -442,9 +470,9 @@ async function scrapearButacasCinemarkConSesion(
       salesChannelToken,
       movie: { corporateFilmId: datos.corporateFilmId ?? "" },
       user: {
-        fullName: process.env.CINEMARK_USER_FULL_NAME ?? "",
-        email: process.env.CINEMARK_USER_EMAIL ?? "",
-        phone: process.env.CINEMARK_USER_PHONE ?? "",
+        fullName,
+        email,
+        phone,
         memberId,
         customerType: 0,
       },
@@ -537,17 +565,19 @@ async function obtenerResumenCinemarkPublico(
  */
 async function scrapearButacasCinemark(datos: DatosFuncionCinemark): Promise<ButacasResponse> {
   let errorSesion: string | null = null;
-  const tieneCredenciales = Boolean(
-    process.env.CINEMARK_MEMBER_SESSION_ID &&
-    process.env.CINEMARK_X_CLIENT_IP &&
-    process.env.CINEMARK_SALES_CHANNEL_TOKEN &&
-    process.env.CINEMARK_MEMBER_ID,
-  );
+  let credenciales: CredencialesCinemarkResueltas | null = null;
 
-  if (tieneCredenciales) {
-    const res = await scrapearButacasCinemarkConSesion(datos);
+  try {
+    const { obtenerSesionCinemark } = await import("./cinemark-auth");
+    credenciales = await obtenerSesionCinemark();
+  } catch (error) {
+    errorSesion = error instanceof Error ? error.message : "Cinemark: error de login";
+  }
+
+  if (credenciales) {
+    const res = await scrapearButacasCinemarkConSesion(datos, credenciales);
     if (res.success) return res;
-    errorSesion = res.error ?? null;
+    errorSesion = res.error ?? errorSesion;
   }
 
   const resumen = await obtenerResumenCinemarkPublico(datos);
@@ -575,7 +605,233 @@ export const obtenerButacasCinemark = createServerFn({ method: "GET" })
       corporateFilmId: d.corporateFilmId ?? undefined,
     };
   })
-  .handler(async ({ data }) => scrapearButacasCinemark(data));
+  .handler(async ({ data }) => {
+    if (!Number.isFinite(data.cinemaId) || !Number.isFinite(data.sessionId)) {
+      return {
+        success: false,
+        error: "Cinemark: datos de función inválidos",
+      } satisfies ButacasResponse;
+    }
+    return conCacheButacas(`cinemark:${data.cinemaId}:${data.sessionId}`, () =>
+      scrapearButacasCinemark(data),
+    );
+  });
+
+const CINEPOLIS_API_KEY = "lQM6Mkvri1iHksKKCfpAiwGXq0YUZA7Nn6XAXRPr4i13LwXo";
+const CINEPOLIS_HEADERS: Record<string, string> = {
+  "content-type": "application/json",
+  "country-id": "AR",
+  language: "ES",
+  "x-apikey": CINEPOLIS_API_KEY,
+  Origin: "https://cinepolis.com",
+  Referer: "https://cinepolis.com/",
+  "User-Agent": HEADERS["User-Agent"],
+};
+
+export const CINEPOLIS_SEATS_QUERY = `query Seats(
+  $countryId: String!
+  $sessionId: String!
+  $cinemaVistaId: String!
+  $userSessionId: String
+  $experience: String
+) {
+  seats(
+    countryId: $countryId
+    sessionId: $sessionId
+    cinemaVistaId: $cinemaVistaId
+    userSessionId: $userSessionId
+    experience: $experience
+  ) {
+    maxQuantity
+    seatLayoutData {
+      areas {
+        rowCount
+        columnCount
+        description
+        areaCategoryCode
+        rows {
+          physicalName
+          seats {
+            id
+            status
+            originalStatus
+            seatStyle
+            position {
+              columnIndex
+              rowIndex
+              areaNumber
+            }
+          }
+        }
+      }
+      areaCategories {
+        areaCategoryCode
+        capacity
+        name
+        description
+        image
+        hopk
+        selectedSeats {
+          areaNumber
+          rowIndex
+          columnIndex
+        }
+      }
+    }
+  }
+}`;
+
+type RespuestaSeatsCinepolis = {
+  data?: {
+    seats?: {
+      maxQuantity?: number;
+      seatLayoutData?: unknown;
+    };
+  };
+  errors?: Array<{ message?: string }>;
+};
+
+/**
+ * Obtiene el mapa de butacas de una función Cinépolis contra su API GraphQL
+ * pública (`/v1/ticket/graphql`, operación `Seats`). Usa wreq-js para pasar
+ * el desafío TLS de Cloudflare; si el binding nativo no está disponible,
+ * intenta con fetch normal. Corre del lado del servidor.
+ */
+async function scrapearButacasCinepolis(
+  datos: DatosFuncionCinepolis,
+): Promise<ButacasResponse> {
+  let sesion: WreqSession | null = null;
+  try {
+    const wreq = await import("wreq-js");
+    sesion = await wreq.createSession({ browser: "chrome_149", os: "windows" });
+  } catch {
+    sesion = null;
+  }
+
+  try {
+    const variables: Record<string, string> = {
+      countryId: "AR",
+      sessionId: datos.sessionId,
+      cinemaVistaId: datos.cinemaVistaId,
+    };
+    if (datos.experience) variables.experience = datos.experience;
+    const body = JSON.stringify({
+      operationName: "Seats",
+      query: CINEPOLIS_SEATS_QUERY,
+      variables,
+    });
+
+    let status: number;
+    let texto: string;
+    if (sesion) {
+      const res = await sesion.fetch(CINEPOLIS_TICKET_URL, {
+        method: "POST",
+        headers: CINEPOLIS_HEADERS,
+        body,
+      });
+      status = res.status;
+      texto = await res.text();
+    } else {
+      const res = await fetch(CINEPOLIS_TICKET_URL, {
+        method: "POST",
+        headers: CINEPOLIS_HEADERS,
+        body,
+      });
+      status = res.status;
+      texto = await res.text();
+    }
+
+    if (status < 200 || status >= 300) {
+      throw new Error(`Cinépolis Seats: ${status}`);
+    }
+    let json: RespuestaSeatsCinepolis;
+    try {
+      json = JSON.parse(texto) as RespuestaSeatsCinepolis;
+    } catch {
+      throw new Error("Cinépolis Seats: respuesta inválida");
+    }
+    if (json.errors?.length) {
+      throw new Error(`Cinépolis: ${json.errors[0]?.message ?? "error al pedir butacas"}`);
+    }
+    const butacas = mapearAsientosCinepolis(json.data?.seats?.seatLayoutData);
+    if (butacas.length === 0) {
+      throw new Error("Cinépolis no devolvió butacas para esta función");
+    }
+    return { success: true, data: butacas };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Error desconocido",
+    };
+  } finally {
+    if (sesion) {
+      await sesion.close().catch(() => {});
+    }
+  }
+}
+
+/**
+ * Server function: obtiene las butacas de una función Cinépolis a partir del
+ * payload `funcion.cinepolis` ({ sessionId, cinemaVistaId, experience? }).
+ */
+export const obtenerButacasCinepolis = createServerFn({ method: "GET" })
+  .validator((d: Partial<DatosFuncionCinepolis>): DatosFuncionCinepolis => ({
+    sessionId: String(d?.sessionId ?? "").trim(),
+    cinemaVistaId: String(d?.cinemaVistaId ?? "").trim(),
+    experience:
+      typeof d?.experience === "string" && d.experience.trim()
+        ? d.experience.trim()
+        : undefined,
+  }))
+  .handler(async ({ data }) => {
+    if (!data.sessionId || !data.cinemaVistaId) {
+      return {
+        success: false,
+        error: "Cinépolis: faltan datos de la función (sessionId/cinemaVistaId)",
+      } satisfies ButacasResponse;
+    }
+    return conCacheButacas(`cinepolis:${data.sessionId}:${data.cinemaVistaId}`, () =>
+      scrapearButacasCinepolis(data),
+    );
+  });
+
+export const obtenerButacasShowcase = createServerFn({ method: "GET" })
+  .validator((d: Partial<EntradaButacasShowcase>): EntradaButacasShowcase => {
+    const datos = parseDatosFuncionShowcase(
+      JSON.stringify({
+        filmId: d?.filmId,
+        performanceId: d?.performanceId,
+        cinemaId: d?.cinemaId,
+        showId: d?.showId,
+        date: d?.date,
+      }),
+    );
+    return {
+      ...(datos ?? { filmId: "", performanceId: "", cinemaId: "", showId: "", date: "" }),
+      formato: typeof d?.formato === "string" ? d.formato : undefined,
+    };
+  })
+  .handler(async ({ data }) => {
+    if (
+      !data.filmId ||
+      !data.performanceId ||
+      !data.cinemaId ||
+      !data.showId ||
+      !data.date
+    ) {
+      return {
+        success: false,
+        error: "Showcase: faltan datos de la función",
+      } satisfies ButacasResponse;
+    }
+    return conCacheButacas(`showcase:${data.performanceId}`, async () => {
+      const { leerCredencialesShowcase, scrapearButacasShowcase } = await import(
+        "./showcase-auth"
+      );
+      const credenciales = await leerCredencialesShowcase();
+      return scrapearButacasShowcase(data, credenciales);
+    });
+  });
 
 /**
  * Extrae el código de función (df) de una URL de compra de Multiplex

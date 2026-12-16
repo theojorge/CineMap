@@ -1,0 +1,18 @@
+{
+  "name": "CineMap — Cartelera de CABA y GBA",
+  "short_name": "CineMap",
+  "description": "Mapa de cines de CABA y GBA con horarios, precios y disponibilidad de butacas.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0b0a",
+  "theme_color": "#0c0b0a",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

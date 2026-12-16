@@ -1,15 +1,14 @@
-import { Search, X } from "lucide-react";
+import { useEffect } from "react";
+import { Crosshair, Film, MapPin, Search, Star, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn, formatDayLabel } from "@/lib/utils";
-import type { Cine, CineSeed } from "@/lib/cines/types";
-import { useEffect } from "react";
+import type { CineSearchResult, MovieSearchResult } from "@/lib/cartelera";
 import { preloadImage } from "@/lib/image-cache";
 
-type MovieMatch = {
-  movieTitle: string;
-  cineSlug: string;
-  cine: Cine | CineSeed;
-  movieImage?: string;
+export type FiltrosCartelera = {
+  zona: string;
+  cadena: string;
+  soloFavoritos: boolean;
 };
 
 type Props = {
@@ -19,10 +18,21 @@ type Props = {
   dates: string[];
   today: string;
   onDate: (d: string) => void;
-  movieMatches: MovieMatch[];
-  onPickMovie: (movieTitle: string) => void;
+  movieMatches: MovieSearchResult[];
+  cineMatches: CineSearchResult[];
+  onPickMovie: (movieKey: string) => void;
+  onPickCine: (cineSlug: string) => void;
   loading: boolean;
+  filtros: FiltrosCartelera;
+  onFiltros: (filtros: FiltrosCartelera) => void;
+  zonas: string[];
+  cadenas: string[];
+  onCercaMio?: () => void;
+  geoLoading?: boolean;
 };
+
+const FILTER_SELECT =
+  "h-8 rounded-full border border-border bg-surface-2 px-2.5 text-xs text-fg outline-none focus-visible:ring-1 focus-visible:ring-cream/50";
 
 export function SearchBar({
   query,
@@ -32,10 +42,22 @@ export function SearchBar({
   today,
   onDate,
   movieMatches,
+  cineMatches,
   onPickMovie,
+  onPickCine,
   loading,
+  filtros,
+  onFiltros,
+  zonas,
+  cadenas,
+  onCercaMio,
+  geoLoading,
 }: Props) {
-  const showList = query.trim().length > 0 && movieMatches.length > 0;
+  const hasQuery = query.trim().length > 0;
+  const totalResults = movieMatches.length + cineMatches.length;
+  const showList = hasQuery;
+  const hayFiltros =
+    filtros.zona !== "" || filtros.cadena !== "" || filtros.soloFavoritos;
 
   // Preload images for search results
   useEffect(() => {
@@ -54,9 +76,13 @@ export function SearchBar({
           <Input
             value={query}
             onChange={(e) => onQuery(e.target.value)}
-            placeholder="Buscar película"
-            className="border-0 bg-transparent pl-10 pr-10"
-            aria-label="Buscar película"
+            placeholder="Buscar película o cine"
+            className="border-0 bg-transparent pr-10 pl-10"
+            aria-label="Buscar película o cine"
+            role="combobox"
+            aria-expanded={showList}
+            aria-controls="search-results"
+            aria-autocomplete="list"
             autoComplete="off"
           />
           {query ? (
@@ -71,31 +97,76 @@ export function SearchBar({
           ) : null}
         </div>
         {showList ? (
-          <ul className="mt-1 max-h-52 overflow-y-auto border-t border-border pt-1">
-            {movieMatches.slice(0, 8).map((m) => (
-              <li key={m.movieTitle}>
-                <button
-                  type="button"
-                  className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left hover:bg-surface-2"
-                  onClick={() => onPickMovie(m.movieTitle)}
-                >
-                  {m.movieImage ? (
-                    <img
-                      src={m.movieImage}
-                      alt={m.movieTitle}
-                      loading="lazy"
-                      width="32"
-                      height="48"
-                      className="h-12 w-8 shrink-0 rounded-sm object-cover"
-                    />
-                  ) : (
-                    <div className="h-12 w-8 shrink-0 rounded-sm bg-surface" />
-                  )}
-                  <span className="text-sm font-medium text-fg">{m.movieTitle}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-1 border-t border-border pt-1">
+            {totalResults === 0 ? (
+              <p className="px-3 py-2.5 text-sm text-fg-muted" role="status">
+                No encontramos resultados para “{query.trim()}”.
+              </p>
+            ) : (
+              <ul
+                id="search-results"
+                role="listbox"
+                aria-label="Resultados de búsqueda"
+                className="scrollbar-slim max-h-60 overflow-y-auto"
+              >
+                {movieMatches.slice(0, 6).map((m) => (
+                  <li key={m.movieKey} role="presentation">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={false}
+                      className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left hover:bg-surface-2 focus-visible:bg-surface-2"
+                      onClick={() => onPickMovie(m.movieKey)}
+                    >
+                      {m.movieImage ? (
+                        <img
+                          src={m.movieImage}
+                          alt={`Póster de ${m.movieTitle}`}
+                          loading="lazy"
+                          width="32"
+                          height="48"
+                          className="h-12 w-8 shrink-0 rounded-sm object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-12 w-8 shrink-0 items-center justify-center rounded-sm bg-surface-2 text-fg-subtle">
+                          <Film className="size-4" />
+                        </span>
+                      )}
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium text-fg">
+                          {m.movieTitle}
+                        </span>
+                        <span className="block text-xs text-fg-muted">Película</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+                {cineMatches.slice(0, 4).map(({ cine }) => (
+                  <li key={cine.slug} role="presentation">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={false}
+                      className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left hover:bg-surface-2 focus-visible:bg-surface-2"
+                      onClick={() => onPickCine(cine.slug)}
+                    >
+                      <span className="flex h-10 w-8 shrink-0 items-center justify-center rounded-sm bg-surface-2 text-fg-subtle">
+                        <MapPin className="size-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium text-fg">
+                          {cine.nombre}
+                        </span>
+                        <span className="block truncate text-xs text-fg-muted">
+                          {cine.cadena} · {cine.zona}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         ) : null}
         <div className="mt-1 flex gap-1 overflow-x-auto pb-0.5">
           {dates.map((d) => {
@@ -105,6 +176,7 @@ export function SearchBar({
                 key={d}
                 type="button"
                 onClick={() => onDate(d)}
+                aria-pressed={active}
                 className={cn(
                   "h-9 shrink-0 rounded-full px-3 text-xs font-medium capitalize",
                   active
@@ -117,9 +189,80 @@ export function SearchBar({
             );
           })}
         </div>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 border-t border-border pt-2">
+          <label className="sr-only" htmlFor="filtro-zona">
+            Filtrar por zona
+          </label>
+          <select
+            id="filtro-zona"
+            className={FILTER_SELECT}
+            value={filtros.zona}
+            onChange={(e) => onFiltros({ ...filtros, zona: e.target.value })}
+          >
+            <option value="">Todas las zonas</option>
+            {zonas.map((z) => (
+              <option key={z} value={z}>
+                {z}
+              </option>
+            ))}
+          </select>
+          <label className="sr-only" htmlFor="filtro-cadena">
+            Filtrar por cadena
+          </label>
+          <select
+            id="filtro-cadena"
+            className={FILTER_SELECT}
+            value={filtros.cadena}
+            onChange={(e) => onFiltros({ ...filtros, cadena: e.target.value })}
+          >
+            <option value="">Todas las cadenas</option>
+            {cadenas.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => onFiltros({ ...filtros, soloFavoritos: !filtros.soloFavoritos })}
+            aria-pressed={filtros.soloFavoritos}
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
+              filtros.soloFavoritos
+                ? "border-amber-400/30 bg-amber-400/10 text-amber-300"
+                : "border-border bg-surface-2 text-fg-muted hover:text-fg",
+            )}
+            title="Mostrar sólo cines favoritos"
+          >
+            <Star className={cn("size-3.5", filtros.soloFavoritos && "fill-current")} />
+            Favoritos
+          </button>
+          {onCercaMio ? (
+            <button
+              type="button"
+              onClick={onCercaMio}
+              disabled={geoLoading}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 text-xs font-medium text-fg-muted hover:text-fg disabled:opacity-60"
+            >
+              <Crosshair className="size-3.5" />
+              {geoLoading ? "Buscando…" : "Cerca mío"}
+            </button>
+          ) : null}
+          {hayFiltros ? (
+            <button
+              type="button"
+              onClick={() => onFiltros({ zona: "", cadena: "", soloFavoritos: false })}
+              className="h-8 px-1 text-xs font-medium text-cream underline-offset-2 hover:underline"
+            >
+              Limpiar
+            </button>
+          ) : null}
+        </div>
       </div>
       {loading ? (
-        <p className="px-1 text-xs text-fg-muted">Actualizando funciones…</p>
+        <p className="px-1 text-xs text-fg-muted" role="status">
+          Actualizando funciones…
+        </p>
       ) : null}
     </div>
   );

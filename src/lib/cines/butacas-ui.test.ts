@@ -56,9 +56,64 @@ describe("planearButacas", () => {
     }
   });
 
-  test("cadenas sin soporte (Cinepólis, Showcase) no ofrecen butacas", () => {
+  test("Cinépolis con payload cinepolis usa el flujo cinepolis", () => {
+    const plan = planearButacas(
+      "Cinépolis",
+      funcion({
+        cinepolis: JSON.stringify({
+          sessionId: "27730",
+          cinemaVistaId: "2011",
+          experience: "VIP",
+        }),
+      }),
+    );
+    expect(plan.disponible).toBe(true);
+    if (plan.disponible) {
+      expect(plan.tipo).toBe("cinepolis");
+      expect(plan.key).toEqual(["butacas", "cinepolis", "27730", "2011"]);
+      expect(plan.payload).toEqual({
+        sessionId: "27730",
+        cinemaVistaId: "2011",
+        experience: "VIP",
+      });
+    }
+  });
+
+  test("Cinépolis sin payload no ofrece butacas", () => {
     expect(planearButacas("Cinépolis", funcion()).disponible).toBe(false);
+  });
+
+  test("Showcase con payload showcase usa el flujo showcase", () => {
+    const plan = planearButacas(
+      "Showcase",
+      funcion({
+        formato: "2D Doblada",
+        showcase: JSON.stringify({
+          filmId: "6079",
+          performanceId: "441202",
+          cinemaId: "11",
+          showId: "87489A",
+          date: "2026-12-16",
+        }),
+      }),
+    );
+    expect(plan.disponible).toBe(true);
+    if (plan.disponible) {
+      expect(plan.tipo).toBe("showcase");
+      expect(plan.key).toEqual(["butacas", "showcase", "441202"]);
+      expect(plan.payload).toMatchObject({
+        filmId: "6079",
+        performanceId: "441202",
+        formato: "2D Doblada",
+      });
+    }
+  });
+
+  test("Showcase sin payload no ofrece butacas", () => {
     expect(planearButacas("Showcase", funcion()).disponible).toBe(false);
+  });
+
+  test("cadenas sin soporte (Cine Independiente) no ofrecen butacas", () => {
     expect(planearButacas("Cine Independiente", funcion()).disponible).toBe(false);
   });
 });

@@ -57,6 +57,55 @@ export type ResumenDisponibilidadCinemark = {
   estado: string;
 };
 
+export type SesionCinemark = {
+  memberSessionId: string;
+  memberId: string;
+  email?: string;
+};
+
+export type CredencialesCinemarkResueltas = {
+  sesion: SesionCinemark;
+  xClientIp: string;
+  salesChannelToken: string;
+  fullName: string;
+  email: string;
+  phone: string;
+};
+
+/**
+ * Extrae el token de canal de tickets de la configuración pública del home de
+ * Cinemark (`SALES_CHANNEL_TOKEN_TICKET_CANDY`).
+ */
+export function extraerTokenCanalCinemark(html: string): string | null {
+  const m =
+    html.match(/\\?"SALES_CHANNEL_TOKEN_TICKET_CANDY\\?":\\?"([^"\\]+)\\?"/) ??
+    html.match(/SALES_CHANNEL_TOKEN_TICKET_CANDY["']?\s*[:=]\s*["']([^"']+)["']/);
+  return m && m[1] ? m[1] : null;
+}
+
+/**
+ * Normaliza la respuesta de `/api/auth/session` de Cinemark (NextAuth) a los
+ * datos que necesita el flujo de butacas.
+ */
+export function mapearSesionCinemark(sesion: unknown): SesionCinemark | null {
+  if (typeof sesion !== "object" || sesion === null) return null;
+  const user = (sesion as { user?: unknown }).user;
+  if (typeof user !== "object" || user === null) return null;
+  const u = user as Record<string, unknown>;
+  const memberSessionId =
+    typeof u.memberSessionId === "string" ? u.memberSessionId.trim() : "";
+  const memberId =
+    typeof u.memberId === "string" || typeof u.memberId === "number"
+      ? String(u.memberId).trim()
+      : "";
+  if (!memberSessionId || !memberId) return null;
+  return {
+    memberSessionId,
+    memberId,
+    email: typeof u.email === "string" ? u.email : undefined,
+  };
+}
+
 type ShowtimePublicoCinemark = {
   sessionId?: string | number;
   occupation?: {

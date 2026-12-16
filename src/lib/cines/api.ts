@@ -1,15 +1,18 @@
 import { CINES } from "./seed";
 import type { Cine, CineSeed } from "./types";
 import { compraUrlParaFuncion } from "./compra-url";
+import { resolverPrecioFuncion } from "./precios";
 
 type StaticFuncion = {
   horario: string;
   formato: string;
-  precio_general?: number;
-  precio_jubilado?: number;
-  precio_menor?: number;
+  precio_general?: number | null;
+  precio_jubilado?: number | null;
+  precio_menor?: number | null;
   df?: string | null;
   cinemark?: string | null;
+  cinepolis?: string | null;
+  showcase?: string | null;
 };
 
 type StaticPelicula = {
@@ -90,14 +93,33 @@ export async function getCartelera(date: string): Promise<Cine[]> {
         titulo: pelicula.titulo,
         url: pelicula.url,
         imagen: pelicula.imagen,
-        funciones: pelicula.funciones.map((funcion) => ({
-          horario: funcion.horario,
-          formato: funcion.formato,
-          compraUrl: compraUrlParaFuncion(seed.cadena, funcion, seed.sitioWeb),
-          df: funcion.df ?? undefined,
-          cinemark: funcion.cinemark ?? undefined,
-          ...resolvePrecio(precios, seed, funcion.formato, date),
-        })),
+        funciones: pelicula.funciones.map((funcion) => {
+          // El precio por función (fuente directa o fallback por fecha) tiene
+          // prioridad sobre el tarifario por formato de precios.json.
+          const tarifa = resolvePrecio(precios, seed, funcion.formato, date);
+          return {
+            horario: funcion.horario,
+            formato: funcion.formato,
+            compraUrl: compraUrlParaFuncion(seed.cadena, funcion, seed.sitioWeb, {
+              fecha: date,
+              peliculaUrl: pelicula.url,
+            }),
+            df: funcion.df ?? undefined,
+            cinemark: funcion.cinemark ?? undefined,
+            cinepolis: funcion.cinepolis ?? undefined,
+            showcase: funcion.showcase ?? undefined,
+            precio_general: resolverPrecioFuncion(
+              funcion.precio_general,
+              tarifa.precio_general,
+            ),
+            precio_jubilado: resolverPrecioFuncion(
+              funcion.precio_jubilado,
+              tarifa.precio_jubilado,
+            ),
+            precio_menor: resolverPrecioFuncion(funcion.precio_menor, tarifa.precio_menor),
+            promociones: tarifa.promociones,
+          };
+        }),
       })),
     };
   });
@@ -111,12 +133,19 @@ async function getPrecios(): Promise<StaticPrecios | null> {
   return (await response.json()) as StaticPrecios;
 }
 
+type PrecioResuelto = {
+  precio_general?: number;
+  precio_jubilado?: number;
+  precio_menor?: number;
+  promociones?: string[];
+};
+
 function resolvePrecio(
   precios: StaticPrecios | null,
   cine: CineSeed,
   formato: string,
   date: string,
-) {
+): PrecioResuelto {
   const promociones = resolvePromociones(precios, cine, formato, date);
   const formatos = precios?.cines[cine.slug]?.formatos;
   if (!formatos) return promociones.length ? { promociones } : {};

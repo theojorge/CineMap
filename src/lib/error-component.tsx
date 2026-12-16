@@ -12,11 +12,11 @@ export function AppErrorComponent({ error }: ErrorComponentProps) {
       <span className="text-red-500" aria-hidden="true">
         <TriangleAlert className="size-10" strokeWidth={2} />
       </span>
-      <h1 className="text-lg font-semibold">Something went wrong</h1>
+      <h1 className="text-lg font-semibold">Algo salió mal</h1>
       <p className="max-w-md text-sm break-words text-zinc-500 dark:text-zinc-400">
         {error instanceof Error
           ? error.message
-          : "An unexpected error occurred. Try reloading the page."}
+          : "Ocurrió un error inesperado. Probá recargar la página."}
       </p>
     </main>
   );

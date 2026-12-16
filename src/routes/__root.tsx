@@ -13,10 +13,19 @@ export const Route = createRootRoute({
         name: "description",
         content: "Mapa de cines de CABA y GBA con horarios y compra de entradas.",
       },
+      { property: "og:title", content: APP_NAME },
+      {
+        property: "og:description",
+        content: "Mapa de cines de CABA y GBA con horarios y butacas en tiempo real.",
+      },
+      { property: "og:image", content: "/og.jpg" },
+      { property: "og:type", content: "website" },
       { name: "theme-color", content: "#0c0b0a" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/favicon.svg" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
