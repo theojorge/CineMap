@@ -14,11 +14,16 @@ type Props = {
   onSelect: (slug: string) => void;
 };
 
+// Límites del mapa: cubre CABA + GBA (todos los cines del seed) con margen.
+const AMBA_BOUNDS: L.LatLngBoundsExpression = [
+  [-35.05, -59.35],
+  [-34.25, -58.15],
+];
+const AMBA_MIN_ZOOM = 9;
+
 function pinIcon(selected: boolean, dimmed: boolean, count: number, loaded: boolean) {
   const countHtml =
-    loaded && count > 0
-      ? `<span class="cine-pin-count">${count > 99 ? "99+" : count}</span>`
-      : "";
+    loaded && count > 0 ? `<span class="cine-pin-count">${count > 99 ? "99+" : count}</span>` : "";
   return L.divIcon({
     className: "cine-marker",
     html: `<div class="cine-pin-wrap${selected ? " is-selected" : ""}${dimmed ? " is-dimmed" : ""}"><div class="cine-pin"></div>${countHtml}</div>`,
@@ -45,7 +50,7 @@ function InvalidateSize() {
       window.setTimeout(() => map.invalidateSize(), 200),
       window.setTimeout(() => map.invalidateSize(), 500),
     ];
-    return () => timeouts.forEach(t => window.clearTimeout(t));
+    return () => timeouts.forEach((t) => window.clearTimeout(t));
   }, [map]);
   return null;
 }
@@ -65,6 +70,9 @@ export function CinemaMap({ cines, visibleSlugs, selectedSlug, loaded, onSelect 
     <MapContainer
       center={MAP_CENTER}
       zoom={MAP_ZOOM}
+      minZoom={AMBA_MIN_ZOOM}
+      maxBounds={AMBA_BOUNDS}
+      maxBoundsViscosity={0.8}
       className="h-full w-full bg-bg"
       zoomControl={false}
       attributionControl
