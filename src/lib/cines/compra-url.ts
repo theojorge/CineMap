@@ -1,4 +1,4 @@
-export const VENTAS_MULTIPLEX_URL = "https://ventas.cinemultiplex.com.ar/funcion";
+export const CARRITO_MULTIPLEX_URL = "https://multiplex.com.ar/carrito";
 export const CARRITO_ATLAS_URL = "https://www.atlascines.com/carrito";
 
 /**
@@ -13,7 +13,7 @@ export function compraUrlParaFuncion(
 ): string {
   const df = funcion.df ?? "";
   if (df !== "") {
-    if (cadena === "Multiplex") return `${VENTAS_MULTIPLEX_URL}?df=${df}`;
+    if (cadena === "Multiplex") return `${CARRITO_MULTIPLEX_URL}?df=${df}`;
     if (cadena === "Atlas Cines") return `${CARRITO_ATLAS_URL}?df=${df}`;
   }
   return sitioWeb;

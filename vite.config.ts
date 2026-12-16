@@ -25,6 +25,13 @@ export default defineConfig(({ command, isPreview }) => ({
       ? [
           nitro({
             preset: "vercel",
+            // wreq-js carga un binding nativo (.node) de forma dinámica:
+            // hay que trazarlo como externo para que Vercel lo incluya.
+            traceDeps: [
+              "wreq-js",
+              "@wreq-js/binding-linux-x64-gnu",
+              "@wreq-js/binding-win32-x64-msvc",
+            ],
           }),
         ]
       : []),

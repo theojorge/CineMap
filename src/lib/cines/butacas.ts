@@ -2,28 +2,31 @@
  * Módulo para obtener datos de butacas de Multiplex en tiempo real.
  *
  * El scraping se hace del lado del servidor (createServerFn): el navegador no
- * puede llamar a ventas.cinemultiplex.com.ar directo por CORS, así que el
- * cliente invoca esta server fn y el server resuelve la sesión (GET + POST)
- * contra la página de la función. Solo aplica a funciones Multiplex.
+ * puede llamar a multiplex.com.ar directo por CORS, así que el cliente invoca
+ * esta server fn y el server resuelve la sesión (GET + POST) contra el
+ * carrito nuevo del sitio. Solo aplica a funciones Multiplex.
  *
- * Flujo (port fiel de scrape_butacas_ful.py):
- *   1) GET  https://ventas.cinemultiplex.com.ar/funcion?df=<df>
- *      -> arma la sesión (cookies) y expone un __tabToken (hidden input) y
- *         el/los IdPrecio disponibles.
- *   2) POST /funcion/SeleccionAsientos
- *      body: detalleVenta=<json>&__tabToken=<token>
- *      -> devuelve HTML con un bloque <script> que define:
- *           seats = [ {X,Y,Nombre,Disponible,Test,Id,Naranja,
- *                      EsZonaPrincipal,Zona,NombreZona}, ... ]
+ * Flujo:
+ *   1) GET  https://multiplex.com.ar/carrito?df=<df>
+ *      -> arma la sesión (cookie) y expone las tarjetas de entrada (.v2-tcat)
+ *         con su Id/Zone/promo/precio y el `codFuncion` de la página.
+ *   2) POST /Carrito/SelectSeats
+ *      body: carrito[0].{Id,Quantity,Zone,IsPromo,IsPromoValidated},
+ *            total, codFuncion
+ *      -> devuelve HTML con el layout de asientos `.v2-seat` (mismo template
+ *         que Atlas), con estado available/sold ya marcado server-side.
  */
 
 import { createServerFn } from "@tanstack/react-start";
+import type { Session as WreqSession } from "wreq-js";
 import { ATLAS_BASE_URL, parseAtlasSeats, parseAtlasTickets } from "./atlas";
 import {
   CINEMARK_BASE_URL,
   elegirEntradaGeneral,
   mapearAsientosCinemark,
+  mapearResumenCinemark,
   type DatosFuncionCinemark,
+  type ResumenDisponibilidadCinemark,
 } from "./cinemark";
 
 export type Butaca = {
@@ -43,102 +46,11 @@ export type ButacasResponse = {
   success: boolean;
   data?: Butaca[];
   error?: string;
+  /** Cuando la cadena solo expone disponibilidad agregada (Cinemark sin sesión). */
+  resumen?: ResumenDisponibilidadCinemark;
 };
 
-/**
- * Extrae de un texto (HTML/JS) el primer objeto/array JS asignado como
- * `nombreVar = {...}` o `[...]`, tolerando cualquier texto que venga después
- * (ej. `seats = [...];` seguido de más JS). Equivale a raw_decode del Python.
- */
-function extraerJsonVar(texto: string, nombreVar: string): any {
-  const idx = texto.indexOf(`${nombreVar} = `);
-  if (idx === -1) return null;
-  let i = idx + `${nombreVar} = `.length;
-  while (i < texto.length && texto[i] !== "[" && texto[i] !== "{") i++;
-  if (i >= texto.length || (texto[i] !== "[" && texto[i] !== "{")) return null;
-  let depth = 0;
-  let inStr = false;
-  let escaped = false;
-  for (let j = i; j < texto.length; j++) {
-    const ch = texto[j];
-    if (inStr) {
-      if (escaped) {
-        escaped = false;
-        continue;
-      }
-      if (ch === "\\") {
-        escaped = true;
-        continue;
-      }
-      if (ch === '"') inStr = false;
-      continue;
-    }
-    if (ch === '"') {
-      inStr = true;
-      continue;
-    }
-    if (ch === "{" || ch === "[") depth++;
-    else if (ch === "}" || ch === "]") {
-      depth--;
-      if (depth === 0) {
-        try {
-          return JSON.parse(texto.slice(i, j + 1));
-        } catch {
-          return null;
-        }
-      }
-    }
-  }
-  return null;
-}
-
-/**
- * Extrae el __tabToken del HTML del paso 1 (varios patrones de atributos).
- */
-function obtenerTabToken(html: string): string | null {
-  // name="__tabToken" value="..."
-  let m = html.match(/name="__tabToken"\s+value="([^"]+)"/);
-  if (m) return m[1];
-  m = html.match(/name=['"]__tabToken['"][^>]*value=['"]([^'"]+)['"]/);
-  if (m) return m[1];
-  m = html.match(/value=['"]([^'"]+)['"][^>]*name=['"]__tabToken['"]/);
-  if (m) return m[1];
-  return null;
-}
-
-/**
- * Detecta el IdPrecio a usar en el paso 1, igual que el scraper Python:
- *  1) atributo data-id del botón "btnPlus" (primer tipo de entrada);
- *  2) variables JS tipo precios/tiposEntrada/preciosFuncion/listaPrecios;
- *  3) data-idprecio="N"; 4) name="precios[N]".
- */
-function obtenerPrecioPorDefecto(html: string): number | null {
-  const mBtn = html.match(/id="btnPlus"[^>]*data-id="(\d+)"/);
-  if (mBtn) return parseInt(mBtn[1], 10);
-
-  const variables = ["precios", "tiposEntrada", "preciosFuncion", "listaPrecios"];
-  for (const variable of variables) {
-    const data = extraerJsonVar(html, variable);
-    if (data) {
-      if (Array.isArray(data) && data.length > 0) {
-        return data[0].IdPrecio ?? data[0].Id ?? null;
-      }
-      if (typeof data === "object" && data !== null && "IdPrecio" in data) {
-        return (data as { IdPrecio?: number }).IdPrecio ?? null;
-      }
-    }
-  }
-
-  const mIdPrecio = html.match(/data-idprecio="(\d+)"/i);
-  if (mIdPrecio) return parseInt(mIdPrecio[1], 10);
-
-  const mPrecio = html.match(/name="precio(?:s)?\[?(\d+)\]?"/);
-  if (mPrecio) return parseInt(mPrecio[1], 10);
-
-  return null;
-}
-
-const VENTAS_BASE = "https://ventas.cinemultiplex.com.ar";
+const MULTIPLEX_BASE_URL = "https://multiplex.com.ar";
 
 const HEADERS: Record<string, string> = {
   "User-Agent":
@@ -147,32 +59,63 @@ const HEADERS: Record<string, string> = {
   "Accept-Language": "es-ES,es;q=0.9",
 };
 
+type TicketMultiplex = {
+  id: string;
+  zone: string;
+  isPromo: string;
+  isPromoValidated: string;
+  price: string;
+};
+
 /**
- * Dado un `df`, resuelve la sesión/token contra ventas.cinemultiplex y
- * devuelve la lista `seats`. Corre del lado del servidor.
+ * Elige la primera tarjeta de entrada (.v2-tcat) comprable del carrito nuevo
+ * de Multiplex: no promo y con precio > 0 (las promos tipo "Pase" tienen
+ * price 0 y no permiten avanzar al mapa).
+ */
+export function parseTicketMultiplex(html: string): TicketMultiplex | null {
+  const tags = [...html.matchAll(/<div class="v2-tcat[^"]*"[^>]*>/g)].map((m) => m[0]);
+  let primero: TicketMultiplex | null = null;
+  for (const tag of tags) {
+    const attr = (name: string) => tag.match(new RegExp(`data-${name}="([^"]*)"`))?.[1] ?? null;
+    const id = attr("id");
+    if (!id) continue;
+    const ticket: TicketMultiplex = {
+      id,
+      zone: attr("zone") ?? "1",
+      isPromo: attr("promo") ?? "False",
+      isPromoValidated: attr("promoval") ?? "True",
+      price: attr("price") ?? "0",
+    };
+    if (!primero) primero = ticket;
+    if (ticket.isPromo.toLowerCase() !== "true" && Number(ticket.price) > 0) {
+      return ticket;
+    }
+  }
+  return primero;
+}
+
+/**
+ * Dado un `df`, resuelve las butacas contra el sitio nuevo de Multiplex
+ * (`multiplex.com.ar`). Corre del lado del servidor.
  *
- * La sesión se mantiene entre el GET y el POST reenviando las cookies
- * (`headers.getSetCookie()`) que el sitio setea al armar el `__tabToken`:
- * sin ellas el POST responde "El tiempo expiró".
+ * Flujo:
+ *   1) GET /carrito?df=<df> -> cookie de sesión, tarjetas de entrada
+ *      (.v2-tcat) y el `codFuncion` con el que se armó la página.
+ *   2) POST /Carrito/SelectSeats con `carrito[0].*` -> HTML con el layout de
+ *      asientos `.v2-seat` (mismo template que Atlas).
  */
 async function scrapearButacas(df: string): Promise<ButacasResponse> {
   try {
-    // Paso 1: GET a la página de la función para armar la sesión y sacar el token
-    const urlPaso1 = `${VENTAS_BASE}/funcion?df=${encodeURIComponent(df)}`;
+    const urlPaso1 = `${MULTIPLEX_BASE_URL}/carrito?df=${encodeURIComponent(df)}`;
     const r1 = await fetch(urlPaso1, { headers: HEADERS });
     if (!r1.ok) {
       throw new Error(`Error en paso 1: ${r1.status}`);
     }
     const html1 = await r1.text();
 
-    const tabToken = obtenerTabToken(html1);
-    if (!tabToken) {
-      throw new Error("No se encontró __tabToken en la página del paso 1");
-    }
-
-    const idPrecio = obtenerPrecioPorDefecto(html1);
-    if (idPrecio === null) {
-      throw new Error("No se pudo detectar automáticamente el IdPrecio");
+    const ticket = parseTicketMultiplex(html1);
+    if (!ticket) {
+      throw new Error("No se encontró una tarjeta de entrada en el carrito");
     }
 
     const cookies = r1.headers
@@ -181,52 +124,40 @@ async function scrapearButacas(df: string): Promise<ButacasResponse> {
       .filter(Boolean)
       .join("; ");
 
-    // Paso 2: POST para obtener los asientos
-    const detalleVenta = {
-      [idPrecio.toString()]: {
-        IdPrecio: idPrecio,
-        Cantidad: 1,
-        Zone: "",
-        Valor: 0,
-        ValorTotal: 0,
-        DescripcionPrecio: "",
-        CantidadEntradas: 0,
-        EsPromocion: false,
-        Descuento: "",
-        NombrePromocion: "",
-        PromocionValida: false,
-        CredencialPromocion: "",
-      },
-    };
+    const codFuncion = html1.match(/codFuncion',\s*'(\d+)'/)?.[1] ?? df.split("-")[3] ?? "";
 
-    const body = new URLSearchParams({
-      detalleVenta: JSON.stringify(detalleVenta),
-      __tabToken: tabToken,
+    const form = new URLSearchParams({
+      "carrito[0].Id": ticket.id,
+      "carrito[0].Quantity": "1",
+      "carrito[0].Zone": ticket.zone,
+      "carrito[0].IsPromo": ticket.isPromo,
+      "carrito[0].IsPromoValidated": ticket.isPromoValidated,
+      total: ticket.price,
+      codFuncion,
     });
 
-    const urlPaso2 = `${VENTAS_BASE}/funcion/SeleccionAsientos`;
-    const r2 = await fetch(urlPaso2, {
+    const r2 = await fetch(`${MULTIPLEX_BASE_URL}/Carrito/SelectSeats`, {
       method: "POST",
       headers: {
         ...HEADERS,
         Cookie: cookies,
         "Content-Type": "application/x-www-form-urlencoded",
-        Origin: VENTAS_BASE,
+        Origin: MULTIPLEX_BASE_URL,
         Referer: urlPaso1,
       },
-      body: body.toString(),
+      body: form.toString(),
     });
     if (!r2.ok) {
       throw new Error(`Error en paso 2: ${r2.status}`);
     }
     const html2 = await r2.text();
 
-    const seats = extraerJsonVar(html2, "seats");
+    const seats = parseAtlasSeats(html2);
     if (!seats) {
-      throw new Error("No se encontró la variable `seats` en la respuesta");
+      throw new Error("No se encontraron asientos en la respuesta");
     }
 
-    return { success: true, data: seats as Butaca[] };
+    return { success: true, data: seats };
   } catch (error) {
     return {
       success: false,
@@ -295,26 +226,49 @@ const ATLAS_HEADERS: Record<string, string> = {
  *   2) POST /Carrito/SelectSeats con carrito[0].{Id,Quantity,Zone,...}
  *      -> el HTML trae el layout completo de asientos (.v2-seat) con el
  *      estado available/sold ya marcado server-side.
+ *
+ * El sitio está detrás de Cloudflare y desafía el fingerprint TLS de Node
+ * ("Just a moment..." 403). Por eso el pedido se hace con wreq-js (TLS/HTTP2
+ * de Chrome real, con jar de cookies). Si el binding nativo no estuviera
+ * disponible en el runtime, se intenta igual con fetch normal.
  */
 async function scrapearButacasAtlas(df: string): Promise<ButacasResponse> {
+  let sesion: WreqSession | null = null;
+  try {
+    const wreq = await import("wreq-js");
+    sesion = await wreq.createSession({ browser: "chrome_149", os: "windows" });
+  } catch {
+    sesion = null;
+  }
+
   try {
     const urlPaso1 = `${ATLAS_BASE_URL}/carrito?df=${encodeURIComponent(df)}`;
-    const r1 = await fetch(urlPaso1, { headers: ATLAS_HEADERS });
-    if (!r1.ok) {
-      throw new Error(`Error en paso 1: ${r1.status}`);
+    let html1: string;
+    let cookies = "";
+
+    if (sesion) {
+      const r1 = await sesion.fetch(urlPaso1);
+      if (r1.status < 200 || r1.status >= 300) {
+        throw new Error(`Error en paso 1: ${r1.status}`);
+      }
+      html1 = await r1.text();
+    } else {
+      const r1 = await fetch(urlPaso1, { headers: ATLAS_HEADERS });
+      if (!r1.ok) {
+        throw new Error(`Error en paso 1: ${r1.status}`);
+      }
+      html1 = await r1.text();
+      cookies = r1.headers
+        .getSetCookie()
+        .map((c) => c.split(";")[0])
+        .filter(Boolean)
+        .join("; ");
     }
-    const html1 = await r1.text();
 
     const ticket = parseAtlasTickets(html1);
     if (!ticket) {
       throw new Error(`No se encontró una tarjeta v2-tcat en el carrito (df=${df})`);
     }
-
-    const cookies = r1.headers
-      .getSetCookie()
-      .map((c) => c.split(";")[0])
-      .filter(Boolean)
-      .join("; ");
 
     const form = new URLSearchParams({
       "carrito[0].Id": ticket.id,
@@ -324,21 +278,39 @@ async function scrapearButacasAtlas(df: string): Promise<ButacasResponse> {
       "carrito[0].IsPromoValidated": ticket.isPromoValidated,
     });
 
-    const r2 = await fetch(`${ATLAS_BASE_URL}/Carrito/SelectSeats`, {
-      method: "POST",
-      headers: {
-        ...ATLAS_HEADERS,
-        Cookie: cookies,
-        "Content-Type": "application/x-www-form-urlencoded",
-        Origin: ATLAS_BASE_URL,
-        Referer: urlPaso1,
-      },
-      body: form.toString(),
-    });
-    if (!r2.ok) {
-      throw new Error(`Error en paso 2: ${r2.status}`);
+    const urlPaso2 = `${ATLAS_BASE_URL}/Carrito/SelectSeats`;
+    const headersPaso2 = {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Origin: ATLAS_BASE_URL,
+      Referer: urlPaso1,
+    };
+    let html2: string;
+
+    if (sesion) {
+      const r2 = await sesion.fetch(urlPaso2, {
+        method: "POST",
+        headers: headersPaso2,
+        body: form.toString(),
+      });
+      if (r2.status < 200 || r2.status >= 300) {
+        throw new Error(`Error en paso 2: ${r2.status}`);
+      }
+      html2 = await r2.text();
+    } else {
+      const r2 = await fetch(urlPaso2, {
+        method: "POST",
+        headers: {
+          ...ATLAS_HEADERS,
+          ...headersPaso2,
+          Cookie: cookies,
+        },
+        body: form.toString(),
+      });
+      if (!r2.ok) {
+        throw new Error(`Error en paso 2: ${r2.status}`);
+      }
+      html2 = await r2.text();
     }
-    const html2 = await r2.text();
 
     const seats = parseAtlasSeats(html2);
     if (!seats) {
@@ -350,6 +322,10 @@ async function scrapearButacasAtlas(df: string): Promise<ButacasResponse> {
       success: false,
       error: error instanceof Error ? error.message : "Error desconocido",
     };
+  } finally {
+    if (sesion) {
+      await sesion.close().catch(() => {});
+    }
   }
 }
 
@@ -391,7 +367,9 @@ const CINEMARK_HEADERS = (): Record<string, string> => ({
  * Requiere la sesión autenticada del usuario en variables de entorno
  * (ver .env.example). El pedido temporal expira a los ~5 minutos.
  */
-async function scrapearButacasCinemark(datos: DatosFuncionCinemark): Promise<ButacasResponse> {
+async function scrapearButacasCinemarkConSesion(
+  datos: DatosFuncionCinemark,
+): Promise<ButacasResponse> {
   const memberSessionId = process.env.CINEMARK_MEMBER_SESSION_ID;
   const xClientIp = process.env.CINEMARK_X_CLIENT_IP;
   const salesChannelToken = process.env.CINEMARK_SALES_CHANNEL_TOKEN;
@@ -519,6 +497,68 @@ async function scrapearButacasCinemark(datos: DatosFuncionCinemark): Promise<But
       error: error instanceof Error ? error.message : "Error desconocido",
     };
   }
+}
+
+/**
+ * Disponibilidad real de la función desde el endpoint público de horarios de
+ * Cinemark (`occupation`: butacas libres / capacidad). No requiere cookies ni
+ * credenciales, así que funciona aunque la sesión del .env falte o expire.
+ */
+async function obtenerResumenCinemarkPublico(
+  datos: DatosFuncionCinemark,
+): Promise<ResumenDisponibilidadCinemark | null> {
+  if (!Number.isFinite(datos.cinemaId) || !Number.isFinite(datos.sessionId)) {
+    return null;
+  }
+  try {
+    const params = new URLSearchParams({
+      theater: String(datos.cinemaId),
+      _t: String(Date.now()),
+    });
+    const res = await fetch(`${CINEMARK_BASE_URL}/cinema/showtimes?${params}`, {
+      headers: {
+        "User-Agent": HEADERS["User-Agent"],
+        Accept: "application/json",
+        country: "AR",
+      },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { data?: unknown };
+    return mapearResumenCinemark(body.data, datos.sessionId);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Preferimos el mapa butaca por butaca si hay credenciales vigentes; si no
+ * están o expiraron, devolvemos la disponibilidad agregada pública.
+ */
+async function scrapearButacasCinemark(datos: DatosFuncionCinemark): Promise<ButacasResponse> {
+  let errorSesion: string | null = null;
+  const tieneCredenciales = Boolean(
+    process.env.CINEMARK_MEMBER_SESSION_ID &&
+    process.env.CINEMARK_X_CLIENT_IP &&
+    process.env.CINEMARK_SALES_CHANNEL_TOKEN &&
+    process.env.CINEMARK_MEMBER_ID,
+  );
+
+  if (tieneCredenciales) {
+    const res = await scrapearButacasCinemarkConSesion(datos);
+    if (res.success) return res;
+    errorSesion = res.error ?? null;
+  }
+
+  const resumen = await obtenerResumenCinemarkPublico(datos);
+  if (resumen) {
+    return { success: true, data: [], resumen };
+  }
+
+  return {
+    success: false,
+    error: errorSesion ?? "Cinemark: no se pudo obtener la disponibilidad de la función",
+  };
 }
 
 /**

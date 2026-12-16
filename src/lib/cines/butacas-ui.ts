@@ -1,6 +1,16 @@
-import type { ButacasResponse } from "./butacas";
-import { parseDatosFuncionCinemark, esCineCinemark, type DatosFuncionCinemark } from "./cinemark";
+import type { Butaca, ButacasResponse } from "./butacas";
+import {
+  parseDatosFuncionCinemark,
+  esCineCinemark,
+  type DatosFuncionCinemark,
+  type ResumenDisponibilidadCinemark,
+} from "./cinemark";
 import type { Funcion } from "./types";
+
+export type ResultadoButacas = {
+  butacas: Butaca[];
+  resumen?: ResumenDisponibilidadCinemark;
+};
 
 type ConsultaCinemark = {
   tipo: "cinemark";
@@ -73,7 +83,9 @@ export function planearButacas(
  * Invoca la server fn correspondiente a un plan y normaliza la respuesta
  * (o lanza con el mensaje de error si el flujo devolvió success:false).
  */
-export async function consultarButacasPlan(plan: PlanButacas & { disponible: true }) {
+export async function consultarButacasPlan(
+  plan: PlanButacas & { disponible: true },
+): Promise<ResultadoButacas> {
   const { obtenerButacas, obtenerButacasAtlas, obtenerButacasCinemark } = await import("./butacas");
   let respuesta: ButacasResponse;
   if (plan.tipo === "cinemark") {
@@ -83,6 +95,8 @@ export async function consultarButacasPlan(plan: PlanButacas & { disponible: tru
   } else {
     respuesta = await obtenerButacas({ data: plan.payload });
   }
-  if (respuesta.success) return respuesta.data ?? [];
+  if (respuesta.success) {
+    return { butacas: respuesta.data ?? [], resumen: respuesta.resumen };
+  }
   throw new Error(respuesta.error ?? "No se pudieron obtener las butacas");
 }

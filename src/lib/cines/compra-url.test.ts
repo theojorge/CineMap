@@ -2,14 +2,14 @@ import { describe, expect, test } from "vitest";
 import { compraUrlParaFuncion } from "./compra-url";
 
 describe("compraUrlParaFuncion", () => {
-  test("Multiplex con df enlaza a la función exacta en ventas", () => {
+  test("Multiplex con df enlaza a la función exacta en su carrito", () => {
     expect(
       compraUrlParaFuncion(
         "Multiplex",
-        { df: "187-211-9608-20261006" },
+        { df: "182-20261215-195-224735-10" },
         "https://www.multiplex.com.ar",
       ),
-    ).toBe("https://ventas.cinemultiplex.com.ar/funcion?df=187-211-9608-20261006");
+    ).toBe("https://multiplex.com.ar/carrito?df=182-20261215-195-224735-10");
   });
 
   test("Multiplex sin df usa el sitio del cine", () => {

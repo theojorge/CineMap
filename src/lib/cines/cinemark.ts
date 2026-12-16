@@ -48,6 +48,49 @@ export type DatosFuncionCinemark = {
 };
 
 /**
+ * Disponibilidad agregada que publica Cinemark en /api/cinema/showtimes
+ * (campo `occupation`), sin necesidad de sesión autenticada.
+ */
+export type ResumenDisponibilidadCinemark = {
+  disponibles: number;
+  capacidad: number;
+  estado: string;
+};
+
+type ShowtimePublicoCinemark = {
+  sessionId?: string | number;
+  occupation?: {
+    availableSeats?: number;
+    capacity?: number;
+    status?: string;
+  } | null;
+};
+
+/**
+ * Busca la función por sessionId dentro de la respuesta pública de horarios
+ * de Cinemark y devuelve su ocupación (butacas libres / capacidad).
+ */
+export function mapearResumenCinemark(
+  showtimes: unknown,
+  sessionId: number | string,
+): ResumenDisponibilidadCinemark | null {
+  if (!Array.isArray(showtimes)) return null;
+  const buscado = String(sessionId);
+  const showtime = (showtimes as ShowtimePublicoCinemark[]).find(
+    (s) => s && s.sessionId !== undefined && String(s.sessionId) === buscado,
+  );
+  const occ = showtime?.occupation;
+  if (!occ || typeof occ.availableSeats !== "number" || typeof occ.capacity !== "number") {
+    return null;
+  }
+  return {
+    disponibles: occ.availableSeats,
+    capacidad: occ.capacity,
+    estado: occ.status ?? (occ.availableSeats > 0 ? "HIGH" : "FULL"),
+  };
+}
+
+/**
  * Deserializa el payload JSON que el scan guarda por función en `funcion.cinemark`
  * (identificadores que el server fn necesita para pedir el mapa de asientos).
  */

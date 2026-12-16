@@ -32,26 +32,32 @@ export type TicketAtlas = {
 };
 
 /**
- * Extrae los datos de la primera tarjeta de entrada (.v2-tcat) del carrito:
- * los que se reenvían como `carrito[0].{Id,Quantity,Zone,IsPromo,IsPromoValidated}`
- * al POST /Carrito/SelectSeats.
+ * Extrae los datos de una tarjeta de entrada (.v2-tcat) del carrito: los que
+ * se reenvían como `carrito[0].{Id,Quantity,Zone,IsPromo,IsPromoValidated}`
+ * al POST /Carrito/SelectSeats. Prefiere la primera entrada que no sea promo
+ * (las promos tipo "Pase" no dejan avanzar al mapa); si no hay, usa la primera.
  */
 export function parseAtlasTickets(html: string): TicketAtlas | null {
-  const m = html.match(/<div class="v2-tcat[^"]*"[^>]*>/);
-  if (!m) return null;
-  const tag = m[0];
-  const get = (name: string) => {
-    const r = tag.match(new RegExp(`data-${name}="([^"]+)"`));
-    return r ? r[1] : null;
-  };
-  const id = get("id");
-  if (id === null) return null;
-  return {
-    id,
-    zone: get("zone") ?? "1",
-    isPromo: get("promo") ?? "False",
-    isPromoValidated: get("promoval") ?? "True",
-  };
+  const tags = [...html.matchAll(/<div class="v2-tcat[^"]*"[^>]*>/g)].map((m) => m[0]);
+  if (tags.length === 0) return null;
+  let primero: TicketAtlas | null = null;
+  for (const tag of tags) {
+    const get = (name: string) => {
+      const r = tag.match(new RegExp(`data-${name}="([^"]+)"`));
+      return r ? r[1] : null;
+    };
+    const id = get("id");
+    if (id === null) continue;
+    const ticket: TicketAtlas = {
+      id,
+      zone: get("zone") ?? "1",
+      isPromo: get("promo") ?? "False",
+      isPromoValidated: get("promoval") ?? "True",
+    };
+    if (!primero) primero = ticket;
+    if (ticket.isPromo.toLowerCase() !== "true") return ticket;
+  }
+  return primero;
 }
 
 const SEAT_TAG_RE = /<div class="v2-seat(?:\s+[a-z0-9-]+)?"[^>]*>/g;

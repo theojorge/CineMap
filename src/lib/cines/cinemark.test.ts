@@ -3,6 +3,7 @@ import {
   elegirEntradaGeneral,
   esCineCinemark,
   mapearAsientosCinemark,
+  mapearResumenCinemark,
   parseDatosFuncionCinemark,
 } from "./cinemark";
 
@@ -82,6 +83,26 @@ describe("elegirEntradaGeneral", () => {
 
   test("devuelve null si no hay categoría GENERAL", () => {
     expect(elegirEntradaGeneral([{ categoryId: 14, tickets: [] }])).toBeNull();
+  });
+});
+
+describe("mapearResumenCinemark", () => {
+  test("extrae la ocupación de la función por sessionId", () => {
+    const showtimes = [
+      { sessionId: "111", occupation: { availableSeats: 1, capacity: 10, status: "LOW" } },
+      { sessionId: 156023, occupation: { availableSeats: 70, capacity: 158, status: "MEDIUM" } },
+    ];
+    expect(mapearResumenCinemark(showtimes, 156023)).toEqual({
+      disponibles: 70,
+      capacidad: 158,
+      estado: "MEDIUM",
+    });
+  });
+
+  test("devuelve null si no encuentra la función o no hay occupation", () => {
+    expect(mapearResumenCinemark([], 1)).toBeNull();
+    expect(mapearResumenCinemark([{ sessionId: "1" }], 1)).toBeNull();
+    expect(mapearResumenCinemark(null, 1)).toBeNull();
   });
 });
 
