@@ -38,6 +38,7 @@ import os
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timedelta
 from typing import Optional
@@ -153,6 +154,61 @@ MULTIPLEX_SLUGS = {
     "multiplex lavalle": "multiplex-lavalle",
     "multiplex pilar": "multiplex-pilar",
 }
+
+# Códigos de complejo del sitio nuevo de Multiplex (multiplex.com.ar).
+MULTIPLEX_COMPLEJOS = {
+    "180": ("multiplex-canning", "Multiplex Canning"),
+    "182": ("multiplex-belgrano", "Multiplex Belgrano"),
+    "184": ("multiplex-lavalle", "Multiplex Lavalle"),
+    "187": ("multiplex-pilar", "Multiplex Pilar"),
+}
+
+# Códigos de complejo de Atlas Cines (atlascines.com).
+ATLAS_COMPLEJOS = {
+    "191": ("atlas-caballito", "Atlas Caballito"),
+    "192": ("atlas-catan", "Atlas Catán"),
+    "194": ("atlas-alcorta", "Atlas Alcorta"),
+    "195": ("atlas-patio-bullrich", "Atlas Patio Bullrich"),
+    "196": ("atlas-nordelta", "Atlas Nordelta"),
+    "197": ("atlas-flores", "Atlas Flores"),
+    "198": ("atlas-liniers", "Atlas Liniers"),
+}
+
+# Ids de cine de Cinépolis (API GraphQL) → slug del seed.
+CINEPOLIS_CINES = {
+    "cinepolis-avellaneda-buenos-aires": ("cinepolis-avellaneda", "Cinépolis Avellaneda"),
+    "cinepolis-houssay-buenos-aires": ("cinepolis-houssay", "Cinépolis Houssay"),
+    "cinepolis-lujan-buenos-aires": ("cinepolis-lujan", "Cinépolis Luján"),
+    "cinepolis-pilar-buenos-aires": ("cinepolis-pilar", "Cinépolis Pilar"),
+    "cinepolis-recoleta-buenos-aires": ("cinepolis-recoleta", "Cinépolis Recoleta"),
+    "cinepolis-merlo-buenos-aires": ("cinepolis-merlo", "Cinépolis Merlo"),
+}
+CINEPOLIS_GRAPHQL_URL = "https://api-g.cinepolis.com/v2/billboards/graphql"
+CINEPOLIS_LOCATIONS_URL = "https://api-g.cinepolis.com/shared-services/locations/graphql"
+CINEPOLIS_API_HEADERS = {
+    "content-type": "application/json",
+    "country-id": "AR",
+    "language": "ES",
+    "x-apikey": "lQM6Mkvri1iHksKKCfpAiwGXq0YUZA7Nn6XAXRPr4i13LwXo",
+    "origin": "https://cinepolis.com",
+    "referer": "https://cinepolis.com/",
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36"
+    ),
+}
+CINEPOLIS_MOVIES_Q = """query Movies($countryId: String!, $category: String, $cinemas: String, $after: String, $limit: Int, $isAbsoluteMediaPath: Boolean) {
+  movies(countryId: $countryId, category: $category, cinemas: $cinemas, after: $after, limit: $limit, isAbsoluteMediaPath: $isAbsoluteMediaPath) {
+    totalCount
+    edges { node { id name originalName media { resource type code sizes { large medium small } } } }
+  }
+}"""
+CINEPOLIS_BILLBOARD_Q = """query Billboard($countryId: String!, $movieId: String!, $cinemas: String!, $timezone: String) {
+  billboard(countryId: $countryId, movieId: $movieId, cinemas: $cinemas, timezone: $timezone) {
+    dates
+    schedules { cinemaId cityId movieId dates { date languages { language displayLanguage showtimes { format { icon name } sessionId datetime screen experience { icon name } movieVistaId cinemaVistaId availability isAllocatedSeating } } } }
+  }
+}"""
 
 
 @dataclass
@@ -557,7 +613,7 @@ def poster_local_existente(titulo: str = "", url: str = "", output_dir: str = "p
     return ""
 
 
-def descargar_imagen(url: str, session: requests.Session, output_dir: str = "public/posters") -> str:
+def descargar_imagen(url: str, session: requests.Session, output_dir: str = "public/posters", nombre: Optional[str] = None) -> str:
     """Descarga la imagen de la película y devuelve la ruta local."""
     try:
         # Si es una URL de proxy (/_next/image?url=...), pedimos la imagen
@@ -570,8 +626,8 @@ def descargar_imagen(url: str, session: requests.Session, output_dir: str = "pub
         # Crear directorio si no existe
         os.makedirs(output_dir, exist_ok=True)
 
-        # Generar nombre de archivo válido desde la URL
-        filename = nombre_archivo_desde_url(url)
+        # Generar nombre de archivo válido desde la URL (o usar el indicado)
+        filename = nombre or nombre_archivo_desde_url(url)
 
         local_path = os.path.join(output_dir, filename)
 
@@ -1052,10 +1108,13 @@ def armar_payload_cinemark(showtime: dict, theater: dict) -> dict:
 
 
 def extraer_df_booking(booking_url: Optional[str]) -> Optional[str]:
-    """Extrae el `df` de Multiplex desde la URL de compra
-    (`https://ventas.cinemultiplex.com.ar/funcion?df=...`). Devuelve None
+    """Extrae el `df` de Multiplex desde la URL de compra (sitio nuevo
+    `https://multiplex.com.ar/carrito?df=...` o el viejo
+    `https://ventas.cinemultiplex.com.ar/funcion?df=...`). Devuelve None
     para cualquier otra cadena o URL sin df."""
-    if not booking_url or "cinemultiplex.com.ar" not in booking_url:
+    if not booking_url:
+        return None
+    if "cinemultiplex.com.ar" not in booking_url and "multiplex.com.ar" not in booking_url:
         return None
     match = re.search(r"[?&]df=([0-9-]+)", booking_url)
     return match.group(1) if match else None
@@ -1235,7 +1294,7 @@ def enriquecer_atlas_con_df(
     return cines
 
 
-def escanear_cinemark_directo(fecha: str, debug: bool = False) -> list:
+def escanear_cinemark_directo(fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
     session = requests.Session()
     session.headers.update(CINEMARK_HEADERS)
     theaters = api_get_cinemark(session, "/cinema/theaters", {"limit": "100"})
@@ -1249,6 +1308,7 @@ def escanear_cinemark_directo(fecha: str, debug: bool = False) -> list:
 
     theater_map = {str(t.get("id")): t for t in theaters}
     movie_map = {str(m.get("corporateId")): m for m in movies if m.get("corporateId") is not None}
+    imagenes_movie: dict = {}
     cines = {}
     peliculas = {}
 
@@ -1276,10 +1336,22 @@ def escanear_cinemark_directo(fecha: str, debug: bool = False) -> list:
         if movie_key not in peliculas[slug]:
             movie_slug = movie.get("slug") or ""
             url_pelicula = f"https://www.cinemark.com.ar/peliculas/{movie_slug}" if movie_slug else ""
+            corporativo = str(showtime.get("corporateId", "") or movie.get("corporateId", ""))
+            if corporativo not in imagenes_movie:
+                local = poster_local_existente(titulo, url_pelicula)
+                poster_url = movie.get("posterUrl") or ""
+                if not local and descargar_imagenes and poster_url:
+                    nombre_poster = f"cinemark-{slug_desde_texto(movie_slug or titulo)}.jpg"
+                    ruta_poster = os.path.join("public/posters", nombre_poster)
+                    if os.path.exists(ruta_poster):
+                        local = f"/posters/{nombre_poster}"
+                    else:
+                        local = descargar_imagen(poster_url, session, nombre=nombre_poster)
+                imagenes_movie[corporativo] = local
             peliculas[slug][movie_key] = Pelicula(
                 titulo=titulo,
                 url=url_pelicula,
-                imagen=poster_local_existente(titulo, url_pelicula),
+                imagen=imagenes_movie[corporativo],
             )
 
         peliculas[slug][movie_key].funciones.append(
@@ -1325,119 +1397,150 @@ def armar_df_multiplex(
     fecha_iso: str,
     tech_code: str = "",
 ) -> Optional[str]:
-    """Arma el `df` de Multiplex con la misma fórmula que usa el sitio
-    (`df=${complejo}-${pelicula}-${funcion}-${AAAAMMDD}[-${tech}]`).
+    """Arma el `df` de Multiplex con la misma fórmula que usa el sitio nuevo
+    (`df=${complejo}-${AAAAMMDD}-${pelicula}-${funcion}[-${tech}]`).
     Devuelve None si falta algún identificador."""
     if not complejo or not pelicula_id or not funcion_id or not fecha_iso:
         return None
     fecha = fecha_iso.replace("-", "")
     if not re.fullmatch(r"\d{8}", fecha):
         return None
-    df = f"{complejo}-{pelicula_id}-{funcion_id}-{fecha}"
+    df = f"{complejo}-{fecha}-{pelicula_id}-{funcion_id}"
     tech = (tech_code or "").strip()
     if tech:
         df += f"-{tech}"
     return df
 
 
-def formato_multiplex(funcion: dict) -> str:
-    partes = [funcion.get("formato") or "2D"]
-    idioma = funcion.get("idioma") or ""
-    if normalizar_texto(idioma) == "espanol":
-        idioma = "Doblada"
-    if idioma and normalizar_texto(idioma) not in normalizar_texto(partes[0]):
-        partes.append(idioma)
-    return re.sub(r"\s+", " ", " ".join(partes)).strip()
+def extraer_cards_v2(html_texto: str, base_url: str) -> dict:
+    """Parsea las tarjetas `.v2-mcard` de Multiplex/Atlas (mismo template).
+    Devuelve {codPelicula: {"titulo", "url", "imagen_url"}}."""
+    cards = {}
+    inicios = [
+        (m.start(), m.group(1))
+        for m in re.finditer(r'<div class="v2-mcard\b[^>]*\bdata-cod="(\d+)"', html_texto)
+    ]
+    for idx, (pos, cod) in enumerate(inicios):
+        fin = inicios[idx + 1][0] if idx + 1 < len(inicios) else min(len(html_texto), pos + 6000)
+        bloque = html_texto[pos:fin]
+        titulo = ""
+        imagen_url = ""
+        m_img = re.search(r"<img[^>]*class=\"[^\"]*v2-mpbg[^\"]*\"[^>]*>", bloque)
+        if m_img:
+            tag = m_img.group(0)
+            m_alt = re.search(r'alt="([^"]*)"', tag)
+            m_src = re.search(r'src="([^"]*)"', tag)
+            titulo = html.unescape(m_alt.group(1)) if m_alt else ""
+            imagen_url = html.unescape(m_src.group(1)) if m_src else ""
+        if not titulo:
+            m_on = re.search(r"openDrawer\(\s*\d+\s*,\s*'((?:\\.|[^'])*)'", bloque)
+            if m_on:
+                titulo = m_on.group(1).replace("\\'", "'")
+        m_link = re.search(r"<a[^>]*class=\"[^\"]*v2-mcard-link[^\"]*\"[^>]*href=\"([^\"]+)\"", bloque)
+        url = html.unescape(m_link.group(1)) if m_link else ""
+        if url.startswith("/"):
+            url = f"{base_url}{url}"
+        if imagen_url.startswith("//"):
+            imagen_url = f"https:{imagen_url}"
+        elif imagen_url.startswith("/"):
+            imagen_url = f"{base_url}{imagen_url}"
+        cards[cod] = {"titulo": titulo, "url": url, "imagen_url": imagen_url}
+    return cards
+
+
+def idioma_directo(idioma: str) -> str:
+    norm = normalizar_texto(idioma or "")
+    if norm in ("espanol", "castellano", "cast", "cas", "dob", "doblada", "doblado"):
+        return "Doblada"
+    if norm in ("subtitulada", "subtitulado", "sub", "ingles", "vos"):
+        return "Subtitulada"
+    return (idioma or "").strip()
+
+
+def formato_directo(tecnologia: str, idioma: str) -> str:
+    """Arma el nombre de formato legible para una función de Multiplex."""
+    tec = re.sub(r"(?i)x-?tremo", "Infinity Vision", tecnologia or "")
+    tec = re.sub(r"\s+", " ", tec).strip() or "2D"
+    idi = idioma_directo(idioma)
+    if idi and normalizar_texto(idi) not in normalizar_texto(tec):
+        tec = f"{tec} {idi}"
+    return tec
+
+
+def fecha_df_multiplex(funcion: dict, fecha_iso: str) -> str:
+    """Fecha real de la función para el df: las de madrugada (<04:00) que no
+    son del propio día pertenecen a la noche siguiente (misma regla del sitio)."""
+    hora = str(funcion.get("horaComienzoOriginal") or funcion.get("horaComienzoAjustada") or "")
+    try:
+        hora_num = int(hora.split(":")[0])
+    except (ValueError, IndexError):
+        return fecha_iso
+    if hora_num < 4 and not funcion.get("mismoDia"):
+        return (datetime.fromisoformat(fecha_iso) + timedelta(days=1)).date().isoformat()
+    return fecha_iso
 
 
 def escanear_multiplex_directo(fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
+    """Escanea Multiplex directo desde su sitio nuevo: las películas salen de
+    las tarjetas `.v2-mcard` del home y las funciones de
+    `/Cartelera/HorariosPorComplejo?codComplejo=&fecha=`."""
     session = requests.Session()
-    soup = get_soup(MULTIPLEX_BASE_URL, session)
-    complejos = parsear_multiplex_complejos(soup)
+    session.headers.update(HEADERS)
+    resp_home = session.get(MULTIPLEX_BASE_URL, timeout=30)
+    resp_home.raise_for_status()
+    meta = extraer_cards_v2(resp_home.text, MULTIPLEX_BASE_URL)
     cines = {}
-    peliculas = {}
 
-    for bloque in soup.select("div.funcion-item"):
-        raw = bloque.get("data-funciones")
-        if not raw:
-            continue
-        try:
-            funciones_raw = json.loads(html.unescape(raw))
-        except json.JSONDecodeError:
-            continue
-        if not funciones_raw:
-            continue
-
-        cabecera = bloque.find("div", class_="pelicula-cabecera")
-        titulo = ""
-        url_pelicula = ""
-        img_url = ""
-        if cabecera:
-            a_titulo = cabecera.find("a", class_="titulo-link")
-            if a_titulo:
-                titulo = a_titulo.get_text(strip=True)
-                url_pelicula = a_titulo.get("href") or ""
-            a_portada = cabecera.find("a", class_="portada-link")
-            if a_portada:
-                url_pelicula = a_portada.get("href") or url_pelicula
-                img_tag = a_portada.find("img")
-                if img_tag:
-                    img_url = img_tag.get("src") or ""
-        if not titulo:
-            h4 = bloque.find("h4")
-            titulo = h4.get_text(strip=True) if h4 else "Sin título"
-
-        if url_pelicula.startswith("/"):
-            url_pelicula = f"{MULTIPLEX_BASE_URL}{url_pelicula}"
-        if img_url.startswith("/"):
-            img_url = f"{MULTIPLEX_BASE_URL}{img_url}"
-
-        for funcion in funciones_raw:
-            fecha_funcion = fecha_multiplex_iso(funcion.get("dia_real") or funcion.get("dia") or "")
-            if fecha_funcion != fecha:
+    for cod_complejo, (slug, nombre) in MULTIPLEX_COMPLEJOS.items():
+        resp = session.get(
+            f"{MULTIPLEX_BASE_URL}/Cartelera/HorariosPorComplejo",
+            params={"codComplejo": cod_complejo, "fecha": fecha},
+            timeout=30,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        peliculas = []
+        for pelicula_json in data.get("peliculas", []) or []:
+            cod_pelicula = str(pelicula_json.get("codPelicula") or "")
+            if not cod_pelicula:
                 continue
-            nombre_complejo = complejos.get(str(funcion.get("complejo", "")), "")
-            slug = MULTIPLEX_SLUGS.get(normalizar_texto(nombre_complejo))
-            if not slug:
-                continue
-
-            if slug not in cines:
-                cines[slug] = Cine(
-                    cadena="Multiplex",
-                    nombre=nombre_complejo or slug.replace("-", " ").title(),
-                    slug=slug,
-                )
-                peliculas[slug] = {}
-
-            movie_key = normalizar_texto(titulo)
-            if movie_key not in peliculas[slug]:
-                imagen = ""
-                if img_url and descargar_imagenes:
-                    imagen = descargar_imagen(img_url, session)
-                if not imagen:
-                    imagen = poster_local_existente(titulo, url_pelicula)
-                peliculas[slug][movie_key] = Pelicula(
-                    titulo=titulo,
-                    url=url_pelicula,
-                    imagen=imagen,
-                )
-
-            peliculas[slug][movie_key].funciones.append(
-                Funcion(
-                    horario=funcion.get("hora", ""),
-                    formato=formato_multiplex(funcion),
-                    df=armar_df_multiplex(
-                        complejo=str(funcion.get("complejo", "") or ""),
-                        pelicula_id=str(funcion.get("pelicula_id", "") or ""),
-                        funcion_id=str(funcion.get("id", "") or ""),
-                        fecha_iso=fecha_funcion,
-                        tech_code=str(funcion.get("tech_code", "") or ""),
-                    ),
-                )
-            )
-
-    for slug, cine in cines.items():
-        cine.peliculas = list(peliculas[slug].values())
+            info = meta.get(cod_pelicula, {})
+            titulo = info.get("titulo") or f"Película {cod_pelicula}"
+            url_pelicula = info.get("url") or ""
+            if not url_pelicula:
+                ruta = pelicula_json.get("peliculaUrl") or ""
+                url_pelicula = f"{MULTIPLEX_BASE_URL}{ruta}" if ruta.startswith("/") else ruta
+            imagen = poster_local_existente(titulo, url_pelicula)
+            if not imagen and descargar_imagenes and info.get("imagen_url"):
+                imagen = descargar_imagen(info["imagen_url"], session)
+            pelicula = Pelicula(titulo=titulo, url=url_pelicula, imagen=imagen)
+            vistas = set()
+            for grupo in pelicula_json.get("grupos", []) or []:
+                formato = formato_directo(grupo.get("tecnologiaNombre"), grupo.get("idioma"))
+                for funcion_json in grupo.get("funciones", []) or []:
+                    horario = funcion_json.get("horaComienzoOriginal") or funcion_json.get("horaComienzoAjustada") or ""
+                    if not horario:
+                        continue
+                    df = armar_df_multiplex(
+                        complejo=cod_complejo,
+                        fecha_iso=fecha_df_multiplex(funcion_json, fecha),
+                        pelicula_id=cod_pelicula,
+                        funcion_id=str(funcion_json.get("codFuncion") or ""),
+                        tech_code=str(funcion_json.get("codTecnologia") or ""),
+                    )
+                    clave = (horario, formato, df)
+                    if clave in vistas:
+                        continue
+                    vistas.add(clave)
+                    pelicula.funciones.append(Funcion(horario=horario, formato=formato, df=df))
+            if pelicula.funciones:
+                pelicula.funciones.sort(key=lambda f: (f.horario, f.formato))
+                peliculas.append(pelicula)
+        if peliculas:
+            peliculas.sort(key=lambda p: normalizar_texto(p.titulo))
+            cine = Cine(cadena="Multiplex", nombre=nombre, slug=slug)
+            cine.peliculas = peliculas
+            cines[slug] = cine
 
     if debug:
         total = sum(len(p.funciones) for c in cines.values() for p in c.peliculas)
@@ -1445,10 +1548,258 @@ def escanear_multiplex_directo(fecha: str, debug: bool = False, descargar_imagen
     return list(cines.values())
 
 
+def _formato_atlas_directo(funcion: dict) -> str:
+    tec = re.sub(r"\s+", " ", str(funcion.get("tecnologiaNombre") or "2D")).strip()
+    tec = re.sub(r"(?i)x-?tremo", "Infinity Vision", tec)
+    if funcion.get("doblada"):
+        idioma = "Doblada"
+    elif funcion.get("subtitulada"):
+        idioma = "Subtitulada"
+    else:
+        idioma = idioma_directo(str(funcion.get("idioma") or ""))
+    if idioma and normalizar_texto(idioma) not in normalizar_texto(tec):
+        tec = f"{tec} {idioma}"
+    return tec
+
+
+def escanear_atlas_directo(fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
+    """Escanea Atlas directo: películas desde las tarjetas del home y
+    funciones por complejo/película/fecha contra su endpoint interno."""
+    session = requests.Session()
+    session.headers.update(ATLAS_HEADERS)
+    resp_home = session.get(f"{ATLAS_BASE_URL}/", timeout=30)
+    resp_home.raise_for_status()
+    meta = extraer_cards_v2(resp_home.text, ATLAS_BASE_URL)
+    if not meta:
+        return []
+
+    tareas = [
+        (cod_complejo, cod_pelicula)
+        for cod_complejo in ATLAS_COMPLEJOS
+        for cod_pelicula in meta
+    ]
+
+    def traer(tarea):
+        cod_complejo, cod_pelicula = tarea
+        s = requests.Session()
+        s.headers.update(ATLAS_HEADERS)
+        try:
+            return tarea, fetch_funciones_atlas(s, cod_complejo, cod_pelicula, fecha)
+        except Exception:
+            return tarea, []
+
+    resultados = {}
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for tarea, funciones in pool.map(traer, tareas):
+            resultados[tarea] = funciones
+
+    cines = {}
+    for cod_complejo, (slug, nombre) in ATLAS_COMPLEJOS.items():
+        cine = Cine(cadena="Atlas Cines", nombre=nombre, slug=slug)
+        for cod_pelicula, info in meta.items():
+            funciones = resultados.get((cod_complejo, cod_pelicula), [])
+            if not funciones:
+                continue
+            titulo = info.get("titulo") or f"Película {cod_pelicula}"
+            url_pelicula = f"{ATLAS_BASE_URL}/Peliculas?codPelicula={cod_pelicula}&codComplejo={cod_complejo}"
+            imagen = poster_local_existente(titulo, url_pelicula)
+            if not imagen and descargar_imagenes and info.get("imagen_url"):
+                imagen = descargar_imagen(info["imagen_url"], session)
+            pelicula = Pelicula(titulo=titulo, url=url_pelicula, imagen=imagen)
+            vistas = set()
+            for funcion_json in funciones:
+                horario = funcion_json.get("horaComienzoOriginal") or funcion_json.get("horaComienzoAjustada") or ""
+                if not horario:
+                    continue
+                df = armar_df_atlas(
+                    cod_complejo,
+                    fecha,
+                    cod_pelicula,
+                    funcion_json.get("codFuncion"),
+                    funcion_json.get("codTecnologia"),
+                )
+                formato = _formato_atlas_directo(funcion_json)
+                clave = (horario, formato, df)
+                if clave in vistas:
+                    continue
+                vistas.add(clave)
+                pelicula.funciones.append(Funcion(horario=horario, formato=formato, df=df))
+            if pelicula.funciones:
+                pelicula.funciones.sort(key=lambda f: (f.horario, f.formato))
+                cine.peliculas.append(pelicula)
+        if cine.peliculas:
+            cine.peliculas.sort(key=lambda p: normalizar_texto(p.titulo))
+            cines[slug] = cine
+
+    if debug:
+        total = sum(len(p.funciones) for c in cines.values() for p in c.peliculas)
+        log(f"Atlas directo: {len(cines)} cines, {total} funciones para {fecha}.", True, debug)
+    return list(cines.values())
+
+
+def formato_cinepolis(showtime: dict, display_language: str = "") -> str:
+    """Arma el nombre de formato legible de una función de Cinépolis
+    (format + experience + idioma)."""
+    formato = str((showtime.get("format") or {}).get("name") or "2D").strip()
+    experience = showtime.get("experience") or {}
+    exp_nombre = str(experience.get("name") or "").strip()
+    if exp_nombre and normalizar_texto(exp_nombre) not in normalizar_texto(formato):
+        formato = f"{formato} {exp_nombre}"
+    display = str(display_language or "").strip()
+    lang = str(showtime.get("language") or "").strip()
+    norm = normalizar_texto(display or lang)
+    if "sub" in norm:
+        idioma = "Subtitulada"
+    elif any(token in norm for token in ("espanol", "esp", "dob", "cast")):
+        idioma = "Doblada"
+    else:
+        idioma = display
+    if idioma and normalizar_texto(idioma) not in normalizar_texto(formato):
+        formato = f"{formato} {idioma}"
+    return re.sub(r"\s+", " ", formato).strip()
+
+
+def _cinepolis_graphql(session: requests.Session, url: str, operation: str, query: str, variables: dict) -> dict:
+    resp = session.post(
+        url,
+        json={"operationName": operation, "variables": variables, "query": query},
+        timeout=30,
+    )
+    resp.raise_for_status()
+    data = resp.json()
+    if data.get("errors"):
+        raise RuntimeError(f"Cinepolis {operation}: {data['errors'][0].get('message', 'error')}")
+    return data.get("data") or {}
+
+
+def escanear_cinepolis_directo(fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
+    """Escanea Cinépolis directo contra la API GraphQL pública de su
+    frontend (Movies + Billboard). Solo los cines de CABA/GBA del seed."""
+    session = requests.Session()
+    session.headers.update(CINEPOLIS_API_HEADERS)
+
+    movies_data = _cinepolis_graphql(
+        session,
+        CINEPOLIS_GRAPHQL_URL,
+        "Movies",
+        CINEPOLIS_MOVIES_Q,
+        {
+            "countryId": "AR",
+            "category": "now-playing",
+            "cinemas": "",
+            "after": None,
+            "limit": 100,
+            "isAbsoluteMediaPath": True,
+        },
+    )
+    edges = (movies_data.get("movies") or {}).get("edges") or []
+    if not edges:
+        return []
+
+    cines_por_id = {
+        cine_id: Cine(cadena="Cinépolis", nombre=nombre, slug=slug)
+        for cine_id, (slug, nombre) in CINEPOLIS_CINES.items()
+    }
+    peliculas_por_cine: dict = {cine_id: {} for cine_id in cines_por_id}
+    filtro_cines = ",".join(CINEPOLIS_CINES.keys())
+
+    for edge in edges:
+        movie = edge.get("node") or {}
+        movie_id = str(movie.get("id") or "")
+        if not movie_id:
+            continue
+        titulo = str(movie.get("name") or movie.get("originalName") or f"Película {movie_id}")
+        poster_url = ""
+        for media in movie.get("media") or []:
+            if (media.get("code") == "poster" or not poster_url) and media.get("type") == "image":
+                sizes = media.get("sizes") or {}
+                poster_url = sizes.get("large") or sizes.get("medium") or sizes.get("small") or ""
+                if media.get("code") == "poster":
+                    break
+        local = poster_local_existente(titulo, "")
+        if not local and descargar_imagenes:
+            nombre_archivo = f"cinepolis-{slug_desde_texto(movie_id)}.jpg"
+            candidato = os.path.join("public/posters", nombre_archivo)
+            if os.path.exists(candidato):
+                local = f"/posters/{nombre_archivo}"
+            elif poster_url:
+                local = descargar_imagen(poster_url, session, nombre=nombre_archivo)
+
+        try:
+            billboard_data = _cinepolis_graphql(
+                session,
+                CINEPOLIS_GRAPHQL_URL,
+                "Billboard",
+                CINEPOLIS_BILLBOARD_Q,
+                {
+                    "countryId": "AR",
+                    "movieId": movie_id,
+                    "cinemas": filtro_cines,
+                    "timezone": "America/Argentina/Buenos_Aires",
+                },
+            )
+        except Exception as e:
+            log(f"!! Cinepolis billboard {movie_id}: {e}")
+            continue
+
+        schedules = (billboard_data.get("billboard") or {}).get("schedules") or []
+        for schedule in schedules:
+            cine_id = str(schedule.get("cinemaId") or "")
+            if cine_id not in cines_por_id:
+                continue
+            for dia in schedule.get("dates") or []:
+                if dia.get("date") != fecha:
+                    continue
+                for language in dia.get("languages") or []:
+                    display = language.get("displayLanguage") or ""
+                    for showtime in language.get("showtimes") or []:
+                        datetime_str = str(showtime.get("datetime") or "")
+                        horario = datetime_str.split("T", 1)[1][:5] if "T" in datetime_str else ""
+                        if not horario:
+                            continue
+                        formato = formato_cinepolis(showtime, display)
+                        cache = peliculas_por_cine[cine_id]
+                        if titulo not in cache:
+                            cache[titulo] = Pelicula(
+                                titulo=titulo,
+                                url=f"https://cinepolis.com/ar?movie={movie_id}",
+                                imagen=local,
+                            )
+                        cache[titulo].funciones.append(Funcion(horario=horario, formato=formato))
+
+    resultado = []
+    for cine_id, cine in cines_por_id.items():
+        peliculas = []
+        for pelicula in peliculas_por_cine[cine_id].values():
+            vistas = set()
+            unicas = []
+            for f in pelicula.funciones:
+                clave = (f.horario, f.formato)
+                if clave in vistas:
+                    continue
+                vistas.add(clave)
+                unicas.append(f)
+            if unicas:
+                unicas.sort(key=lambda f: (f.horario, f.formato))
+                pelicula.funciones = unicas
+                peliculas.append(pelicula)
+        if peliculas:
+            peliculas.sort(key=lambda p: normalizar_texto(p.titulo))
+            cine.peliculas = peliculas
+            resultado.append(cine)
+
+    if debug:
+        total = sum(len(p.funciones) for c in resultado for p in c.peliculas)
+        log(f"Cinepolis directo: {len(resultado)} cines, {total} funciones para {fecha}.", True, debug)
+    return resultado
+
+
 def enriquecer_con_scrapers_directos(cines: list, fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
     scanners = (
-        ("Cinemark", lambda: escanear_cinemark_directo(fecha, debug=debug)),
+        ("Cinemark", lambda: escanear_cinemark_directo(fecha, debug=debug, descargar_imagenes=descargar_imagenes)),
         ("Multiplex", lambda: escanear_multiplex_directo(fecha, debug=debug, descargar_imagenes=descargar_imagenes)),
+        ("Atlas", lambda: escanear_atlas_directo(fecha, debug=debug, descargar_imagenes=descargar_imagenes)),
+        ("Cinépolis", lambda: escanear_cinepolis_directo(fecha, debug=debug, descargar_imagenes=descargar_imagenes)),
     )
     for nombre, scanner in scanners:
         try:

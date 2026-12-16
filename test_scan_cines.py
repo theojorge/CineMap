@@ -9,8 +9,12 @@ from scan_cines import (
     armar_payload_cinemark,
     elegir_funcion_atlas,
     elegir_url_pelicula,
+    extraer_cards_v2,
     extraer_codigos_atlas,
     extraer_df_booking,
+    fecha_df_multiplex,
+    formato_cinepolis,
+    formato_directo,
 )
 
 
@@ -25,6 +29,12 @@ class TestExtraerDfBooking(unittest.TestCase):
         self.assertEqual(
             extraer_df_booking("https://ventas.cinemultiplex.com.ar/funcion?df=187-178-8955-20260921-1"),
             "187-178-8955-20260921-1",
+        )
+
+    def test_booking_multiplex_sitio_nuevo_extrae_df(self):
+        self.assertEqual(
+            extraer_df_booking("https://multiplex.com.ar/carrito?df=182-20261215-195-224735-10"),
+            "182-20261215-195-224735-10",
         )
 
     def test_booking_otras_cadenas_devuelve_none(self):
@@ -42,13 +52,13 @@ class TestArmarDfMultiplex(unittest.TestCase):
     def test_df_con_tech_code(self):
         self.assertEqual(
             armar_df_multiplex(
-                complejo="180",
+                complejo="182",
                 pelicula_id="195",
-                funcion_id="6233",
-                fecha_iso="2026-10-06",
-                tech_code="1",
+                funcion_id="224735",
+                fecha_iso="2026-12-15",
+                tech_code="10",
             ),
-            "180-195-6233-20261006-1",
+            "182-20261215-195-224735-10",
         )
 
     def test_df_sin_tech_code(self):
@@ -60,7 +70,7 @@ class TestArmarDfMultiplex(unittest.TestCase):
                 fecha_iso="2026-10-06",
                 tech_code="",
             ),
-            "187-211-9608-20261006",
+            "187-20261006-211-9608",
         )
 
     def test_df_sin_ids_devuelve_none(self):
@@ -222,6 +232,74 @@ class TestElegirUrlPelicula(unittest.TestCase):
                 self.ATLAS_BOOKING,
             ),
             "https://multiplex.com.ar/peliculas/x/",
+        )
+
+
+class TestMultiplexSitioNuevo(unittest.TestCase):
+    def test_formato_directo_xtremo_e_idioma(self):
+        self.assertEqual(
+            formato_directo("2D Xtremo", "Español"),
+            "2D Infinity Vision Doblada",
+        )
+        self.assertEqual(
+            formato_directo("4D + 2D", "Subtitulada"),
+            "4D + 2D Subtitulada",
+        )
+
+    def test_fecha_df_trasnoche_pasa_al_dia_siguiente(self):
+        self.assertEqual(
+            fecha_df_multiplex(
+                {"horaComienzoOriginal": "00:30", "mismoDia": False},
+                "2026-12-15",
+            ),
+            "2026-12-16",
+        )
+        self.assertEqual(
+            fecha_df_multiplex(
+                {"horaComienzoOriginal": "00:30", "mismoDia": True},
+                "2026-12-15",
+            ),
+            "2026-12-15",
+        )
+        self.assertEqual(
+            fecha_df_multiplex(
+                {"horaComienzoOriginal": "20:10", "mismoDia": False},
+                "2026-12-15",
+            ),
+            "2026-12-15",
+        )
+
+    def test_extraer_cards_v2_ignora_plantilla_js(self):
+        html = """
+        <script>html += `<div class="v2-mcard" data-cod="${r.codPelicula}">`;</script>
+        <div class="v2-mcard " data-cod="195" data-overflow="0">
+          <a class="v2-mcard-link" href="/peliculas/duna-parte-tres"></a>
+          <img class="v2-mpbg" src="https://multiplex.com.ar/images/posters/300_195.jpg" alt="DUNA: PARTE TRES">
+        </div>
+        """
+        cards = extraer_cards_v2(html, "https://multiplex.com.ar")
+        self.assertEqual(list(cards.keys()), ["195"])
+        self.assertEqual(cards["195"]["titulo"], "DUNA: PARTE TRES")
+        self.assertEqual(cards["195"]["url"], "https://multiplex.com.ar/peliculas/duna-parte-tres")
+
+
+class TestFormatoCinepolis(unittest.TestCase):
+    def test_format_con_idioma_espanol(self):
+        self.assertEqual(
+            formato_cinepolis(
+                {"format": {"name": "2D"}, "experience": None},
+                "ESPAÑOL",
+            ),
+            "2D Doblada",
+        )
+
+    def test_format_con_experiencia_y_subtitulada(self):
+        self.assertEqual(
+            formato_cinepolis(
+                {"format": {"name": "3D"}, "experience": {"name": "4D"}},
+                "SUBTITULADA",
+            ),
+            "3D 4D Subtitulada",
         )
 
 
