@@ -303,6 +303,7 @@ export function MoviePanel({
                     <li key={`${cine.slug}-${funcion.horario}-${funcion.formato}-${i}`}>
                       <button
                         type="button"
+                        data-funcion-trigger
                         onClick={() =>
                           onSelectFuncion(
                             cine.slug,

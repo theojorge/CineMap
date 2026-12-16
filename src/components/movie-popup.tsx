@@ -73,7 +73,10 @@ export function MoviePopup({
       if (event.key === "Escape") onClose();
     };
     const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
       if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
+        // Cambiar de función desde el panel no debe cerrar y reabrir el popup.
+        if (target?.closest("[data-funcion-trigger]")) return;
         onClose();
       }
     };
@@ -113,7 +116,7 @@ export function MoviePopup({
       role="dialog"
       aria-modal="false"
       aria-labelledby={titleId}
-      className="pointer-events-auto fixed inset-x-3 bottom-3 z-50 flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-panel sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-[28rem]"
+      className="pointer-events-auto fixed inset-x-3 bottom-3 z-50 flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-panel sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[28rem]"
     >
       <div className="flex shrink-0 items-start justify-between border-b border-border p-4">
         <div className="min-w-0 flex-1">

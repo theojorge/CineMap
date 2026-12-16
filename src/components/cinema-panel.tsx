@@ -140,7 +140,7 @@ export function CinemaPanel({
             {esHoy ? "Sin funciones para hoy." : "Sin funciones para esta fecha."}
           </p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-2.5">
             {filteredPeliculas.map((p) => (
               <li key={p.titulo}>
                 <div className="flex gap-3 rounded-lg border border-border bg-surface-2 p-3">
@@ -157,31 +157,48 @@ export function CinemaPanel({
                     <div className="h-20 w-14 shrink-0 rounded-sm bg-surface" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="mb-2 flex items-baseline justify-between gap-2">
-                      <h3 className="truncate text-sm font-medium text-fg">{p.titulo}</h3>
-                      <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
+                    <div className="mb-2.5 flex items-start justify-between gap-2">
+                      <h3
+                        className="line-clamp-2 text-sm font-semibold leading-snug text-fg"
+                        title={p.titulo}
+                      >
+                        {p.titulo}
+                      </h3>
+                      <span className="mt-0.5 shrink-0 rounded-full bg-surface px-2 py-0.5 text-[10px] font-medium tabular-nums text-fg-muted">
                         {p.funciones.length}
                       </span>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="grid grid-cols-2 gap-1.5">
                       {p.funciones.map((f, i) => (
                         <button
                           key={`${f.horario}-${f.formato}-${i}`}
                           type="button"
+                          data-funcion-trigger
                           onClick={() => onSelectFuncion?.(p.titulo, f, p.imagen, p.url)}
-                          className="inline-flex min-h-9 min-w-14 items-center justify-center gap-1.5 rounded-sm border border-border bg-surface px-2.5 py-1.5 text-xs text-fg hover:border-cream hover:bg-surface-2"
+                          className="flex min-w-0 flex-col gap-0.5 rounded-md border border-border bg-surface px-2.5 py-2 text-left transition-colors hover:border-cream hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cream/50"
                           title={`${f.formato} — ver detalles`}
                         >
-                          <span className="font-medium tabular-nums">{f.horario}</span>
-                          <span className="text-fg-subtle">{shortFormat(f.formato)}</span>
-                          {typeof f.precio_general === "number" ? (
-                            <span className="text-fg-muted">{formatPrice(f.precio_general)}</span>
-                          ) : null}
-                          {f.promociones?.map((promo) => (
-                            <span key={promo} className="text-cream">
-                              {promo}
+                          <span className="flex w-full items-baseline justify-between gap-1.5">
+                            <span className="text-sm font-semibold tabular-nums text-fg">
+                              {f.horario}
                             </span>
-                          ))}
+                            {typeof f.precio_general === "number" ? (
+                              <span className="text-[11px] font-medium tabular-nums text-fg-muted">
+                                {formatPrice(f.precio_general)}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="w-full truncate text-[11px] leading-tight text-fg-subtle">
+                            {shortFormat(f.formato).replace(/infinity vision/i, "IV")}
+                          </span>
+                          {f.promociones?.length ? (
+                            <span
+                              className="w-full truncate text-[10px] font-medium leading-tight text-cream"
+                              title={f.promociones.join(" · ")}
+                            >
+                              {f.promociones.join(" · ")}
+                            </span>
+                          ) : null}
                         </button>
                       ))}
                     </div>
@@ -194,7 +211,7 @@ export function CinemaPanel({
       </div>
 
       {loaded && n > 0 ? (
-        <footer className="border-t border-border px-4 py-3">
+        <footer className="flex justify-end border-t border-border px-4 py-3">
           <Badge>
             {n} {n === 1 ? "función" : "funciones"}
           </Badge>

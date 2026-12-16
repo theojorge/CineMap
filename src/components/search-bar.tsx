@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Crosshair, Film, MapPin, Search, Star, X } from "lucide-react";
+import { Crosshair, ChevronDown, Film, MapPin, Search, Star, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn, formatDayLabel } from "@/lib/utils";
 import type { CineSearchResult, MovieSearchResult } from "@/lib/cartelera";
@@ -32,7 +32,7 @@ type Props = {
 };
 
 const FILTER_SELECT =
-  "h-8 rounded-full border border-border bg-surface-2 px-2.5 text-xs text-fg outline-none focus-visible:ring-1 focus-visible:ring-cream/50";
+  "h-8 min-w-0 cursor-pointer appearance-none truncate rounded-full border border-border bg-surface-2 pr-6 pl-2.5 text-xs text-fg outline-none focus-visible:ring-1 focus-visible:ring-cream/50";
 
 export function SearchBar({
   query,
@@ -189,74 +189,84 @@ export function SearchBar({
             );
           })}
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 border-t border-border pt-2">
-          <label className="sr-only" htmlFor="filtro-zona">
-            Filtrar por zona
-          </label>
-          <select
-            id="filtro-zona"
-            className={FILTER_SELECT}
-            value={filtros.zona}
-            onChange={(e) => onFiltros({ ...filtros, zona: e.target.value })}
-          >
-            <option value="">Todas las zonas</option>
-            {zonas.map((z) => (
-              <option key={z} value={z}>
-                {z}
-              </option>
-            ))}
-          </select>
-          <label className="sr-only" htmlFor="filtro-cadena">
-            Filtrar por cadena
-          </label>
-          <select
-            id="filtro-cadena"
-            className={FILTER_SELECT}
-            value={filtros.cadena}
-            onChange={(e) => onFiltros({ ...filtros, cadena: e.target.value })}
-          >
-            <option value="">Todas las cadenas</option>
-            {cadenas.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={() => onFiltros({ ...filtros, soloFavoritos: !filtros.soloFavoritos })}
-            aria-pressed={filtros.soloFavoritos}
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
-              filtros.soloFavoritos
-                ? "border-amber-400/30 bg-amber-400/10 text-amber-300"
-                : "border-border bg-surface-2 text-fg-muted hover:text-fg",
-            )}
-            title="Mostrar sólo cines favoritos"
-          >
-            <Star className={cn("size-3.5", filtros.soloFavoritos && "fill-current")} />
-            Favoritos
-          </button>
-          {onCercaMio ? (
-            <button
-              type="button"
-              onClick={onCercaMio}
-              disabled={geoLoading}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 text-xs font-medium text-fg-muted hover:text-fg disabled:opacity-60"
-            >
-              <Crosshair className="size-3.5" />
-              {geoLoading ? "Buscando…" : "Cerca mío"}
-            </button>
-          ) : null}
-          {hayFiltros ? (
-            <button
-              type="button"
-              onClick={() => onFiltros({ zona: "", cadena: "", soloFavoritos: false })}
-              className="h-8 px-1 text-xs font-medium text-cream underline-offset-2 hover:underline"
-            >
-              Limpiar
-            </button>
-          ) : null}
+        <div className="mt-1.5 border-t border-border pt-2">
+          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
+            <div className="relative min-w-0">
+              <label className="sr-only" htmlFor="filtro-zona">
+                Filtrar por zona
+              </label>
+              <select
+                id="filtro-zona"
+                className={`${FILTER_SELECT} w-full`}
+                value={filtros.zona}
+                onChange={(e) => onFiltros({ ...filtros, zona: e.target.value })}
+              >
+                <option value="">Todas las zonas</option>
+                {zonas.map((z) => (
+                  <option key={z} value={z}>
+                    {z}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-fg-subtle" />
+            </div>
+            <div className="relative min-w-0">
+              <label className="sr-only" htmlFor="filtro-cadena">
+                Filtrar por cadena
+              </label>
+              <select
+                id="filtro-cadena"
+                className={`${FILTER_SELECT} w-full`}
+                value={filtros.cadena}
+                onChange={(e) => onFiltros({ ...filtros, cadena: e.target.value })}
+              >
+                <option value="">Todas las cadenas</option>
+                {cadenas.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-fg-subtle" />
+            </div>
+            <div className="col-span-2 flex flex-wrap items-center gap-1.5 sm:contents">
+              <button
+                type="button"
+                onClick={() => onFiltros({ ...filtros, soloFavoritos: !filtros.soloFavoritos })}
+                aria-pressed={filtros.soloFavoritos}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
+                  filtros.soloFavoritos
+                    ? "border-amber-400/30 bg-amber-400/10 text-amber-300"
+                    : "border-border bg-surface-2 text-fg-muted hover:text-fg",
+                )}
+                title="Mostrar sólo cines favoritos"
+              >
+                <Star className={cn("size-3.5", filtros.soloFavoritos && "fill-current")} />
+                Favoritos
+              </button>
+              {onCercaMio ? (
+                <button
+                  type="button"
+                  onClick={onCercaMio}
+                  disabled={geoLoading}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 text-xs font-medium text-fg-muted hover:text-fg disabled:opacity-60"
+                >
+                  <Crosshair className="size-3.5" />
+                  {geoLoading ? "Buscando…" : "Cerca mío"}
+                </button>
+              ) : null}
+              {hayFiltros ? (
+                <button
+                  type="button"
+                  onClick={() => onFiltros({ zona: "", cadena: "", soloFavoritos: false })}
+                  className="h-8 px-1 text-xs font-medium text-cream underline-offset-2 hover:underline"
+                >
+                  Limpiar
+                </button>
+              ) : null}
+            </div>
+          </div>
         </div>
       </div>
       {loading ? (
