@@ -18,10 +18,14 @@ from scan_cines import (
     formato_cinepolis,
     formato_directo,
     normalizar_formato_showcase,
+    parsear_precios_atlas_html,
     parsear_precios_cinemark_categorias,
+    parsear_precios_cinemark_pagina,
     parsear_precios_cinepolis_data,
     parsear_precios_showcase,
     parsear_tarifas_multiplex,
+    precio_atlas_para,
+    precio_cinemark_pagina,
     precio_multiplex_para,
     precio_showcase,
     fusionar_cartelera_como_fallback,
@@ -475,6 +479,98 @@ class TestPreciosDirectos(unittest.TestCase):
         precios = {f.horario: (f.precio_general, f.precio_jubilado) for f in cine.peliculas[0].funciones}
         self.assertEqual(precios["20:00"], (15000, 9000))
         self.assertEqual(precios["22:00"][0], 15000)
+
+    def test_precios_atlas_por_formato_y_dia(self):
+        html = """
+        <div class="precios">
+          <div class="precio">
+            <h3>Salas 2D</h3>
+            <table>
+              <tr><th>General</th><td>$20.000</td></tr>
+              <tr><th>Menores, Mayores y Discap.</th><td>$16.000</td></tr>
+              <tr><th>Lunes a Miércoles</th><td>$10.000</td></tr>
+              <tr><th>Promo Jue a Dom</th><td>$12.000</td></tr>
+            </table>
+          </div>
+          <div class="precio">
+            <h3>Salas 4D</h3>
+            <table>
+              <tr><th>General</th><td>$30.000</td></tr>
+              <tr><th>Menores, Mayores y Discap.</th><td>$23.000</td></tr>
+            </table>
+          </div>
+        </div>
+        """
+        tarifas = parsear_precios_atlas_html(html)
+        # 2026-12-16 es miércoles; 2026-12-17 es jueves.
+        self.assertEqual(
+            precio_atlas_para(tarifas, "2D Subtitulada", "2026-12-16"),
+            (10000, 16000, 16000),
+        )
+        self.assertEqual(
+            precio_atlas_para(tarifas, "2D Subtitulada", "2026-12-17"),
+            (12000, 16000, 16000),
+        )
+        self.assertEqual(
+            precio_atlas_para(tarifas, "4D 3D INFINITY VISION Doblada", "2026-12-17"),
+            (30000, 23000, 23000),
+        )
+
+    def test_precios_cinemark_pagina_y_promos_por_dia(self):
+        import json as _json
+
+        payload = {
+            "prices": {
+                "cines": [
+                    {
+                        "slug": "caballito",
+                        "prices": [
+                            {
+                                "currentPrices": True,
+                                "effectiveFrom": "2026-12-17T00:00:00",
+                                "experienceTypes": [
+                                    {
+                                        "title": "SALAS 2D",
+                                        "prices": [
+                                            {"description": "GENERAL", "price": "$ 22.000"},
+                                            {"description": "MENOR (**) - NAP", "price": "$ 17.600"},
+                                            {"description": "MAYORES DE 60 ANOS - NAP", "price": "$ 17.600"},
+                                            {"description": "MIERCOLES", "price": "$ 11.000"},
+                                        ],
+                                    },
+                                    {
+                                        "title": "SALAS 4D (2)",
+                                        "prices": [
+                                            {"description": "GENERAL", "price": "$ 30.200"},
+                                            {"description": "MIERCOLES", "price": "$ 15.100"},
+                                        ],
+                                    },
+                                ],
+                            }
+                        ],
+                    }
+                ]
+            }
+        }
+        flight = "8:" + _json.dumps(payload, ensure_ascii=False)
+        html = "<script>self.__next_f.push([1," + _json.dumps(flight) + "])</script>"
+        bloques = parsear_precios_cinemark_pagina(html)["cinemark-caballito"]
+        self.assertEqual(
+            precio_cinemark_pagina(bloques, "2D Doblada", "2026-12-17"),
+            (22000, 17600, 17600),
+        )
+        self.assertEqual(
+            precio_cinemark_pagina(bloques, "2D Doblada", "2026-12-16"),
+            (11000, 17600, 17600),
+        )
+        self.assertEqual(
+            precio_cinemark_pagina(bloques, "4D 3D IV Doblada", "2026-12-17"),
+            (30200, None, None),
+        )
+        self.assertEqual(
+            precio_cinemark_pagina(bloques, "4D 3D IV Doblada", "2026-12-16"),
+            (15100, None, None),
+        )
 
     def test_fusionar_precios_pisa_con_lo_nuevo_y_conserva_faltantes(self):
         generados = {

@@ -186,6 +186,16 @@ ATLAS_COMPLEJOS = {
     "198": ("atlas-liniers", "Atlas Liniers"),
 }
 
+ATLAS_CINES_WEB = {
+    "atlas-caballito": "caballito",
+    "atlas-catan": "catan",
+    "atlas-alcorta": "alcorta",
+    "atlas-patio-bullrich": "patio-bullrich",
+    "atlas-nordelta": "nordelta",
+    "atlas-flores": "flores",
+    "atlas-liniers": "liniers",
+}
+
 # Ids de cine de Cinépolis (API GraphQL) → slug del seed.
 CINEPOLIS_CINES = {
     "cinepolis-avellaneda-buenos-aires": ("cinepolis-avellaneda", "Cinépolis Avellaneda"),
@@ -1747,6 +1757,202 @@ def enriquecer_precios_cinemark_directo(cines: list, debug: bool = False) -> Non
     )
 
 
+def dias_promo_cinemark(desc: str) -> tuple:
+    if not desc or "beneficio especial" in desc:
+        return ()
+    if "lunes a domingo" in desc:
+        return (0, 1, 2, 3, 4, 5, 6)
+    if "lunes a miercoles" in desc:
+        return (0, 1, 2)
+    if "martes y miercoles" in desc:
+        return (1, 2)
+    if "lunes a jueves" in desc:
+        return (0, 1, 2, 3)
+    if "lunes a viernes" in desc:
+        return (0, 1, 2, 3, 4)
+    if "jueves a domingo" in desc or "jueves a domingos" in desc:
+        return (3, 4, 5, 6)
+    if re.search(r"\bmiercoles\b", desc):
+        return (2,)
+    return ()
+
+
+def parsear_precios_cinemark_pagina(html_texto: str) -> dict:
+    partes = []
+    for m in re.finditer(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', html_texto):
+        try:
+            partes.append(json.loads(m.group(1)))
+        except Exception:
+            continue
+    texto = "".join(partes)
+    m = re.search(r'"prices"\s*:\s*\{', texto)
+    if not m:
+        return {}
+    try:
+        obj, _ = json.JSONDecoder().raw_decode(texto, m.end() - 1)
+    except Exception:
+        return {}
+    resultado = {}
+    for cine in obj.get("cines") or []:
+        if not isinstance(cine, dict):
+            continue
+        web_slug = str(cine.get("slug") or "").strip()
+        slug = CINEMARK_SLUGS.get(web_slug) or web_slug
+        bloques = []
+        for bloque in cine.get("prices") or []:
+            if not isinstance(bloque, dict):
+                continue
+            formatos = {}
+            for exp in bloque.get("experienceTypes") or []:
+                if not isinstance(exp, dict):
+                    continue
+                titulo = normalizar_ascii(exp.get("title") or "")
+                if not titulo:
+                    continue
+                datos = {"general": None, "menor": None, "jubilado": None, "promos": []}
+                for item in exp.get("prices") or []:
+                    if not isinstance(item, dict):
+                        continue
+                    desc = normalizar_ascii(item.get("description") or "")
+                    valor = parsear_precio_pagina(item.get("price") or "")
+                    if valor is None:
+                        continue
+                    if desc == "general":
+                        datos["general"] = valor
+                    elif "menor" in desc:
+                        datos["menor"] = valor if datos["menor"] is None else min(datos["menor"], valor)
+                    elif "mayores" in desc or "jubilad" in desc or "60 anos" in desc:
+                        datos["jubilado"] = valor if datos["jubilado"] is None else min(datos["jubilado"], valor)
+                    else:
+                        dias = dias_promo_cinemark(desc)
+                        if dias:
+                            datos["promos"].append({"dias": dias, "precio": valor})
+                formatos[titulo] = datos
+            if formatos:
+                bloques.append(
+                    {
+                        "effectiveFrom": str(bloque.get("effectiveFrom") or ""),
+                        "currentPrices": bool(bloque.get("currentPrices")),
+                        "formatos": formatos,
+                    }
+                )
+        if bloques:
+            resultado[slug] = bloques
+    return resultado
+
+
+def elegir_bloque_tarifa_cinemark(bloques: list, fecha_iso: str):
+    if not bloques:
+        return None
+    validos = []
+    for bloque in bloques:
+        eff = str(bloque.get("effectiveFrom") or "")[:10]
+        if eff and eff <= fecha_iso:
+            validos.append((eff, bloque))
+    if validos:
+        validos.sort(key=lambda x: x[0])
+        return validos[-1][1]
+    for bloque in bloques:
+        if bloque.get("currentPrices"):
+            return bloque
+    return bloques[0]
+
+
+def elegir_formato_cinemark_pagina(formatos: dict, formato: str):
+    f = normalizar_ascii(formato)
+    titulos = list(formatos.keys())
+    tipo = "3d" if "3d" in f else "2d"
+
+    def buscar(requisitos):
+        for titulo in titulos:
+            if all(req(titulo) for req in requisitos):
+                return titulo
+        return None
+
+    if "dbox" in f:
+        titulo = buscar([lambda x: "dbox" in x])
+    elif "premier" in f:
+        titulo = buscar([lambda x: "premier" in x])
+    elif "4d" in f:
+        titulo = buscar([lambda x: "4d" in x])
+    elif "xd" in f:
+        titulo = buscar([lambda x: "xd" in x, lambda x: tipo in x]) or buscar([lambda x: "xd" in x])
+    elif "comfort" in f:
+        titulo = buscar([lambda x: "comfort" in x, lambda x: tipo in x]) or buscar([lambda x: "comfort" in x])
+    else:
+        titulo = buscar(
+            [
+                lambda x: "salas" in x,
+                lambda x: tipo in x,
+                lambda x: not any(k in x for k in ("xd", "comfort", "premier", "4d", "dbox")),
+            ]
+        ) or buscar([lambda x: tipo in x])
+    if not titulo:
+        return None
+    return formatos.get(titulo)
+
+
+def precio_cinemark_pagina(bloques: list, formato: str, fecha_iso: str):
+    bloque = elegir_bloque_tarifa_cinemark(bloques, fecha_iso)
+    if not bloque:
+        return (None, None, None)
+    datos = elegir_formato_cinemark_pagina(bloque.get("formatos") or {}, formato)
+    if not datos:
+        return (None, None, None)
+    try:
+        dia = datetime.fromisoformat(fecha_iso).weekday()
+    except ValueError:
+        dia = 0
+    general = datos.get("general")
+    for promo in datos.get("promos") or []:
+        if dia in promo.get("dias", ()):
+            precio = promo.get("precio")
+            if precio is not None and (general is None or precio < general):
+                general = precio
+    return (general, datos.get("jubilado"), datos.get("menor"))
+
+
+def enriquecer_precios_cinemark_pagina(cines: list, fecha: str, debug: bool = False) -> None:
+    session = requests.Session()
+    session.headers.update({**CINEMARK_HEADERS, "Accept": "text/html,application/xhtml+xml"})
+    try:
+        resp = session.get(f"{CINEMARK_WEB_URL}/precios", timeout=30)
+        resp.raise_for_status()
+        tarifas = parsear_precios_cinemark_pagina(resp.text)
+    except Exception as e:
+        log(f"!! Cinemark pagina precios: {e}", True, debug)
+        return
+    completadas = 0
+    total = 0
+    for cine in cines:
+        bloques = tarifas.get(cine.slug)
+        if not bloques:
+            continue
+        for pelicula in cine.peliculas:
+            for funcion in pelicula.funciones:
+                total += 1
+                general, jubilado, menor = precio_cinemark_pagina(
+                    bloques, funcion.formato, fecha
+                )
+                cambio = False
+                if funcion.precio_general is None and general is not None:
+                    funcion.precio_general = general
+                    cambio = True
+                if funcion.precio_jubilado is None and jubilado is not None:
+                    funcion.precio_jubilado = jubilado
+                    cambio = True
+                if funcion.precio_menor is None and menor is not None:
+                    funcion.precio_menor = menor
+                    cambio = True
+                if cambio:
+                    completadas += 1
+    log(
+        f"Cinemark pagina precios: {completadas}/{total} funciones completadas.",
+        True,
+        debug,
+    )
+
+
 def escanear_cinemark_directo(fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
     session = requests.Session()
     session.headers.update(CINEMARK_HEADERS)
@@ -1818,6 +2024,7 @@ def escanear_cinemark_directo(fecha: str, debug: bool = False, descargar_imagene
         cine.peliculas = list(peliculas[slug].values())
 
     enriquecer_precios_cinemark_directo(list(cines.values()), debug=debug)
+    enriquecer_precios_cinemark_pagina(list(cines.values()), fecha, debug=debug)
 
     if debug:
         total = sum(len(p.funciones) for c in cines.values() for p in c.peliculas)
@@ -2188,6 +2395,80 @@ def _formato_atlas_directo(funcion: dict) -> str:
     return tec
 
 
+def parsear_precio_pagina(texto) -> Optional[int]:
+    if not texto:
+        return None
+    m = re.search(r"(\d[\d.]*)", str(texto))
+    if not m:
+        return None
+    return parsear_precio(m.group(1))
+
+
+def parsear_precios_atlas_html(html_texto: str) -> dict:
+    soup = BeautifulSoup(html_texto, "html.parser")
+    resultado = {}
+    for tarjeta in soup.select(".precios .precio"):
+        titulo_el = tarjeta.find("h3")
+        if not titulo_el:
+            continue
+        titulo = normalizar_ascii(titulo_el.get_text(" ", strip=True))
+        if "4d" in titulo:
+            categoria = "4d"
+        elif "3d" in titulo:
+            categoria = "3d"
+        elif "2d" in titulo:
+            categoria = "2d"
+        else:
+            continue
+        datos = {}
+        for fila in tarjeta.find_all("tr"):
+            th = fila.find("th")
+            td = fila.find("td")
+            if not th or not td:
+                continue
+            etiqueta = normalizar_ascii(th.get_text(" ", strip=True))
+            valor = parsear_precio_pagina(td.get_text(" ", strip=True))
+            if valor is None:
+                continue
+            if etiqueta == "general":
+                datos["general"] = valor
+            elif "menor" in etiqueta or "mayor" in etiqueta or "discap" in etiqueta:
+                datos["reducido"] = valor
+            elif "lunes a miercoles" in etiqueta:
+                datos["promo_lun_mie"] = valor
+            elif "jue" in etiqueta and "dom" in etiqueta:
+                datos["promo_jue_dom"] = valor
+        if datos:
+            resultado[categoria] = datos
+    return resultado
+
+
+def precio_atlas_para(tarifas: dict, formato: str, fecha_iso: str):
+    if not tarifas:
+        return (None, None, None)
+    f = normalizar_ascii(formato)
+    if "4d" in f:
+        categoria = "4d"
+    elif "3d" in f:
+        categoria = "3d"
+    else:
+        categoria = "2d"
+    datos = tarifas.get(categoria) or tarifas.get("2d") or {}
+    if not datos:
+        return (None, None, None)
+    try:
+        dia = datetime.fromisoformat(fecha_iso).weekday()
+    except ValueError:
+        dia = 0
+    general = datos.get("general")
+    if dia in (0, 1, 2) and datos.get("promo_lun_mie") is not None:
+        general = datos["promo_lun_mie"]
+    if dia in (3, 4, 5, 6) and datos.get("promo_jue_dom") is not None:
+        general = datos["promo_jue_dom"]
+    reducido = datos.get("reducido")
+    return (general, reducido, reducido)
+
+
 def escanear_atlas_directo(fecha: str, debug: bool = False, descargar_imagenes: bool = False) -> list:
     """Escanea Atlas directo: películas desde las tarjetas del home y
     funciones por complejo/película/fecha contra su endpoint interno."""
@@ -2219,6 +2500,24 @@ def escanear_atlas_directo(fecha: str, debug: bool = False, descargar_imagenes: 
         for tarea, funciones in pool.map(traer, tareas):
             resultados[tarea] = funciones
 
+    def traer_precios(slug):
+        web_slug = ATLAS_CINES_WEB.get(slug) or slug.replace("atlas-", "")
+        s = requests.Session()
+        s.headers.update(ATLAS_HEADERS)
+        try:
+            resp = s.get(f"{ATLAS_BASE_URL}/cines/{web_slug}", timeout=30)
+            resp.raise_for_status()
+            return slug, parsear_precios_atlas_html(resp.text)
+        except Exception:
+            return slug, {}
+
+    precios_atlas = {}
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for slug, tarifas in pool.map(
+            traer_precios, [slug for slug, _ in ATLAS_COMPLEJOS.values()]
+        ):
+            precios_atlas[slug] = tarifas
+
     cines = {}
     for cod_complejo, (slug, nombre) in ATLAS_COMPLEJOS.items():
         cine = Cine(cadena="Atlas Cines", nombre=nombre, slug=slug)
@@ -2249,7 +2548,19 @@ def escanear_atlas_directo(fecha: str, debug: bool = False, descargar_imagenes: 
                 if clave in vistas:
                     continue
                 vistas.add(clave)
-                pelicula.funciones.append(Funcion(horario=horario, formato=formato, df=df))
+                precio_general, precio_jubilado, precio_menor = precio_atlas_para(
+                    precios_atlas.get(slug, {}), formato, fecha
+                )
+                pelicula.funciones.append(
+                    Funcion(
+                        horario=horario,
+                        formato=formato,
+                        precio_general=precio_general,
+                        precio_jubilado=precio_jubilado,
+                        precio_menor=precio_menor,
+                        df=df,
+                    )
+                )
             if pelicula.funciones:
                 pelicula.funciones.sort(key=lambda f: (f.horario, f.formato))
                 cine.peliculas.append(pelicula)
