@@ -1,7 +1,12 @@
+import { useEffect } from "react";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
+import { reportarError } from "@/lib/monitor";
 
 export function AppErrorComponent({ error }: ErrorComponentProps) {
+  useEffect(() => {
+    reportarError("app_error", error, { path: window.location.pathname });
+  }, [error]);
   return (
     <main
       className={

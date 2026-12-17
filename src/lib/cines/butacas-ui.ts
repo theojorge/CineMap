@@ -1,4 +1,3 @@
-import type { Butaca, ButacasResponse } from "./butacas";
 import {
   parseDatosFuncionCinemark,
   esCineCinemark,
@@ -16,6 +15,8 @@ import {
   type EntradaButacasShowcase,
 } from "./showcase";
 import type { Funcion } from "./types";
+import { reportarError } from "@/lib/monitor";
+import type { Butaca, ButacasResponse } from "./butacas";
 
 export type ResultadoButacas = {
   butacas: Butaca[];
@@ -186,6 +187,10 @@ export async function consultarButacasPlan(
       if (butacas.length > 0) return { butacas };
     } catch (errorCliente) {
       console.error("[butacas][cinepolis] fallback cliente:", errorCliente);
+      reportarError("butacas_cinepolis_cliente", errorCliente, {
+        sessionId: plan.payload.sessionId,
+        cinemaVistaId: plan.payload.cinemaVistaId,
+      });
     }
   }
   if (errorServidor) throw errorServidor;

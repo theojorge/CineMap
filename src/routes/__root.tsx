@@ -1,7 +1,37 @@
+import { useEffect } from "react";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import appCss from "../styles.css?url";
+import { reportarError } from "@/lib/monitor";
 
 const APP_NAME = "CineMap";
+
+function RootDocument() {
+  useEffect(() => {
+    const onError = (event: ErrorEvent) => {
+      reportarError("window_error", event.error ?? event.message);
+    };
+    const onRejection = (event: PromiseRejectionEvent) => {
+      reportarError("unhandled_rejection", event.reason);
+    };
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
+  return (
+    <html lang="es-AR" suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <Outlet />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
 
 export const Route = createRootRoute({
   head: () => ({
@@ -35,15 +65,5 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: appCss },
     ],
   }),
-  component: () => (
-    <html lang="es-AR" suppressHydrationWarning>
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <Outlet />
-        <Scripts />
-      </body>
-    </html>
-  ),
+  component: RootDocument,
 });

@@ -62,3 +62,14 @@ python -m unittest test_scan_cines -v
 python scan_cines.py --json-dir public/cartelera --csv-dir cartelera-csv --delay 1.5
 python validate_cartelera.py --json-dir public/cartelera
 ```
+
+## Monitoreo
+
+- **`GET /api/health`**: estado del deployment, commit, region y presencia de variables de Cinemark/Showcase (sin exponer valores).
+- **`POST /api/monitor`**: recibe errores del cliente (error boundary, fallas de butacas, errores no capturados) y los registra en los logs de Vercel; si `MONITOR_WEBHOOK_URL` est? configurado, tambi?n los env?a a Slack/Discord.
+- **`node scripts/monitor.mjs`**: chequea la home, `/api/health`, `precios.json` y las carteleras de hoy/ma?ana/pasado ma?ana en produccion: cadenas presentes, cobertura de precios generales, ids de butacas y cantidad de cines/funciones.
+- **GitHub Actions `Monitor production`**: corre el monitor cada hora y despues de cada `Update cartelera`; abre/actualiza un issue con label `monitor` si algo falla y lo cierra cuando se recupera. Se puede configurar `MONITOR_WEBHOOK_URL` como secret para avisos externos.
+
+```bash
+MONITOR_URL=https://cinemap-seven.vercel.app node scripts/monitor.mjs
+```

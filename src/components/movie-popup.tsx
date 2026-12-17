@@ -14,6 +14,7 @@ import type { Funcion } from "@/lib/cines/types";
 import { consultarButacasPlan, planearButacas } from "@/lib/cines/butacas-ui";
 import { esCineShowcase } from "@/lib/cines/showcase";
 import { urlGoogleCalendar } from "@/lib/calendar";
+import { reportarError } from "@/lib/monitor";
 import { formatPrice, shortFormat } from "@/lib/utils";
 
 type Props = {
@@ -61,8 +62,15 @@ export function MoviePopup({
   useEffect(() => {
     if (butacasQuery.isError) {
       console.error("[butacas]", butacasQuery.error);
+      reportarError("butacas", butacasQuery.error, {
+        cadena,
+        cine: cineName,
+        movieTitle,
+        horario: funcion.horario,
+        formato: funcion.formato,
+      });
     }
-  }, [butacasQuery.isError, butacasQuery.error]);
+  }, [butacasQuery.isError, butacasQuery.error, cadena, cineName, movieTitle, funcion]);
 
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true });

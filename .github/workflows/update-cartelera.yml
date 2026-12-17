@@ -25,6 +25,21 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend checks
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run build
+
       - name: Run scanner unit tests
         run: python -m unittest test_scan_cines -v
 
