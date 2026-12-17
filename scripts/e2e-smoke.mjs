@@ -42,11 +42,10 @@ try {
   await page.waitForTimeout(250);
   assert.ok((await page.locator("aside details").count()) > 0);
   await page.locator("aside details ul li button").first().click();
-  await page.waitForTimeout(400);
 
   // Popup accesible, con deep-link en la URL y cierre con Escape.
   const dialog = page.locator('[role="dialog"]');
-  assert.equal(await dialog.count(), 1);
+  await dialog.waitFor({ state: "visible", timeout: 5000 });
   assert.match(page.url(), /pelicula=duna\+parte\+tres/);
   assert.match(page.url(), /horario=/);
   const urlConFuncion = page.url();
@@ -56,8 +55,7 @@ try {
 
   // Deep link de función se restaura al abrir la URL.
   await page.goto(urlConFuncion, { waitUntil: "networkidle" });
-  await page.waitForTimeout(1500);
-  assert.equal(await page.locator('[role="dialog"]').count(), 1);
+  await page.locator('[role="dialog"]').waitFor({ state: "visible", timeout: 5000 });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(250);
   assert.equal(await page.locator("aside h2").textContent(), "DUNA: PARTE TRES");

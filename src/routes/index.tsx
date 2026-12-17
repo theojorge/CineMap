@@ -227,6 +227,14 @@ function CarteleraApp() {
     }
   }, [cartelera.data, cines, date, selectedMovie, selectedSlug]);
 
+  // Precargar el popup en segundo plano para que abrir una función sea instantáneo.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void import("@/components/movie-popup");
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   // Prefetch de fechas adyacentes en segundo plano, sin competir con la carga inicial.
   useEffect(() => {
     if (!cartelera.data) return;
