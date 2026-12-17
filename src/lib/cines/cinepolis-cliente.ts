@@ -1,6 +1,7 @@
 import type { Butaca } from "./butacas";
 import {
   CINEPOLIS_API_KEY,
+  CINEPOLIS_PROXY_PATH,
   CINEPOLIS_SEATS_QUERY,
   CINEPOLIS_TICKET_URL,
   mapearAsientosCinepolis,
@@ -16,21 +17,14 @@ type RespuestaSeatsCinepolis = {
   errors?: Array<{ message?: string }>;
 };
 
-/**
- * Fallback cliente para pedir el mapa de butacas de Cinépolis directamente
- * desde el navegador (IP residencial). En Vercel la IP del serverless es
- * bloqueada por Cloudflare con 403; la API permite CORS para nuestro origen.
- */
-export async function obtenerButacasCinepolisCliente(
-  datos: DatosFuncionCinepolis,
-): Promise<Butaca[]> {
+async function pedirButacas(url: string, datos: DatosFuncionCinepolis): Promise<Butaca[]> {
   const variables: Record<string, string> = {
     countryId: "AR",
     sessionId: datos.sessionId,
     cinemaVistaId: datos.cinemaVistaId,
   };
   if (datos.experience) variables.experience = datos.experience;
-  const res = await fetch(CINEPOLIS_TICKET_URL, {
+  const res = await fetch(url, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -56,4 +50,27 @@ export async function obtenerButacasCinepolisCliente(
     throw new Error("Cinépolis no devolvió butacas para esta función");
   }
   return butacas;
+}
+
+/**
+ * Fallback cliente para Cinépolis.
+ *
+ * 1. Usa el proxy same-origin `/api/cinepolis-proxy` (rewrite de Vercel que
+ *    sale desde su red de borde y evita el bloqueo de Cloudflare a la IP del
+ *    serverless).
+ * 2. Si el proxy no está disponible (por ejemplo en desarrollo local),
+ *    reintenta directo contra la API pública, que permite CORS desde el
+ *    navegador con IP residencial.
+ */
+export async function obtenerButacasCinepolisCliente(
+  datos: DatosFuncionCinepolis,
+): Promise<Butaca[]> {
+  try {
+    return await pedirButacas(CINEPOLIS_PROXY_PATH, datos);
+  } catch (errorProxy) {
+    if (errorProxy instanceof Error && errorProxy.message === "Cinépolis Seats: 404") {
+      // Sin rewrite (dev local): seguir directo a la API.
+    }
+  }
+  return pedirButacas(CINEPOLIS_TICKET_URL, datos);
 }

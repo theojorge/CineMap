@@ -16,7 +16,7 @@ jobs:
   monitor:
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,6 +35,18 @@ jobs:
           MONITOR_URL: https://cinemap-seven.vercel.app
           MONITOR_WEBHOOK_URL: ${{ secrets.MONITOR_WEBHOOK_URL }}
         run: node scripts/monitor.mjs
+
+      - name: Install dependencies for synthetic check
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Check butacas in production
+        env:
+          MONITOR_URL: https://cinemap-seven.vercel.app
+          MONITOR_WEBHOOK_URL: ${{ secrets.MONITOR_WEBHOOK_URL }}
+        run: node scripts/monitor-butacas.mjs
 
       - name: Open or update failure issue
         if: failure()
@@ -56,7 +68,7 @@ jobs:
                 repo: context.repo.repo,
                 title,
                 labels: ["monitor"],
-                body: `El monitor de producción falló.\n\nRun: ${runUrl}`,
+                body: `El monitor de producción falló (health/cartelera o chequeo sintético de butacas).\n\nRun: ${runUrl}`,
               });
             } else {
               await github.rest.issues.createComment({
@@ -84,7 +96,7 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: issue.number,
-                body: "Monitor OK: la producción volvió a responder correctamente.",
+                body: "Monitor OK: la producción volvió a responder correctamente (health, cartelera y butacas).",
               });
               await github.rest.issues.update({
                 owner: context.repo.owner,

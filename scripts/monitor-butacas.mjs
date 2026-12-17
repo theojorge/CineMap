@@ -1,0 +1,300 @@
+import process from "node:process";
+import { chromium } from "playwright";
+
+const BASE_URL = (process.env.MONITOR_URL ?? "https://cinemap-seven.vercel.app").replace(
+  /\/$/,
+  "",
+);
+const WEBHOOK = process.env.MONITOR_WEBHOOK_URL ?? "";
+const TIMEOUT_MS = Number(process.env.MONITOR_BUTACAS_TIMEOUT_MS ?? 45_000);
+const SYSTEM_CHROME = process.env.PLAYWRIGHT_CHANNEL || "";
+
+const CHAINS = [
+  {
+    nombre: "Cinemark Hoyts",
+    test: (c) => normalizar(c.cadena).includes("cinemark"),
+    tienePayload: (f) => Boolean(f.cinemark),
+    aceptaResumen: true,
+  },
+  {
+    nombre: "Multiplex",
+    test: (c) => normalizar(c.cadena).includes("multiplex"),
+    tienePayload: (f) => Boolean(f.df),
+    aceptaResumen: false,
+  },
+  {
+    nombre: "Atlas Cines",
+    test: (c) => normalizar(c.cadena).includes("atlas"),
+    tienePayload: (f) => Boolean(f.df),
+    aceptaResumen: false,
+  },
+  {
+    nombre: "Cinépolis",
+    test: (c) => normalizar(c.cadena).includes("cinepolis"),
+    tienePayload: (f) => Boolean(f.cinepolis),
+    aceptaResumen: false,
+  },
+  {
+    nombre: "Showcase",
+    test: (c) => normalizar(c.cadena).includes("showcase"),
+    tienePayload: (f) => Boolean(f.showcase),
+    aceptaResumen: false,
+  },
+];
+
+function normalizar(valor) {
+  return String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function fechaAR(desplazamiento = 0) {
+  const partes = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
+    .formatToParts(new Date())
+    .filter((p) => p.type !== "literal");
+  const datos = Object.fromEntries(partes.map((p) => [p.type, p.value]));
+  const fecha = new Date(
+    Date.UTC(Number(datos.year), Number(datos.month) - 1, Number(datos.day) + desplazamiento),
+  );
+  return fecha.toISOString().slice(0, 10);
+}
+
+function ahoraMinutosAR() {
+  const partes = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(new Date());
+  const horas = Number(partes.find((p) => p.type === "hour")?.value ?? "0");
+  const minutos = Number(partes.find((p) => p.type === "minute")?.value ?? "0");
+  return (horas === 24 ? 0 : horas) * 60 + minutos;
+}
+
+function minutosDeHorario(horario) {
+  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(horario ?? "").trim());
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+async function traerCartelera(fecha) {
+  const res = await fetch(`${BASE_URL}/cartelera/${fecha}.json`, {
+    headers: { "cache-control": "no-cache" },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`cartelera ${fecha}: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function elegirFunciones() {
+  const hoy = fechaAR(0);
+  const ahora = ahoraMinutosAR();
+  const pendientes = new Map(CHAINS.map((c) => [c.nombre, null]));
+  const erroresFecha = [];
+
+  for (const offset of [0, 1, 2]) {
+    if ([...pendientes.values()].every(Boolean)) break;
+    const fecha = fechaAR(offset);
+    let cines;
+    try {
+      cines = await traerCartelera(fecha);
+    } catch (error) {
+      erroresFecha.push(error instanceof Error ? error.message : String(error));
+      continue;
+    }
+    if (!Array.isArray(cines)) continue;
+
+    for (const cadena of CHAINS) {
+      if (pendientes.get(cadena.nombre)) continue;
+      let mejor = null;
+      for (const cine of cines) {
+        if (!cadena.test(cine)) continue;
+        for (const pelicula of cine.peliculas ?? []) {
+          for (const funcion of pelicula.funciones ?? []) {
+            if (!cadena.tienePayload(funcion)) continue;
+            const mins = minutosDeHorario(funcion.horario);
+            if (fecha === hoy && (mins === null || mins <= ahora + 30)) continue;
+            const candidato = { fecha, cine, pelicula, funcion, mins: mins ?? 0 };
+            if (!mejor || candidato.mins < mejor.mins) mejor = candidato;
+          }
+        }
+      }
+      if (mejor) pendientes.set(cadena.nombre, mejor);
+    }
+  }
+
+  return {
+    seleccion: Object.fromEntries(pendientes),
+    erroresFecha,
+  };
+}
+
+async function lanzarNavegador() {
+  if (SYSTEM_CHROME) {
+    return chromium.launch({ channel: SYSTEM_CHROME, headless: true });
+  }
+  try {
+    return await chromium.launch({ headless: true });
+  } catch {
+    return chromium.launch({ channel: "chrome", headless: true });
+  }
+}
+
+async function revisarCadena(page, cadena, candidato) {
+  if (!candidato) {
+    return { ok: false, error: "No se encontró una función futura con datos de butacas" };
+  }
+  const { fecha, cine, pelicula, funcion } = candidato;
+  const params = new URLSearchParams({
+    fecha,
+    pelicula: normalizar(pelicula.titulo),
+    cine: cine.slug,
+    horario: funcion.horario,
+    formato: funcion.formato,
+  });
+  const url = `${BASE_URL}/?${params.toString()}`;
+  const inicio = Date.now();
+  const pageErrors = [];
+  const onPageError = (error) => pageErrors.push(error.message);
+  page.on("pageerror", onPageError);
+  try {
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: TIMEOUT_MS });
+    const dialog = page.locator('[role="dialog"]');
+    await dialog.waitFor({ state: "visible", timeout: TIMEOUT_MS });
+    const boton = dialog.getByRole("button", { name: /Ver butacas/i });
+    await boton.waitFor({ state: "visible", timeout: 10_000 });
+    await boton.click();
+
+    const resultado = await page.waitForFunction(
+      () => {
+        const dialog = document.querySelector('[role="dialog"]');
+        if (!dialog) return null;
+        const texto = dialog.textContent ?? "";
+        if (texto.includes("Cargando butacas")) return null;
+        const error = texto.match(
+          /No se pudieron obtener las butacas|No hay informaci[oó]n de butacas|Cin[eé]polis:[^.]{0,160}|Showcase:[^.]{0,160}/,
+        );
+        if (error) return { ok: false, error: error[0].trim() };
+
+        const libres = texto.match(/(\d+)\s+libres/);
+        const ocupadas = texto.match(/(\d+)\s+ocupadas/);
+        if (libres && ocupadas) {
+          const total = texto.match(/(\d+)\s+total/);
+          return {
+            ok: true,
+            tipo: "mapa",
+            libres: Number(libres[1]),
+            ocupadas: Number(ocupadas[1]),
+            total: total ? Number(total[1]) : null,
+          };
+        }
+        const resumen = texto.match(/de\s+(\d+)\s+butacas disponibles/);
+        if (resumen) {
+          return { ok: true, tipo: "resumen", disponibles: Number(resumen[1]) };
+        }
+        return null;
+      },
+      null,
+      { timeout: TIMEOUT_MS, polling: 500 },
+    );
+    const data = (await resultado.jsonValue()) ?? { ok: false, error: "Sin resultado" };
+    if (!data.ok) return { ...data, url, cine: cine.slug, horario: funcion.horario };
+    if (data.tipo === "resumen" && !cadena.aceptaResumen) {
+      return {
+        ok: false,
+        error: "Solo devolvió el resumen de disponibilidad (se esperaba mapa completo)",
+        url,
+        cine: cine.slug,
+        horario: funcion.horario,
+      };
+    }
+    return {
+      ...data,
+      url,
+      cine: cine.slug,
+      horario: funcion.horario,
+      ms: Date.now() - inicio,
+    };
+  } catch (error) {
+    const detalle = error instanceof Error ? error.message : String(error);
+    const extra = pageErrors.length ? ` ${pageErrors.slice(0, 2).join(" | ")}` : "";
+    return {
+      ok: false,
+      error: `${detalle}${extra}`.slice(0, 500),
+      url,
+      cine: cine.slug,
+      horario: funcion.horario,
+      ms: Date.now() - inicio,
+    };
+  } finally {
+    page.off("pageerror", onPageError);
+  }
+}
+
+async function main() {
+  const { seleccion, erroresFecha } = await elegirFunciones();
+  const problemas = [...erroresFecha];
+  const checks = {};
+  let browser = null;
+  try {
+    browser = await lanzarNavegador();
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      locale: "es-AR",
+    });
+    await context.route("**/*", (route) => {
+      const url = route.request().url();
+      if (
+        /tile\.openstreetmap\.org|fonts\.(googleapis|gstatic)\.com|\/posters\//.test(url)
+      ) {
+        return route.abort();
+      }
+      return route.continue();
+    });
+    const page = await context.newPage();
+    for (const cadena of CHAINS) {
+      const candidato = seleccion[cadena.nombre];
+      const resultado = await revisarCadena(page, cadena, candidato);
+      checks[cadena.nombre] = resultado;
+      if (!resultado.ok) {
+        problemas.push(`${cadena.nombre}: ${resultado.error}`);
+      }
+    }
+  } catch (error) {
+    problemas.push(`Navegador: ${error instanceof Error ? error.message : String(error)}`);
+  } finally {
+    if (browser) await browser.close().catch(() => {});
+  }
+
+  const reporte = {
+    estado: problemas.length > 0 ? "FAIL" : "OK",
+    url: BASE_URL,
+    fecha: new Date().toISOString(),
+    problemas,
+    checks,
+  };
+  console.log(JSON.stringify(reporte, null, 2));
+
+  if (WEBHOOK && problemas.length > 0) {
+    const texto = [
+      `[CineMap monitor butacas] FAIL — ${BASE_URL}`,
+      ...problemas.map((p) => `- ${p}`),
+    ].join("\n");
+    await fetch(WEBHOOK, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: texto, content: texto }),
+    }).catch((error) => console.error("No se pudo enviar webhook:", error));
+  }
+
+  if (problemas.length > 0) process.exitCode = 1;
+}
+
+await main();

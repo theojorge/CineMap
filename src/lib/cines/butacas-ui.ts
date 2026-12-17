@@ -170,6 +170,20 @@ async function obtenerButacasServidor(
 export async function consultarButacasPlan(
   plan: PlanButacas & { disponible: true },
 ): Promise<ResultadoButacas> {
+  // Cinépolis: el proxy same-origin (+ fallback directo del navegador) es más
+  // rápido y confiable que el serverless, al que Cloudflare le devuelve 403.
+  let errorCliente: unknown = null;
+  if (plan.tipo === "cinepolis" && typeof window !== "undefined") {
+    try {
+      const { obtenerButacasCinepolisCliente } = await import("./cinepolis-cliente");
+      const butacas = await obtenerButacasCinepolisCliente(plan.payload);
+      if (butacas.length > 0) return { butacas };
+    } catch (error) {
+      errorCliente = error;
+      console.error("[butacas][cinepolis] proxy/cliente:", error);
+    }
+  }
+
   let respuesta: ButacasResponse | null = null;
   let errorServidor: unknown = null;
   try {
@@ -180,18 +194,11 @@ export async function consultarButacasPlan(
   if (respuesta?.success) {
     return { butacas: respuesta.data ?? [], resumen: respuesta.resumen };
   }
-  if (plan.tipo === "cinepolis" && typeof window !== "undefined") {
-    try {
-      const { obtenerButacasCinepolisCliente } = await import("./cinepolis-cliente");
-      const butacas = await obtenerButacasCinepolisCliente(plan.payload);
-      if (butacas.length > 0) return { butacas };
-    } catch (errorCliente) {
-      console.error("[butacas][cinepolis] fallback cliente:", errorCliente);
-      reportarError("butacas_cinepolis_cliente", errorCliente, {
-        sessionId: plan.payload.sessionId,
-        cinemaVistaId: plan.payload.cinemaVistaId,
-      });
-    }
+  if (plan.tipo === "cinepolis" && errorCliente) {
+    reportarError("butacas_cinepolis_cliente", errorCliente, {
+      sessionId: plan.payload.sessionId,
+      cinemaVistaId: plan.payload.cinemaVistaId,
+    });
   }
   if (errorServidor) throw errorServidor;
   throw new Error(respuesta?.error ?? "No se pudieron obtener las butacas");
