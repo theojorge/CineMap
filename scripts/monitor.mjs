@@ -160,7 +160,12 @@ async function main() {
       cadenas: {},
     };
     if (cines.length < 35) problemas.push(`${fecha}: pocos cines (${cines.length})`);
-    if (totalFunciones < 800) problemas.push(`${fecha}: pocas funciones (${totalFunciones})`);
+    // El JSON de hoy sólo trae las funciones que quedan del día cuando el
+    // scanner corre más tarde; para fechas futuras exigimos cartelera completa.
+    const minFunciones = offset === 0 ? 150 : 800;
+    if (totalFunciones < minFunciones) {
+      problemas.push(`${fecha}: pocas funciones (${totalFunciones})`);
+    }
 
     for (const esperada of CHAINS) {
       const entrada = [...stats.entries()].find(([nombre]) => esperada.test(nombre));

@@ -148,9 +148,13 @@ async function lanzarNavegador() {
     return chromium.launch({ channel: SYSTEM_CHROME, headless: true });
   }
   try {
-    return await chromium.launch({ headless: true });
+    return await chromium.launch({ channel: "chromium", headless: true });
   } catch {
-    return chromium.launch({ channel: "chrome", headless: true });
+    try {
+      return await chromium.launch({ headless: true });
+    } catch {
+      return chromium.launch({ channel: "chrome", headless: true });
+    }
   }
 }
 
@@ -174,8 +178,21 @@ async function revisarCadena(page, cadena, candidato) {
   const url = `${BASE_URL}/?${params.toString()}`;
   const inicio = Date.now();
   const pageErrors = [];
+  const netErrors = [];
   const onPageError = (error) => pageErrors.push(error.message);
+  const onRequestFailed = (request) => {
+    if (request.url().includes("api-g.cinepolis.com")) {
+      netErrors.push(`api-g ${request.failure()?.errorText ?? "request failed"}`);
+    }
+  };
+  const onResponse = (response) => {
+    if (response.url().includes("api-g.cinepolis.com")) {
+      netErrors.push(`api-g HTTP ${response.status()}`);
+    }
+  };
   page.on("pageerror", onPageError);
+  page.on("requestfailed", onRequestFailed);
+  page.on("response", onResponse);
   try {
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: TIMEOUT_MS });
     const dialog = page.locator('[role="dialog"]');
@@ -217,7 +234,16 @@ async function revisarCadena(page, cadena, candidato) {
       { timeout: TIMEOUT_MS, polling: 500 },
     );
     const data = (await resultado.jsonValue()) ?? { ok: false, error: "Sin resultado" };
-    if (!data.ok) return { ...data, url, cine: cine.slug, horario: funcion.horario };
+    if (!data.ok) {
+      const net = netErrors.length ? ` (${netErrors.slice(-2).join(", ")})` : "";
+      return {
+        ...data,
+        error: `${data.error}${net}`.slice(0, 500),
+        url,
+        cine: cine.slug,
+        horario: funcion.horario,
+      };
+    }
     if (data.tipo === "resumen" && !cadena.aceptaResumen) {
       return {
         ok: false,
@@ -237,9 +263,10 @@ async function revisarCadena(page, cadena, candidato) {
   } catch (error) {
     const detalle = error instanceof Error ? error.message : String(error);
     const extra = pageErrors.length ? ` ${pageErrors.slice(0, 2).join(" | ")}` : "";
+    const net = netErrors.length ? ` ${netErrors.slice(-2).join(", ")}` : "";
     return {
       ok: false,
-      error: `${detalle}${extra}`.slice(0, 500),
+      error: `${detalle}${extra}${net}`.slice(0, 500),
       url,
       cine: cine.slug,
       horario: funcion.horario,
@@ -247,6 +274,8 @@ async function revisarCadena(page, cadena, candidato) {
     };
   } finally {
     page.off("pageerror", onPageError);
+    page.off("requestfailed", onRequestFailed);
+    page.off("response", onResponse);
   }
 }
 
@@ -261,6 +290,11 @@ async function main() {
       viewport: { width: 1280, height: 800 },
       locale: "es-AR",
       userAgent: USER_AGENT,
+      extraHTTPHeaders: {
+        "sec-ch-ua": '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": '"Windows"',
+      },
     });
     await context.route("**/*", (route) => {
       const url = route.request().url();
