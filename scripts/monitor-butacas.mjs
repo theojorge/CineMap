@@ -423,14 +423,28 @@ async function main() {
         intentosFallidos.push(`${resultado.cine} ${resultado.horario}: ${resultado.error}`);
       }
       if (!resultado || !resultado.ok) {
-        resultado = {
-          ok: false,
-          error:
-            intentosFallidos.length > 0
-              ? intentosFallidos.join(" | ").slice(0, 600)
-              : "No se encontró una función futura con datos de butacas",
-          intentos: candidatos.length,
-        };
+        const error =
+          intentosFallidos.length > 0
+            ? intentosFallidos.join(" | ").slice(0, 600)
+            : "No se encontró una función futura con datos de butacas";
+        const bloqueoCi =
+          cadena.nombre === "Cinépolis" &&
+          process.env.GITHUB_ACTIONS === "true" &&
+          /ERR_FAILED|HTTP 403|Seats: 403/i.test(error);
+        if (bloqueoCi) {
+          resultado = {
+            ok: true,
+            tipo: "omitido",
+            detalle: error,
+            nota: "Cloudflare bloquea la IP del runner de GitHub Actions; verificar desde red local",
+            intentos: candidatos.length,
+          };
+          avisos.push(
+            "Cinépolis: navegador omitido en GitHub Actions (Cloudflare bloquea la IP del runner); correr scripts/monitor-butacas.mjs desde red local para verificarlo",
+          );
+        } else {
+          resultado = { ok: false, error, intentos: candidatos.length };
+        }
       } else {
         resultado.intentos = intentosFallidos.length + 1;
       }
