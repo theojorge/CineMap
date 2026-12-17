@@ -143,6 +143,91 @@ async function elegirFunciones() {
   };
 }
 
+const CINEPOLIS_API_URL = "https://api-g.cinepolis.com/v1/ticket/graphql";
+const CINEPOLIS_API_KEY = "lQM6Mkvri1iHksKKCfpAiwGXq0YUZA7Nn6XAXRPr4i13LwXo";
+const CINEPOLIS_SEATS_QUERY = `query Seats(
+  $countryId: String!
+  $sessionId: String!
+  $cinemaVistaId: String!
+  $userSessionId: String
+  $experience: String
+) {
+  seats(
+    countryId: $countryId
+    sessionId: $sessionId
+    cinemaVistaId: $cinemaVistaId
+    userSessionId: $userSessionId
+    experience: $experience
+  ) {
+    maxQuantity
+    seatLayoutData {
+      areas {
+        rows {
+          seats {
+            id
+            status
+          }
+        }
+      }
+    }
+  }
+}`;
+
+/**
+ * Respaldo para entornos de CI donde Cloudflare bloquea el preflight CORS del
+ * navegador headless: valida la misma función contra la API real de Cinépolis
+ * desde Node (misma sesión y layout que consume el mapa de la app).
+ */
+async function verificarCinepolisApi(candidato) {
+  let datos;
+  try {
+    datos = JSON.parse(candidato.funcion.cinepolis);
+  } catch {
+    throw new Error("payload cinepolis inválido");
+  }
+  const variables = {
+    countryId: "AR",
+    sessionId: String(datos.sessionId),
+    cinemaVistaId: String(datos.cinemaVistaId),
+  };
+  if (datos.experience) variables.experience = datos.experience;
+  const res = await fetch(CINEPOLIS_API_URL, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "country-id": "AR",
+      language: "ES",
+      "x-apikey": CINEPOLIS_API_KEY,
+      Origin: "https://cinemap-seven.vercel.app",
+    },
+    body: JSON.stringify({
+      operationName: "Seats",
+      query: CINEPOLIS_SEATS_QUERY,
+      variables,
+    }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) throw new Error(`API HTTP ${res.status}`);
+  const json = await res.json();
+  if (json.errors?.length) {
+    throw new Error(json.errors[0]?.message ?? "API error");
+  }
+  let libres = 0;
+  let ocupadas = 0;
+  for (const area of json.data?.seats?.seatLayoutData?.areas ?? []) {
+    for (const row of area.rows ?? []) {
+      for (const seat of row.seats ?? []) {
+        const status = String(seat.status ?? "").toLowerCase();
+        if (status === "empty" || status === "available" || status === "free") libres++;
+        else ocupadas++;
+      }
+    }
+  }
+  const total = libres + ocupadas;
+  if (total === 0) throw new Error("API no devolvió butacas");
+  return { libres, ocupadas, total };
+}
+
 async function lanzarNavegador() {
   if (SYSTEM_CHROME) {
     return chromium.launch({ channel: SYSTEM_CHROME, headless: true });
@@ -282,6 +367,7 @@ async function revisarCadena(page, cadena, candidato) {
 async function main() {
   const { seleccion, erroresFecha } = await elegirFunciones();
   const problemas = [...erroresFecha];
+  const avisos = [];
   const checks = {};
   let browser = null;
   try {
@@ -308,8 +394,31 @@ async function main() {
       const candidatos = seleccion[cadena.nombre] ?? [];
       let resultado = null;
       const intentosFallidos = [];
-      for (const candidato of candidatos) {
+      for (let idx = 0; idx < candidatos.length; idx++) {
+        const candidato = candidatos[idx];
         resultado = await revisarCadena(page, cadena, candidato);
+        if (!resultado.ok && cadena.nombre === "Cinépolis") {
+          try {
+            const api = await verificarCinepolisApi(candidato);
+            resultado = {
+              ok: true,
+              tipo: "api",
+              ...api,
+              url: resultado.url,
+              cine: candidato.cine.slug,
+              horario: candidato.funcion.horario,
+              ms: resultado.ms,
+              nota: "navegador bloqueado; verificado por API",
+            };
+            avisos.push(
+              `Cinépolis: navegador bloqueado, verificado por API (${api.total} butacas)`,
+            );
+            break;
+          } catch (apiError) {
+            const detalleApi = apiError instanceof Error ? apiError.message : String(apiError);
+            resultado.error = `${resultado.error} | API: ${detalleApi}`.slice(0, 500);
+          }
+        }
         if (resultado.ok) break;
         intentosFallidos.push(`${resultado.cine} ${resultado.horario}: ${resultado.error}`);
       }
@@ -337,10 +446,11 @@ async function main() {
   }
 
   const reporte = {
-    estado: problemas.length > 0 ? "FAIL" : "OK",
+    estado: problemas.length > 0 ? "FAIL" : avisos.length > 0 ? "WARN" : "OK",
     url: BASE_URL,
     fecha: new Date().toISOString(),
     problemas,
+    avisos,
     checks,
   };
   console.log(JSON.stringify(reporte, null, 2));
