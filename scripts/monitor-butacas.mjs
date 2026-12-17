@@ -8,6 +8,11 @@ const BASE_URL = (process.env.MONITOR_URL ?? "https://cinemap-seven.vercel.app")
 const WEBHOOK = process.env.MONITOR_WEBHOOK_URL ?? "";
 const TIMEOUT_MS = Number(process.env.MONITOR_BUTACAS_TIMEOUT_MS ?? 45_000);
 const SYSTEM_CHROME = process.env.PLAYWRIGHT_CHANNEL || "";
+// Cloudflare de Cinépolis rechaza el UA "HeadlessChrome" en el preflight CORS.
+// Usamos un UA de Chrome normal para que el chequeo se comporte como un usuario real.
+const USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+  "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 const CHAINS = [
   {
@@ -258,6 +263,7 @@ async function main() {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 800 },
       locale: "es-AR",
+      userAgent: USER_AGENT,
     });
     await context.route("**/*", (route) => {
       const url = route.request().url();
