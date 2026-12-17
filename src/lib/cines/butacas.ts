@@ -56,8 +56,6 @@ export type ButacasResponse = {
   error?: string;
   /** Cuando la cadena solo expone disponibilidad agregada (Cinemark sin sesión). */
   resumen?: ResumenDisponibilidadCinemark;
-  /** Motivo del fallback a resumen cuando falló la sesión de Cinemark. */
-  sessionError?: string;
 };
 
 const CACHE_BUTACAS_TTL_MS = 60_000;
@@ -587,12 +585,7 @@ async function scrapearButacasCinemark(datos: DatosFuncionCinemark): Promise<But
     if (errorSesion) {
       console.error("[butacas][cinemark] fallback por error de sesión:", errorSesion);
     }
-    return {
-      success: true,
-      data: [],
-      resumen,
-      ...(errorSesion ? { sessionError: errorSesion } : {}),
-    };
+    return { success: true, data: [], resumen };
   }
 
   return {
