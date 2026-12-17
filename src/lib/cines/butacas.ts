@@ -745,7 +745,8 @@ async function scrapearButacasCinepolis(
     }
 
     if (status < 200 || status >= 300) {
-      throw new Error(`Cinépolis Seats: ${status}`);
+      const snippet = texto.replace(/\s+/g, " ").slice(0, 220);
+      throw new Error(`Cinépolis Seats: ${status} ${snippet}`);
     }
     let json: RespuestaSeatsCinepolis;
     try {
