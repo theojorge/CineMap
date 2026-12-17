@@ -1,10 +1,6 @@
 {
-  "regions": ["gru1"],
-  "rewrites": [
-    {
-      "source": "/api/cinepolis/ticket",
-      "destination": "https://api-g.cinepolis.com/v1/ticket/graphql"
-    }
+  "regions": [
+    "gru1"
   ],
   "headers": [
     {

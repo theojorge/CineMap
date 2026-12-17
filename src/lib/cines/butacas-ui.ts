@@ -135,9 +135,9 @@ export function planearButacas(
  * Invoca la server fn correspondiente a un plan y normaliza la respuesta
  * (o lanza con el mensaje de error si el flujo devolvió success:false).
  */
-export async function consultarButacasPlan(
+async function obtenerButacasServidor(
   plan: PlanButacas & { disponible: true },
-): Promise<ResultadoButacas> {
+): Promise<ButacasResponse> {
   const {
     obtenerButacas,
     obtenerButacasAtlas,
@@ -145,20 +145,49 @@ export async function consultarButacasPlan(
     obtenerButacasCinepolis,
     obtenerButacasShowcase,
   } = await import("./butacas");
-  let respuesta: ButacasResponse;
   if (plan.tipo === "cinemark") {
-    respuesta = await obtenerButacasCinemark({ data: plan.payload });
-  } else if (plan.tipo === "atlas") {
-    respuesta = await obtenerButacasAtlas({ data: plan.payload });
-  } else if (plan.tipo === "cinepolis") {
-    respuesta = await obtenerButacasCinepolis({ data: plan.payload });
-  } else if (plan.tipo === "showcase") {
-    respuesta = await obtenerButacasShowcase({ data: plan.payload });
-  } else {
-    respuesta = await obtenerButacas({ data: plan.payload });
+    return obtenerButacasCinemark({ data: plan.payload });
   }
-  if (respuesta.success) {
+  if (plan.tipo === "atlas") {
+    return obtenerButacasAtlas({ data: plan.payload });
+  }
+  if (plan.tipo === "cinepolis") {
+    return obtenerButacasCinepolis({ data: plan.payload });
+  }
+  if (plan.tipo === "showcase") {
+    return obtenerButacasShowcase({ data: plan.payload });
+  }
+  return obtenerButacas({ data: plan.payload });
+}
+
+/**
+ * Invoca la server fn correspondiente a un plan y normaliza la respuesta
+ * (o lanza con el mensaje de error si el flujo devolvi? success:false).
+ * Para Cin?polis, si el servidor falla (Cloudflare bloquea la IP de Vercel),
+ * reintenta el mapa directamente desde el navegador.
+ */
+export async function consultarButacasPlan(
+  plan: PlanButacas & { disponible: true },
+): Promise<ResultadoButacas> {
+  let respuesta: ButacasResponse | null = null;
+  let errorServidor: unknown = null;
+  try {
+    respuesta = await obtenerButacasServidor(plan);
+  } catch (error) {
+    errorServidor = error;
+  }
+  if (respuesta?.success) {
     return { butacas: respuesta.data ?? [], resumen: respuesta.resumen };
   }
-  throw new Error(respuesta.error ?? "No se pudieron obtener las butacas");
+  if (plan.tipo === "cinepolis" && typeof window !== "undefined") {
+    try {
+      const { obtenerButacasCinepolisCliente } = await import("./cinepolis-cliente");
+      const butacas = await obtenerButacasCinepolisCliente(plan.payload);
+      if (butacas.length > 0) return { butacas };
+    } catch (errorCliente) {
+      console.error("[butacas][cinepolis] fallback cliente:", errorCliente);
+    }
+  }
+  if (errorServidor) throw errorServidor;
+  throw new Error(respuesta?.error ?? "No se pudieron obtener las butacas");
 }

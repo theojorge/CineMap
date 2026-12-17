@@ -21,6 +21,8 @@ import { createServerFn } from "@tanstack/react-start";
 import type { Session as WreqSession } from "wreq-js";
 import { ATLAS_BASE_URL, parseAtlasSeats, parseAtlasTickets } from "./atlas";
 import {
+  CINEPOLIS_HEADERS,
+  CINEPOLIS_SEATS_QUERY,
   CINEPOLIS_TICKET_URL,
   mapearAsientosCinepolis,
   type DatosFuncionCinepolis,
@@ -619,70 +621,6 @@ export const obtenerButacasCinemark = createServerFn({ method: "GET" })
       scrapearButacasCinemark(data),
     );
   });
-
-const CINEPOLIS_API_KEY = "lQM6Mkvri1iHksKKCfpAiwGXq0YUZA7Nn6XAXRPr4i13LwXo";
-const CINEPOLIS_HEADERS: Record<string, string> = {
-  "content-type": "application/json",
-  "country-id": "AR",
-  language: "ES",
-  "x-apikey": CINEPOLIS_API_KEY,
-  Origin: "https://cinepolis.com",
-  Referer: "https://cinepolis.com/",
-  "User-Agent": HEADERS["User-Agent"],
-};
-
-export const CINEPOLIS_SEATS_QUERY = `query Seats(
-  $countryId: String!
-  $sessionId: String!
-  $cinemaVistaId: String!
-  $userSessionId: String
-  $experience: String
-) {
-  seats(
-    countryId: $countryId
-    sessionId: $sessionId
-    cinemaVistaId: $cinemaVistaId
-    userSessionId: $userSessionId
-    experience: $experience
-  ) {
-    maxQuantity
-    seatLayoutData {
-      areas {
-        rowCount
-        columnCount
-        description
-        areaCategoryCode
-        rows {
-          physicalName
-          seats {
-            id
-            status
-            originalStatus
-            seatStyle
-            position {
-              columnIndex
-              rowIndex
-              areaNumber
-            }
-          }
-        }
-      }
-      areaCategories {
-        areaCategoryCode
-        capacity
-        name
-        description
-        image
-        hopk
-        selectedSeats {
-          areaNumber
-          rowIndex
-          columnIndex
-        }
-      }
-    }
-  }
-}`;
 
 type RespuestaSeatsCinepolis = {
   data?: {

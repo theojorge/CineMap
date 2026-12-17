@@ -167,3 +167,67 @@ export function mapearAsientosCinepolis(seatLayoutData: unknown): Butaca[] {
 
   return butacas;
 }
+
+export const CINEPOLIS_API_KEY = "lQM6Mkvri1iHksKKCfpAiwGXq0YUZA7Nn6XAXRPr4i13LwXo";
+export const CINEPOLIS_HEADERS: Record<string, string> = {
+  "content-type": "application/json",
+  "country-id": "AR",
+  language: "ES",
+  "x-apikey": CINEPOLIS_API_KEY,
+  Origin: "https://cinepolis.com",
+  Referer: "https://cinepolis.com/",
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+};
+
+export const CINEPOLIS_SEATS_QUERY = `query Seats(
+  $countryId: String!
+  $sessionId: String!
+  $cinemaVistaId: String!
+  $userSessionId: String
+  $experience: String
+) {
+  seats(
+    countryId: $countryId
+    sessionId: $sessionId
+    cinemaVistaId: $cinemaVistaId
+    userSessionId: $userSessionId
+    experience: $experience
+  ) {
+    maxQuantity
+    seatLayoutData {
+      areas {
+        rowCount
+        columnCount
+        description
+        areaCategoryCode
+        rows {
+          physicalName
+          seats {
+            id
+            status
+            originalStatus
+            seatStyle
+            position {
+              columnIndex
+              rowIndex
+              areaNumber
+            }
+          }
+        }
+      }
+      areaCategories {
+        areaCategoryCode
+        capacity
+        name
+        description
+        image
+        hopk
+        selectedSeats {
+          areaNumber
+          rowIndex
+          columnIndex
+        }
+      }
+    }
+  }
+}`;
