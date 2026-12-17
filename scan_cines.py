@@ -273,9 +273,60 @@ def log(msg: str, debug_only: bool = False, debug: bool = False):
     print(msg, file=sys.stderr)
 
 
-def get_soup(url: str, session: requests.Session, timeout: int = 20) -> BeautifulSoup:
-    resp = session.get(url, headers=HEADERS, timeout=timeout)
-    resp.raise_for_status()
+def get_con_reintentos(
+    session: requests.Session,
+    url: str,
+    *,
+    params: Optional[dict] = None,
+    headers: Optional[dict] = None,
+    timeout: int = 20,
+    intentos: int = 4,
+    debug: bool = False,
+    contexto: str = "",
+) -> requests.Response:
+    ultimo_error = None
+    for intento in range(intentos):
+        try:
+            resp = session.get(
+                url,
+                params=params,
+                headers=headers or HEADERS,
+                timeout=timeout,
+            )
+            if resp.status_code in (425, 429, 500, 502, 503, 504):
+                raise requests.HTTPError(f"HTTP {resp.status_code}", response=resp)
+            resp.raise_for_status()
+            return resp
+        except requests.RequestException as e:
+            ultimo_error = e
+            if intento == intentos - 1:
+                break
+            espera = min(2 ** intento, 8)
+            log(
+                f"  !! {contexto or url}: intento {intento + 1}/{intentos} fallo ({e}); "
+                f"reintento en {espera}s",
+                True,
+                debug,
+            )
+            time.sleep(espera)
+    assert ultimo_error is not None
+    raise ultimo_error
+
+
+def get_soup(
+    url: str,
+    session: requests.Session,
+    timeout: int = 20,
+    debug: bool = False,
+) -> BeautifulSoup:
+    resp = get_con_reintentos(
+        session,
+        url,
+        headers=HEADERS,
+        timeout=timeout,
+        debug=debug,
+        contexto="cartelera.ar",
+    )
     return BeautifulSoup(resp.text, "html.parser")
 
 
@@ -535,8 +586,13 @@ def listar_cines(
     debug: bool = False,
 ) -> list:
     """Trae /cines y devuelve los cines de las zonas pedidas."""
-    resp = session.get(f"{BASE_URL}/cines", headers=HEADERS, timeout=20)
-    resp.raise_for_status()
+    resp = get_con_reintentos(
+        session,
+        f"{BASE_URL}/cines",
+        headers=HEADERS,
+        timeout=20,
+        contexto="cartelera.ar /cines",
+    )
 
     zonas_disponibles, por_zona = listar_zonas_y_cines(resp.text, debug=debug)
     if not zonas_disponibles:
@@ -678,8 +734,15 @@ def fetch_showtimes_api(session: requests.Session, fecha: str, delay: float, deb
             "page": str(page),
             "pageSize": "500",
         }
-        resp = session.get(f"{BASE_URL}/api/showtimes", params=params, headers=HEADERS, timeout=30)
-        resp.raise_for_status()
+        resp = get_con_reintentos(
+            session,
+            f"{BASE_URL}/api/showtimes",
+            params=params,
+            headers=HEADERS,
+            timeout=30,
+            debug=debug,
+            contexto=f"cartelera.ar {fecha} pagina {page}",
+        )
         data = resp.json()
 
         page_showtimes = data.get("showtimes", [])
@@ -3474,7 +3537,7 @@ def parsear_cine(slug: str, session: requests.Session, fecha: Optional[str], deb
     if fecha:
         url += f"?date={fecha}"
 
-    soup = get_soup(url, session)
+    soup = get_soup(url, session, debug=debug)
 
     h1 = soup.find("h1")
     nombre_real = h1.get_text(strip=True) if h1 else slug
@@ -3633,6 +3696,16 @@ def agregar_precio_tarifario(tarifario: dict, formato: str, precio: tuple):
         return
     if actual["precio_general"] is None or precio[0] > actual["precio_general"]:
         tarifario[clave] = precio_a_dict(precio, formato)
+        return
+    if precio[0] == actual["precio_general"]:
+        # Mismo precio general: completar categorias que otra funcion del
+        # mismo formato si publica, sin pisar valores ya encontrados.
+        for campo, valor in zip(
+            ("precio_jubilado", "precio_menor"),
+            (precio[1], precio[2]),
+        ):
+            if actual.get(campo) is None and valor is not None:
+                actual[campo] = valor
 
 
 def recolectar_precios(cines: list) -> dict:
@@ -3692,6 +3765,9 @@ def fusionar_precios(generados: dict, existentes: dict) -> dict:
         ]
     resultado = {
         "version": 1,
+        "actualizado": datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).isoformat(
+            timespec="seconds"
+        ),
         "cines": {},
         "promociones": promociones,
     }
@@ -3715,16 +3791,27 @@ def fusionar_precios(generados: dict, existentes: dict) -> dict:
             continue
         formatos = resultado["cines"][slug]["formatos"]
         for clave, precio_existente in (cine_existente.get("formatos") or {}).items():
-            actual = formatos.get(clave)
-            if actual is None:
+            # En formatos presentes en la corrida manda lo nuevo (incluidos los
+            # campos nulos: la cadena no publica esa categoria).
+            if clave not in formatos:
                 formatos[clave] = dict(precio_existente)
-            else:
-                combinado = dict(actual)
-                for campo in ("precio_general", "precio_jubilado", "precio_menor"):
-                    if combinado.get(campo) is None and precio_existente.get(campo) is not None:
-                        combinado[campo] = precio_existente[campo]
-                formatos[clave] = combinado
-    resultado["cines"] = dict(sorted(resultado["cines"].items()))
+    # Descartar formatos sin ningun precio (restos de corridas viejas).
+    for cine in resultado["cines"].values():
+        cine["formatos"] = {
+            clave: precio
+            for clave, precio in (cine.get("formatos") or {}).items()
+            if any(
+                precio.get(campo) is not None
+                for campo in ("precio_general", "precio_jubilado", "precio_menor")
+            )
+        }
+    resultado["cines"] = dict(
+        sorted(
+            (slug, cine)
+            for slug, cine in resultado["cines"].items()
+            if cine["formatos"]
+        )
+    )
     return resultado
 
 
@@ -3736,6 +3823,18 @@ def exportar_precios_json(cines: list, path: str):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
+def exportar_meta_json(fechas: list, path: str):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    data = {
+        "actualizado": datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).isoformat(
+            timespec="seconds"
+        ),
+        "fechas": fechas,
+    }
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
 def fecha_argentina_hoy() -> str:
     return datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date().isoformat()
 
@@ -3743,12 +3842,25 @@ def fecha_argentina_hoy() -> str:
 def descubrir_cantidad_dias_disponibles(session: requests.Session, debug: bool = False) -> int:
     """Lee del frontend de cartelera.ar cuántos días muestra el selector."""
     try:
-        resp = session.get(f"{BASE_URL}/cines", headers=HEADERS, timeout=20)
-        resp.raise_for_status()
+        resp = get_con_reintentos(
+            session,
+            f"{BASE_URL}/cines",
+            headers=HEADERS,
+            timeout=20,
+            debug=debug,
+            contexto="cartelera.ar /cines (fechas)",
+        )
         scripts = sorted(set(re.findall(r'src="([^"]+\.js)"', resp.text)))
         for src in scripts:
             url = src if src.startswith("http") else urljoin(BASE_URL, src)
-            js = session.get(url, headers=HEADERS, timeout=20).text
+            js = get_con_reintentos(
+                session,
+                url,
+                headers=HEADERS,
+                timeout=20,
+                debug=debug,
+                contexto="cartelera.ar js",
+            ).text
             match = re.search(r"getNextDays\)\((\d+)\)", js) or re.search(
                 r"getNextDays\((\d+)\)",
                 js,
@@ -3936,6 +4048,7 @@ def main():
     parser.add_argument("--json-dir", default="public/cartelera", help="Directorio de JSON por día.")
     parser.add_argument("--csv-dir", default="cartelera-csv", help="Directorio de CSV por día.")
     parser.add_argument("--precios", default="public/cartelera/precios.json", help="Archivo JSON único de precios.")
+    parser.add_argument("--meta", default=None, help="Archivo JSON de metadatos (default: <json-dir>/meta.json).")
     parser.add_argument("--json", default=None, help="Archivo JSON de salida para un solo día.")
     parser.add_argument("--csv", default=None, help="Archivo CSV de salida para un solo día.")
     parser.add_argument("--delay", type=float, default=1.0, help="Segundos entre pedidos (default 1.0).")
@@ -4007,6 +4120,9 @@ def main():
 
     exportar_precios_json(resultados, args.precios)
     print(f"Guardado: {args.precios}")
+    meta_path = args.meta or os.path.join(args.json_dir, "meta.json")
+    exportar_meta_json(fechas, meta_path)
+    print(f"Guardado: {meta_path}")
 
     limpiar_archivos_vencidos(args.json_dir, "json")
     limpiar_archivos_vencidos(args.csv_dir, "csv")

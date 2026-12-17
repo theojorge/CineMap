@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "actualizado": "2026-12-17T11:25:51-03:00",
   "cines": {
     "atlas-alcorta": {
       "cadena": "Atlas Cines",
@@ -199,36 +200,6 @@
         }
       }
     },
-    "centro-cultural-munro": {
-      "cadena": "Cine Independiente",
-      "nombre": "Centro Cultural Munro",
-      "formatos": {
-        "2d subtitulada": {
-          "formato": "2D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        }
-      }
-    },
-    "cine-cosmos": {
-      "cadena": "Cine Independiente",
-      "nombre": "Cine Cosmos",
-      "formatos": {
-        "2d subtitulada": {
-          "formato": "2D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "2d doblada": {
-          "formato": "2D Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        }
-      }
-    },
     "cine-gaumont": {
       "cadena": "Cine Independiente",
       "nombre": "Cine Gaumont",
@@ -244,24 +215,6 @@
           "precio_general": 2500,
           "precio_jubilado": 1300,
           "precio_menor": 1300
-        },
-        "4d subtitulada": {
-          "formato": "4D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        }
-      }
-    },
-    "cine-york": {
-      "cadena": "Cine Independiente",
-      "nombre": "Cine York",
-      "formatos": {
-        "2d subtitulada": {
-          "formato": "2D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
         }
       }
     },
@@ -302,8 +255,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 28200,
-          "precio_jubilado": 4300,
-          "precio_menor": 4300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "4d 3d iv doblada": {
           "formato": "4D 3D IV Doblada",
@@ -344,18 +297,6 @@
         "xd 3d iv doblada": {
           "formato": "XD 3D IV Doblada",
           "precio_general": 32000,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "3d subtitulada": {
-          "formato": "3D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox 3d subtitulada": {
-          "formato": "DBOX 3D Subtitulada",
-          "precio_general": null,
           "precio_jubilado": null,
           "precio_menor": null
         },
@@ -406,24 +347,6 @@
           "precio_general": 28600,
           "precio_jubilado": null,
           "precio_menor": null
-        },
-        "dbox xd 2d iv subtitulada": {
-          "formato": "DBOX XD 2D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "xd 2d iv subtitulada": {
-          "formato": "XD 2D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "4d 3d iv subtitulada": {
-          "formato": "4D 3D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
         }
       }
     },
@@ -446,14 +369,14 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 29000,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 29000,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         }
       }
     },
@@ -482,8 +405,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 27600,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "dbox 2d iv doblada": {
           "formato": "DBOX 2D IV Doblada",
@@ -545,39 +468,9 @@
           "precio_jubilado": 7300,
           "precio_menor": 7300
         },
-        "dbox 2d subtitulada": {
-          "formato": "DBOX 2D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
         "xd 2d subtitulada": {
           "formato": "XD 2D Subtitulada",
           "precio_general": 21400,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox xd 2d iv doblada": {
-          "formato": "DBOX XD 2D IV Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "xd 2d iv doblada": {
-          "formato": "XD 2D IV Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox xd 2d iv subtitulada": {
-          "formato": "DBOX XD 2D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "xd 2d iv subtitulada": {
-          "formato": "XD 2D IV Subtitulada",
-          "precio_general": null,
           "precio_jubilado": null,
           "precio_menor": null
         },
@@ -614,8 +507,8 @@
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 30600,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d doblada": {
           "formato": "3D Doblada",
@@ -644,14 +537,14 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 20200,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 20200,
-          "precio_jubilado": 15800,
-          "precio_menor": 15800
+          "precio_jubilado": null,
+          "precio_menor": null
         }
       }
     },
@@ -674,8 +567,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 27400,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "dbox 2d doblada": {
           "formato": "DBOX 2D Doblada",
@@ -713,18 +606,6 @@
           "precio_jubilado": null,
           "precio_menor": null
         },
-        "3d subtitulada": {
-          "formato": "3D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox 3d subtitulada": {
-          "formato": "DBOX 3D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
         "dbox xd 2d doblada": {
           "formato": "DBOX XD 2D Doblada",
           "precio_general": 21400,
@@ -740,36 +621,6 @@
         "xd 2d subtitulada": {
           "formato": "XD 2D Subtitulada",
           "precio_general": 21400,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox 2d subtitulada": {
-          "formato": "DBOX 2D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox xd 2d iv subtitulada": {
-          "formato": "DBOX XD 2D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "xd 2d iv subtitulada": {
-          "formato": "XD 2D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox xd 3d doblada": {
-          "formato": "DBOX XD 3D Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "xd 3d doblada": {
-          "formato": "XD 3D Doblada",
-          "precio_general": null,
           "precio_jubilado": null,
           "precio_menor": null
         },
@@ -812,8 +663,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 17700,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d iv doblada": {
           "formato": "3D IV Doblada",
@@ -824,8 +675,8 @@
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 17700,
-          "precio_jubilado": 6100,
-          "precio_menor": 6100
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d iv subtitulada": {
           "formato": "3D IV Subtitulada",
@@ -854,8 +705,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 27400,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "dbox 2d doblada": {
           "formato": "DBOX 2D Doblada",
@@ -887,12 +738,6 @@
           "precio_jubilado": null,
           "precio_menor": null
         },
-        "3d subtitulada": {
-          "formato": "3D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
         "dbox xd 2d doblada": {
           "formato": "DBOX XD 2D Doblada",
           "precio_general": 21400,
@@ -920,36 +765,6 @@
         "xd 2d subtitulada": {
           "formato": "XD 2D Subtitulada",
           "precio_general": 21400,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox 2d subtitulada": {
-          "formato": "DBOX 2D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox xd 2d iv subtitulada": {
-          "formato": "DBOX XD 2D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "xd 2d iv subtitulada": {
-          "formato": "XD 2D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox xd 3d doblada": {
-          "formato": "DBOX XD 3D Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "xd 3d doblada": {
-          "formato": "XD 3D Doblada",
-          "precio_general": null,
           "precio_jubilado": null,
           "precio_menor": null
         }
@@ -986,14 +801,14 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 23400,
-          "precio_jubilado": 12500,
-          "precio_menor": 12500
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 23400,
-          "precio_jubilado": 12500,
-          "precio_menor": 12500
+          "precio_jubilado": null,
+          "precio_menor": null
         }
       }
     },
@@ -1004,26 +819,26 @@
         "2d doblada": {
           "formato": "2D Doblada",
           "precio_general": 16800,
-          "precio_jubilado": 11000,
-          "precio_menor": 11000
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "2d subtitulada": {
           "formato": "2D Subtitulada",
           "precio_general": 16800,
-          "precio_jubilado": 11000,
-          "precio_menor": 11000
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 21000,
-          "precio_jubilado": 11000,
-          "precio_menor": 11000
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 21000,
-          "precio_jubilado": 11000,
-          "precio_menor": 11000
+          "precio_jubilado": null,
+          "precio_menor": null
         }
       }
     },
@@ -1046,8 +861,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 23400,
-          "precio_jubilado": 13500,
-          "precio_menor": 13500
+          "precio_jubilado": null,
+          "precio_menor": null
         }
       }
     },
@@ -1082,8 +897,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 23000,
-          "precio_jubilado": 13000,
-          "precio_menor": 13000
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d subtitulada": {
           "formato": "3D Subtitulada",
@@ -1124,8 +939,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 21000,
-          "precio_jubilado": 11400,
-          "precio_menor": 11400
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d monster doblada": {
           "formato": "3D MONSTER Doblada",
@@ -1148,13 +963,13 @@
         "2d doblada": {
           "formato": "2D Doblada",
           "precio_general": 21000,
-          "precio_jubilado": 15000,
+          "precio_jubilado": null,
           "precio_menor": 16800
         },
         "2d subtitulada": {
           "formato": "2D Subtitulada",
           "precio_general": 21000,
-          "precio_jubilado": 15000,
+          "precio_jubilado": null,
           "precio_menor": 16800
         },
         "3d 4d subtitulada": {
@@ -1166,14 +981,14 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 27600,
-          "precio_jubilado": 15000,
-          "precio_menor": 15000
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 27600,
-          "precio_jubilado": 15000,
-          "precio_menor": 15000
+          "precio_jubilado": null,
+          "precio_menor": null
         }
       }
     },
@@ -1196,14 +1011,14 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 28200,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 28200,
-          "precio_jubilado": 7500,
-          "precio_menor": 7500
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "dbox 2d doblada": {
           "formato": "DBOX 2D Doblada",
@@ -1220,12 +1035,6 @@
         "dbox 3d subtitulada": {
           "formato": "DBOX 3D Subtitulada",
           "precio_general": 28200,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox 3d doblada": {
-          "formato": "DBOX 3D Doblada",
-          "precio_general": null,
           "precio_jubilado": null,
           "precio_menor": null
         }
@@ -1268,8 +1077,8 @@
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 25800,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "4d 3d iv doblada": {
           "formato": "4D 3D IV Doblada",
@@ -1286,8 +1095,8 @@
         "premier 2d doblada": {
           "formato": "PREMIER 2D Doblada",
           "precio_general": 38200,
-          "precio_jubilado": 14400,
-          "precio_menor": 14400
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "premier 2d iv subtitulada": {
           "formato": "PREMIER 2D IV Subtitulada",
@@ -1298,8 +1107,8 @@
         "premier 2d subtitulada": {
           "formato": "PREMIER 2D Subtitulada",
           "precio_general": 38200,
-          "precio_jubilado": 14400,
-          "precio_menor": 14400
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "xd 2d iv subtitulada": {
           "formato": "XD 2D IV Subtitulada",
@@ -1349,12 +1158,6 @@
           "precio_jubilado": null,
           "precio_menor": null
         },
-        "xd 2d iv doblada": {
-          "formato": "XD 2D IV Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
         "4d 3d subtitulada": {
           "formato": "4D 3D Subtitulada",
           "precio_general": 27400,
@@ -1388,8 +1191,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 25400,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d iv doblada": {
           "formato": "3D IV Doblada",
@@ -1415,35 +1218,17 @@
           "precio_jubilado": null,
           "precio_menor": null
         },
-        "2d iv subtitulada": {
-          "formato": "2D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 9200,
           "precio_jubilado": 7400,
           "precio_menor": 7400
         },
-        "dbox 2d iv subtitulada": {
-          "formato": "DBOX 2D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
         "dbox 2d doblada": {
           "formato": "DBOX 2D Doblada",
           "precio_general": 18400,
           "precio_jubilado": 14800,
           "precio_menor": 14800
-        },
-        "dbox 3d subtitulada": {
-          "formato": "DBOX 3D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
         },
         "dbox 2d subtitulada": {
           "formato": "DBOX 2D Subtitulada",
@@ -1472,8 +1257,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 25400,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "dbox 2d doblada": {
           "formato": "DBOX 2D Doblada",
@@ -1498,12 +1283,6 @@
           "precio_general": 18400,
           "precio_jubilado": 14800,
           "precio_menor": 14800
-        },
-        "dbox 3d subtitulada": {
-          "formato": "DBOX 3D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
         }
       }
     },
@@ -1538,8 +1317,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 25000,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d iv doblada": {
           "formato": "3D IV Doblada",
@@ -1550,8 +1329,8 @@
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 25000,
-          "precio_jubilado": 7000,
-          "precio_menor": 7000
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "4d 3d iv doblada": {
           "formato": "4D 3D IV Doblada",
@@ -1568,12 +1347,6 @@
         "4d 3d doblada": {
           "formato": "4D 3D Doblada",
           "precio_general": 27400,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "4d 3d iv subtitulada": {
-          "formato": "4D 3D IV Subtitulada",
-          "precio_general": null,
           "precio_jubilado": null,
           "precio_menor": null
         }
@@ -1604,8 +1377,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 22600,
-          "precio_jubilado": 6300,
-          "precio_menor": 6300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d iv doblada": {
           "formato": "3D IV Doblada",
@@ -1691,12 +1464,6 @@
           "precio_jubilado": null,
           "precio_menor": null
         },
-        "dbox 3d doblada": {
-          "formato": "DBOX 3D Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
         "dbox xd 2d doblada": {
           "formato": "DBOX XD 2D Doblada",
           "precio_general": 20000,
@@ -1706,12 +1473,6 @@
         "xd 2d doblada": {
           "formato": "XD 2D Doblada",
           "precio_general": 20000,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox 2d subtitulada": {
-          "formato": "DBOX 2D Subtitulada",
-          "precio_general": null,
           "precio_jubilado": null,
           "precio_menor": null
         },
@@ -1730,24 +1491,6 @@
         "dbox xd 2d subtitulada": {
           "formato": "DBOX XD 2D Subtitulada",
           "precio_general": 20000,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "4d 3d iv subtitulada": {
-          "formato": "4D 3D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "dbox xd 2d iv subtitulada": {
-          "formato": "DBOX XD 2D IV Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "xd 2d iv subtitulada": {
-          "formato": "XD 2D IV Subtitulada",
-          "precio_general": null,
           "precio_jubilado": null,
           "precio_menor": null
         }
@@ -1784,8 +1527,8 @@
         "3d doblada": {
           "formato": "3D Doblada",
           "precio_general": 26600,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "3d iv doblada": {
           "formato": "3D IV Doblada",
@@ -1802,8 +1545,8 @@
         "3d subtitulada": {
           "formato": "3D Subtitulada",
           "precio_general": 26600,
-          "precio_jubilado": 7300,
-          "precio_menor": 7300
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "4d 3d iv doblada": {
           "formato": "4D 3D IV Doblada",
@@ -1844,14 +1587,14 @@
         "premier 2d doblada": {
           "formato": "PREMIER 2D Doblada",
           "precio_general": 40000,
-          "precio_jubilado": 14000,
-          "precio_menor": 14000
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "premier 2d subtitulada": {
           "formato": "PREMIER 2D Subtitulada",
           "precio_general": 40000,
-          "precio_jubilado": 14000,
-          "precio_menor": 14000
+          "precio_jubilado": null,
+          "precio_menor": null
         },
         "4d 2d doblada": {
           "formato": "4D 2D Doblada",
@@ -1906,18 +1649,6 @@
           "precio_general": 19500,
           "precio_jubilado": null,
           "precio_menor": 15000
-        }
-      }
-    },
-    "malba-cine": {
-      "cadena": "Cine Independiente",
-      "nombre": "MALBA Cine",
-      "formatos": {
-        "2d subtitulada": {
-          "formato": "2D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
         }
       }
     },
@@ -1997,12 +1728,6 @@
           "precio_jubilado": 22000,
           "precio_menor": 22000
         },
-        "4d + 2d doblada": {
-          "formato": "4D + 2D Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
         "2d xtremo subtitulada": {
           "formato": "2D XTREMO Subtitulada",
           "precio_general": 6000,
@@ -2020,12 +1745,6 @@
           "precio_general": 8000,
           "precio_jubilado": 5300,
           "precio_menor": 5300
-        },
-        "xd subtitulada": {
-          "formato": "XD Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
         }
       }
     },
@@ -2069,12 +1788,6 @@
           "precio_jubilado": 24000,
           "precio_menor": 24000
         },
-        "2d infinity vision subtitulada": {
-          "formato": "2D Infinity Vision Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
         "4d (2d) doblada": {
           "formato": "4D (2D) Doblada",
           "precio_general": 20000,
@@ -2116,18 +1829,6 @@
           "precio_general": 8000,
           "precio_jubilado": 5300,
           "precio_menor": 5300
-        },
-        "xd doblada": {
-          "formato": "XD Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
-        "xd subtitulada": {
-          "formato": "XD Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
         }
       }
     },
@@ -2165,12 +1866,6 @@
           "precio_jubilado": 10000,
           "precio_menor": 10000
         },
-        "4d (2d) doblada": {
-          "formato": "4D (2D) Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
-        },
         "4d (3d) doblada": {
           "formato": "4D (3D) Doblada",
           "precio_general": 20000,
@@ -2181,12 +1876,6 @@
           "formato": "2D XTREMO Doblada",
           "precio_general": 6000,
           "precio_jubilado": 3900,
-          "precio_menor": null
-        },
-        "xd doblada": {
-          "formato": "XD Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
           "precio_menor": null
         },
         "xtremo 2d doblada": {
@@ -2242,12 +1931,6 @@
           "precio_general": 24000,
           "precio_jubilado": 24000,
           "precio_menor": 24000
-        },
-        "4d (2d) doblada": {
-          "formato": "4D (2D) Doblada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
         },
         "4d (3d) doblada": {
           "formato": "4D (3D) Doblada",
@@ -2458,12 +2141,6 @@
           "precio_general": 19000,
           "precio_jubilado": 16000,
           "precio_menor": 16000
-        },
-        "3d subtitulada": {
-          "formato": "3D Subtitulada",
-          "precio_general": null,
-          "precio_jubilado": null,
-          "precio_menor": null
         }
       }
     }

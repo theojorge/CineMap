@@ -4,12 +4,12 @@ import {
   X,
   ExternalLink,
   Armchair,
-  Film,
   CalendarPlus,
   Share2,
   Check,
 } from "lucide-react";
 import { ButacasMap } from "@/components/butacas-map";
+import { PosterFallback } from "@/components/poster-fallback";
 import type { Funcion } from "@/lib/cines/types";
 import { consultarButacasPlan, planearButacas } from "@/lib/cines/butacas-ui";
 import { esCineShowcase } from "@/lib/cines/showcase";
@@ -186,9 +186,10 @@ export function MoviePopup({
                 className="aspect-[2/3] w-24 rounded-md border border-border object-cover"
               />
             ) : (
-              <div className="flex aspect-[2/3] w-24 items-center justify-center rounded-md border border-border bg-surface-2 text-fg-subtle">
-                <Film className="size-6" />
-              </div>
+              <PosterFallback
+                title={movieTitle}
+                className="aspect-[2/3] w-24 rounded-md text-fg-subtle"
+              />
             )}
             <div className="min-w-0">
               <div className="mb-3 flex items-center gap-2">

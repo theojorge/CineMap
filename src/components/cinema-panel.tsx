@@ -14,6 +14,7 @@ import {
 } from "@/lib/utils";
 import { useMemo, useEffect } from "react";
 import { preloadImage } from "@/lib/image-cache";
+import { PosterFallback } from "@/components/poster-fallback";
 
 type Props = {
   cine: Cine | CineSeed;
@@ -154,7 +155,7 @@ export function CinemaPanel({
                       className="h-20 w-14 shrink-0 rounded-sm object-cover"
                     />
                   ) : (
-                    <div className="h-20 w-14 shrink-0 rounded-sm bg-surface" />
+                    <PosterFallback title={p.titulo} className="h-20 w-14" />
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="mb-2.5 flex items-start justify-between gap-2">

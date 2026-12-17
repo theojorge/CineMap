@@ -4,7 +4,7 @@ Mapa interactivo de cines de CABA y GBA con cartelera por día, precios, promoci
 
 ## Funcionalidades
 
-- **Mapa Leaflet** con los 38 cines del seed, filtros por zona/cadena/favoritos y búsqueda por película o cine.
+- **Mapa Leaflet** con los 42 cines del seed, filtros por zona/cadena/favoritos y búsqueda por película o cine.
 - **Cartelera de 7 días** (`public/cartelera/YYYY-MM-DD.json`) con precios resueltos desde `precios.json` y promociones por día/cadena/formato.
 - **Panel de película** con todas las funciones agrupadas por cine, filtros por cadena/idioma/formato y orden por horario, precio o cine.
 - **Panel de cine** con cartelera del día, distancia si compartís ubicación, link "Cómo llegar" y favoritos.
@@ -52,7 +52,9 @@ Para el smoke E2E con Chrome instalado: `PLAYWRIGHT_CHANNEL=chrome npm run test:
 | Showcase | API pública Voyalcine (`films` + `tree`) | `todoshowcase.com/cron/data.js` por día |
 | Independientes y huecos | fallback `cartelera.ar` | fallback `cartelera.ar` |
 
-- Los precios se guardan **por función** en cada JSON (`precio_general`, `precio_jubilado`, `precio_menor`); `precios.json` queda como tarifario de respaldo y se actualiza con los valores nuevos (los viejos sólo completan campos faltantes).
+- Los precios se guardan **por función** en cada JSON (`precio_general`, `precio_jubilado`, `precio_menor`); `precios.json` queda como tarifario de respaldo y se regenera en cada corrida. Para un formato activo mandan los valores de esa corrida: si la cadena no publica una categoría (por ejemplo reducidas en 3D/4D), queda en `null` y no se arrastra un valor viejo. Los formatos que no vinieron se conservan del archivo anterior y los que no tienen ningún precio se descartan. Cada corrida guarda `actualizado` en `precios.json` y genera `public/cartelera/meta.json`, que la app muestra como última actualización.
+- Las llamadas a `cartelera.ar` (`/cines`, `api/showtimes`, fichas de cine y películas) reintentan con backoff ante 425/429/5xx.
+- El seed incluye los cines independientes que aparecen en cartelera (CineArte Cacodelphia, Cine York, Centro Cultural Munro y MALBA Cine); las películas sin póster muestran un placeholder generado con sus iniciales y título.
 - Si un scraper directo falla o una cadena quedó sin datos, se completa con `cartelera.ar` y, si tampoco aparece, se conservan los cines del JSON anterior.
 - Después de escanear se validan estructura, cadenas clave y que no se pierdan cines/funciones respecto de `HEAD`; el workflow `.github/workflows/update-cartelera.yml` corre tests + scanner + validación y acepta `CINEMARK_USER`/`CINEMARK_PASS` como secrets para precios directos de Cinemark.
 
@@ -65,10 +67,10 @@ python validate_cartelera.py --json-dir public/cartelera
 
 ## Monitoreo
 
-- **`GET /api/health`**: estado del deployment, commit, region y presencia de variables de Cinemark/Showcase (sin exponer valores).
-- **`POST /api/monitor`**: recibe errores del cliente (error boundary, fallas de butacas, errores no capturados) y los registra en los logs de Vercel; si `MONITOR_WEBHOOK_URL` est? configurado, tambi?n los env?a a Slack/Discord.
-- **`node scripts/monitor.mjs`**: chequea la home, `/api/health`, `precios.json` y las carteleras de hoy/ma?ana/pasado ma?ana en produccion: cadenas presentes, cobertura de precios generales, ids de butacas y cantidad de cines/funciones.
-- **GitHub Actions `Monitor production`**: corre el monitor cada hora y despues de cada `Update cartelera`; abre/actualiza un issue con label `monitor` si algo falla y lo cierra cuando se recupera. Se puede configurar `MONITOR_WEBHOOK_URL` como secret para avisos externos.
+- **`GET /api/health`**: estado del deployment, commit, región y presencia de variables de Cinemark/Showcase (sin exponer valores).
+- **`POST /api/monitor`**: recibe errores del cliente (error boundary, fallas de butacas, errores no capturados) y los registra en los logs de Vercel; si `MONITOR_WEBHOOK_URL` está configurado, también los envía a Slack/Discord.
+- **`node scripts/monitor.mjs`**: chequea la home, `/api/health`, `precios.json` y las carteleras de hoy/mañana/pasado mañana en producción: cadenas presentes, cobertura de precios generales, ids de butacas y cantidad de cines/funciones.
+- **GitHub Actions `Monitor production`**: corre el monitor cada hora y después de cada `Update cartelera`; abre/actualiza un issue con label `monitor` si algo falla y lo cierra cuando se recupera. Se puede configurar `MONITOR_WEBHOOK_URL` como secret para avisos externos.
 
 ```bash
 MONITOR_URL=https://cinemap-seven.vercel.app node scripts/monitor.mjs

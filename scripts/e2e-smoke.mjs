@@ -24,8 +24,8 @@ try {
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await page.waitForTimeout(1200);
 
-  // Mapa con los 38 cines del seed y labels accesibles.
-  assert.equal(await page.locator(".cine-marker").count(), 38);
+  // Mapa con los 42 cines del seed y labels accesibles.
+  assert.equal(await page.locator(".cine-marker").count(), 42);
   assert.equal(await page.locator('.cine-marker[title*="funciones"]').count() > 0, true);
 
   // Búsqueda por película: agrupa variantes de título y muestra cines únicos.

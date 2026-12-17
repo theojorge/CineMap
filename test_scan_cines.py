@@ -2,8 +2,12 @@
 payload Cinemark). Se ejecutan con `py -m unittest test_scan_cines -v`."""
 
 import unittest
+from unittest.mock import patch
+
+import requests
 
 from scan_cines import (
+    get_con_reintentos,
     armar_df_atlas,
     armar_df_multiplex,
     armar_payload_cinemark,
@@ -595,8 +599,38 @@ class TestPreciosDirectos(unittest.TestCase):
         resultado = fusionar_precios(generados, existentes)
         formatos = resultado["cines"]["cine"]["formatos"]
         self.assertEqual(formatos["2d"]["precio_general"], 8000)
-        self.assertEqual(formatos["2d"]["precio_jubilado"], 9000)
+        # La cadena no publica reducidas para 2D en esta corrida: no se
+        # arrastran valores viejos del precios.json anterior.
+        self.assertIsNone(formatos["2d"]["precio_jubilado"])
+        self.assertIsNone(formatos["2d"]["precio_menor"])
+        # El formato que no vino en esta corrida se conserva.
         self.assertEqual(formatos["3d"]["precio_general"], 19000)
+        self.assertEqual(formatos["3d"]["precio_jubilado"], 12000)
+
+    def test_get_con_reintentos_reintenta_503_y_devuelve_respuesta(self):
+        class Respuesta:
+            def __init__(self, status):
+                self.status_code = status
+                self.text = "ok"
+
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise requests.HTTPError(f"HTTP {self.status_code}")
+
+        class Sesion:
+            def __init__(self):
+                self.llamadas = 0
+
+            def get(self, *args, **kwargs):
+                self.llamadas += 1
+                return Respuesta(503 if self.llamadas < 3 else 200)
+
+        sesion = Sesion()
+        with patch("scan_cines.time.sleep") as dormir:
+            resp = get_con_reintentos(sesion, "https://cartelera.ar/api/showtimes", intentos=4)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(sesion.llamadas, 3)
+        self.assertEqual([c.args[0] for c in dormir.call_args_list], [1, 2])
 
 
 class TestFormatoCinepolis(unittest.TestCase):

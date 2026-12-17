@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Film, MapPin, SlidersHorizontal, Star, X } from "lucide-react";
+import { PosterFallback } from "@/components/poster-fallback";
+import { MapPin, SlidersHorizontal, Star, X } from "lucide-react";
 import type { Funcion } from "@/lib/cines/types";
 import {
   agruparPorCine,
@@ -111,9 +112,10 @@ export function MoviePanel({
             className="h-16 w-12 shrink-0 rounded-sm object-cover md:h-20 md:w-14"
           />
         ) : (
-          <div className="flex h-16 w-12 shrink-0 items-center justify-center rounded-sm border border-border bg-surface-2 text-fg-subtle md:h-20 md:w-14">
-            <Film className="size-5" />
-          </div>
+          <PosterFallback
+            title={movieTitle}
+            className="h-16 w-12 rounded-sm text-fg-subtle md:h-20 md:w-14"
+          />
         )}
         <div className="min-w-0 flex-1">
           <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">Funciones</p>

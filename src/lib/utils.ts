@@ -101,6 +101,20 @@ export function shortFormat(formato: string): string {
     .replace(/castellano/i, "CAST");
 }
 
+export function formatUpdatedAt(iso: string | undefined): string | undefined {
+  if (!iso) return undefined;
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return undefined;
+  return new Intl.DateTimeFormat("es-AR", {
+    timeZone: AR_TZ,
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(dt);
+}
+
 export function formatFullDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));

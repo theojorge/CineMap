@@ -13,6 +13,7 @@ import { CinemaPanel } from "@/components/cinema-panel";
 import { MoviePanel } from "@/components/movie-panel";
 import { MoviePopup } from "@/components/movie-popup";
 import { getCartelera } from "@/lib/cines/api";
+import { getCarteleraMeta } from "@/lib/cines/meta";
 import { CINES } from "@/lib/cines/seed";
 import { crearSeleccionFuncion, type SeleccionFuncion } from "@/lib/cines/seleccion-funcion";
 import type { Cine, CineSeed, Funcion } from "@/lib/cines/types";
@@ -29,6 +30,7 @@ import {
   distanciaKm,
   esFechaISO,
   isUpcomingFuncion,
+  formatUpdatedAt,
   normalizeText,
   todayAR,
 } from "@/lib/utils";
@@ -115,6 +117,11 @@ function CarteleraApp() {
   const [urlLista, setUrlLista] = useState(false);
   const funcionPendienteUrl = useRef<{ horario: string; formato: string } | null>(null);
 
+  const meta = useQuery({
+    queryKey: ["cartelera-meta"],
+    queryFn: getCarteleraMeta,
+    staleTime: 5 * 60 * 1000,
+  });
   const cartelera = useQuery({
     queryKey: ["cartelera", date],
     queryFn: () => getCartelera(date),
@@ -415,6 +422,7 @@ function CarteleraApp() {
             cadenas={cadenas}
             onCercaMio={handleCercaMio}
             geoLoading={geoLoading}
+            updatedAt={formatUpdatedAt(meta.data?.actualizado)}
           />
           {geoError ? (
             <p

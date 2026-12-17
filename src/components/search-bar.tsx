@@ -1,9 +1,10 @@
 import { useEffect } from "react";
-import { Crosshair, ChevronDown, Film, MapPin, Search, Star, X } from "lucide-react";
+import { Crosshair, ChevronDown, MapPin, Search, Star, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn, formatDayLabel } from "@/lib/utils";
 import type { CineSearchResult, MovieSearchResult } from "@/lib/cartelera";
 import { preloadImage } from "@/lib/image-cache";
+import { PosterFallback } from "@/components/poster-fallback";
 
 export type FiltrosCartelera = {
   zona: string;
@@ -29,6 +30,7 @@ type Props = {
   cadenas: string[];
   onCercaMio?: () => void;
   geoLoading?: boolean;
+  updatedAt?: string;
 };
 
 const FILTER_SELECT =
@@ -52,6 +54,7 @@ export function SearchBar({
   cadenas,
   onCercaMio,
   geoLoading,
+  updatedAt,
 }: Props) {
   const hasQuery = query.trim().length > 0;
   const totalResults = movieMatches.length + cineMatches.length;
@@ -128,9 +131,7 @@ export function SearchBar({
                           className="h-12 w-8 shrink-0 rounded-sm object-cover"
                         />
                       ) : (
-                        <span className="flex h-12 w-8 shrink-0 items-center justify-center rounded-sm bg-surface-2 text-fg-subtle">
-                          <Film className="size-4" />
-                        </span>
+                        <PosterFallback title={m.movieTitle} className="h-12 w-8" />
                       )}
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium text-fg">
@@ -268,6 +269,14 @@ export function SearchBar({
             </div>
           </div>
         </div>
+        {updatedAt ? (
+          <p
+            className="mt-1.5 px-1 text-right text-[10px] text-fg-subtle"
+            title="Última actualización de la cartelera y los precios"
+          >
+            Datos actualizados {updatedAt}
+          </p>
+        ) : null}
       </div>
       {loading ? (
         <p className="px-1 text-xs text-fg-muted" role="status">
