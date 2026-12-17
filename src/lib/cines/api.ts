@@ -71,9 +71,7 @@ export async function getCartelera(date: string): Promise<Cine[]> {
   }
 
   const [response, precios] = await Promise.all([
-    fetch(`/cartelera/${date}.json`, {
-      cache: "no-store",
-    }),
+    fetch(`/cartelera/${date}.json`),
     getPrecios(),
   ]);
   if (!response.ok) {
@@ -125,12 +123,24 @@ export async function getCartelera(date: string): Promise<Cine[]> {
   });
 }
 
-async function getPrecios(): Promise<StaticPrecios | null> {
-  const response = await fetch(`/cartelera/precios.json`, {
-    cache: "no-store",
-  });
-  if (!response.ok) return null;
-  return (await response.json()) as StaticPrecios;
+let preciosPromise: Promise<StaticPrecios | null> | null = null;
+
+function getPrecios(): Promise<StaticPrecios | null> {
+  if (!preciosPromise) {
+    preciosPromise = fetch(`/cartelera/precios.json`)
+      .then(async (response) => {
+        if (!response.ok) {
+          preciosPromise = null;
+          return null;
+        }
+        return (await response.json()) as StaticPrecios;
+      })
+      .catch(() => {
+        preciosPromise = null;
+        return null;
+      });
+  }
+  return preciosPromise;
 }
 
 type PrecioResuelto = {

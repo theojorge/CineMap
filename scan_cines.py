@@ -653,6 +653,38 @@ def resolver_url_real(url: str) -> str:
     return url
 
 
+POSTER_MAX_WIDTH = 400
+POSTER_WEBP_QUALITY = 80
+
+
+def nombre_poster_webp(filename: str) -> str:
+    base, _ext = os.path.splitext(filename)
+    return f"{base}.webp"
+
+
+def convertir_poster_a_webp(
+    data: bytes,
+    max_width: int = POSTER_MAX_WIDTH,
+    quality: int = POSTER_WEBP_QUALITY,
+) -> Optional[bytes]:
+    """Redimensiona y convierte un poster a WebP liviano."""
+    try:
+        from io import BytesIO
+        from PIL import Image
+
+        with Image.open(BytesIO(data)) as img:
+            if img.mode not in ("RGB", "RGBA"):
+                img = img.convert("RGB")
+            if img.width > max_width:
+                alto = max(1, round(img.height * max_width / img.width))
+                img = img.resize((max_width, alto), Image.Resampling.LANCZOS)
+            salida = BytesIO()
+            img.save(salida, format="WEBP", quality=quality, method=6)
+            return salida.getvalue()
+    except Exception:
+        return None
+
+
 def nombre_archivo_desde_url(url: str) -> str:
     """Genera un nombre de archivo válido (sin caracteres prohibidos) a partir de una URL."""
     url_real = resolver_url_real(url)
@@ -686,8 +718,9 @@ def poster_local_existente(titulo: str = "", url: str = "", output_dir: str = "p
     for candidato in candidatos:
         if not candidato:
             continue
-        for extension in (".jpg", ".jpeg", ".png", ".webp"):
-            filename = f"{candidato}{extension}"
+        base = os.path.splitext(candidato)[0]
+        for extension in (".webp", ".jpg", ".jpeg", ".png"):
+            filename = f"{base}{extension}"
             if os.path.exists(os.path.join(output_dir, filename)):
                 return f"/posters/{filename}"
     return ""
@@ -708,11 +741,14 @@ def descargar_imagen(url: str, session: requests.Session, output_dir: str = "pub
 
         # Generar nombre de archivo válido desde la URL (o usar el indicado)
         filename = nombre or nombre_archivo_desde_url(url)
+        webp = convertir_poster_a_webp(resp.content)
+        if webp is not None:
+            filename = nombre_poster_webp(filename)
 
         local_path = os.path.join(output_dir, filename)
 
         with open(local_path, "wb") as f:
-            f.write(resp.content)
+            f.write(webp if webp is not None else resp.content)
 
         return f"/posters/{filename}"
     except Exception as e:
@@ -2062,7 +2098,7 @@ def escanear_cinemark_directo(fecha: str, debug: bool = False, descargar_imagene
             if corporativo not in imagenes_movie:
                 local = poster_local_existente(titulo, url_pelicula)
                 poster_url = movie.get("posterUrl") or ""
-                nombre_poster = f"cinemark-{slug_desde_texto(movie_slug or titulo)}.jpg"
+                nombre_poster = f"cinemark-{slug_desde_texto(movie_slug or titulo)}.webp"
                 ruta_poster = os.path.join("public/posters", nombre_poster)
                 if not local and os.path.exists(ruta_poster):
                     local = f"/posters/{nombre_poster}"
@@ -2880,10 +2916,10 @@ def escanear_cinepolis_directo(fecha: str, debug: bool = False, descargar_imagen
                 if media.get("code") == "poster":
                     break
         local = poster_local_existente(titulo, "")
-        nombre_archivo = f"cinepolis-{slug_desde_texto(movie_id)}.jpg"
+        nombre_archivo = f"cinepolis-{slug_desde_texto(movie_id)}.webp"
         candidato = os.path.join("public/posters", nombre_archivo)
         if not local and not os.path.exists(candidato):
-            nombre_titulo = f"cinepolis-{slug_desde_texto(titulo)}.jpg"
+            nombre_titulo = f"cinepolis-{slug_desde_texto(titulo)}.webp"
             candidato_titulo = os.path.join("public/posters", nombre_titulo)
             if os.path.exists(candidato_titulo):
                 nombre_archivo, candidato = nombre_titulo, candidato_titulo
@@ -3121,10 +3157,10 @@ def escanear_showcase_directo(fecha: str, debug: bool = False, descargar_imagene
             continue
         url_pelicula = f"https://entradas.todoshowcase.com/showcase/pelicula?filmid={film_id}"
         imagen = poster_local_existente(titulo, url_pelicula)
-        nombre_archivo = f"showcase-{film_id}.jpg"
+        nombre_archivo = f"showcase-{film_id}.webp"
         ruta = os.path.join("public/posters", nombre_archivo)
         if not imagen and not os.path.exists(ruta):
-            nombre_titulo = f"showcase-{slug_desde_texto(titulo)}.jpg"
+            nombre_titulo = f"showcase-{slug_desde_texto(titulo)}.webp"
             ruta_titulo = os.path.join("public/posters", nombre_titulo)
             if os.path.exists(ruta_titulo):
                 nombre_archivo, ruta = nombre_titulo, ruta_titulo
@@ -3661,9 +3697,18 @@ def escanear(
     )
 
 
+def limpiar_json(valor):
+    """Quita claves nulas para achicar los JSON de cartelera."""
+    if isinstance(valor, dict):
+        return {clave: limpiar_json(v) for clave, v in valor.items() if v is not None}
+    if isinstance(valor, list):
+        return [limpiar_json(v) for v in valor]
+    return valor
+
+
 def exportar_json(cines: list, path: str):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    data = [asdict(c) for c in cines]
+    data = limpiar_json([asdict(c) for c in cines])
     for cine in data:
         for pelicula in cine["peliculas"]:
             if not pelicula.get("imagen"):
@@ -3672,7 +3717,7 @@ def exportar_json(cines: list, path: str):
                     pelicula.get("url", ""),
                 )
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 
 
 def precio_a_dict(precio: tuple, formato: str) -> dict:

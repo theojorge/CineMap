@@ -12,8 +12,7 @@ import {
   shortFormat,
   todayAR,
 } from "@/lib/utils";
-import { useMemo, useEffect } from "react";
-import { preloadImage } from "@/lib/image-cache";
+import { useMemo } from "react";
 import { PosterFallback } from "@/components/poster-fallback";
 
 type Props = {
@@ -54,15 +53,6 @@ export function CinemaPanel({
       }))
       .filter((p) => p.funciones.length > 0);
   }, [cine, selectedDate]);
-
-  // Preload images
-  useEffect(() => {
-    filteredPeliculas.forEach((p) => {
-      if (p.imagen) {
-        preloadImage(p.imagen).catch(() => {});
-      }
-    });
-  }, [filteredPeliculas]);
 
   const n = filteredPeliculas.reduce((sum, p) => sum + p.funciones.length, 0);
   const esHoy = !selectedDate || selectedDate === todayAR();
@@ -150,6 +140,7 @@ export function CinemaPanel({
                       src={p.imagen}
                       alt={`Póster de ${p.titulo}`}
                       loading="lazy"
+                      decoding="async"
                       width="56"
                       height="80"
                       className="h-20 w-14 shrink-0 rounded-sm object-cover"

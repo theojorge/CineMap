@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   QueryClient,
@@ -11,7 +11,6 @@ import { MapLoader } from "@/components/map/map-loader";
 import { SearchBar, type FiltrosCartelera } from "@/components/search-bar";
 import { CinemaPanel } from "@/components/cinema-panel";
 import { MoviePanel } from "@/components/movie-panel";
-import { MoviePopup } from "@/components/movie-popup";
 import { getCartelera } from "@/lib/cines/api";
 import { getCarteleraMeta } from "@/lib/cines/meta";
 import { CINES } from "@/lib/cines/seed";
@@ -36,6 +35,10 @@ import {
 } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({ component: Home });
+
+const MoviePopup = lazy(() =>
+  import("@/components/movie-popup").then((modulo) => ({ default: modulo.MoviePopup })),
+);
 
 function Home() {
   const [client] = useState(
@@ -224,19 +227,22 @@ function CarteleraApp() {
     }
   }, [cartelera.data, cines, date, selectedMovie, selectedSlug]);
 
-  // Prefetch de fechas adyacentes para cambiar de día sin espera.
+  // Prefetch de fechas adyacentes en segundo plano, sin competir con la carga inicial.
   useEffect(() => {
     if (!cartelera.data) return;
     const idx = dates.indexOf(date);
-    for (const i of [idx - 1, idx + 1]) {
-      const d = dates[i];
-      if (!d) continue;
-      void queryClient.prefetchQuery({
-        queryKey: ["cartelera", d],
-        queryFn: () => getCartelera(d),
-        staleTime: 5 * 60 * 1000,
-      });
-    }
+    const timer = window.setTimeout(() => {
+      for (const i of [idx - 1, idx + 1]) {
+        const d = dates[i];
+        if (!d) continue;
+        void queryClient.prefetchQuery({
+          queryKey: ["cartelera", d],
+          queryFn: () => getCartelera(d),
+          staleTime: 5 * 60 * 1000,
+        });
+      }
+    }, 1500);
+    return () => window.clearTimeout(timer);
   }, [date, dates, cartelera.data, queryClient]);
 
   const cinesFiltrados = useMemo(() => {
@@ -472,18 +478,20 @@ function CarteleraApp() {
         </div>
 
         {selectedFuncion && selected ? (
-          <MoviePopup
-            key={`${selectedFuncion.cineSlug}-${selectedFuncion.movieTitle}-${selectedFuncion.funcion.horario}-${selectedFuncion.funcion.formato}`}
-            movieTitle={selectedFuncion.movieTitle}
-            cineName={selected.nombre}
-            cineDireccion={selected.direccion}
-            cadena={selected.cadena}
-            fecha={date}
-            funcion={selectedFuncion.funcion}
-            movieImage={selectedFuncion.movieImage}
-            movieUrl={selectedFuncion.movieUrl}
-            onClose={cerrarFuncion}
-          />
+          <Suspense fallback={null}>
+            <MoviePopup
+              key={`${selectedFuncion.cineSlug}-${selectedFuncion.movieTitle}-${selectedFuncion.funcion.horario}-${selectedFuncion.funcion.formato}`}
+              movieTitle={selectedFuncion.movieTitle}
+              cineName={selected.nombre}
+              cineDireccion={selected.direccion}
+              cadena={selected.cadena}
+              fecha={date}
+              funcion={selectedFuncion.funcion}
+              movieImage={selectedFuncion.movieImage}
+              movieUrl={selectedFuncion.movieUrl}
+              onClose={cerrarFuncion}
+            />
+          </Suspense>
         ) : null}
       </div>
     </main>

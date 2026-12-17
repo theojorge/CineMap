@@ -11,7 +11,6 @@ import {
   type Showtime,
 } from "@/lib/cartelera";
 import { formatFullDate, formatPrice, shortFormat } from "@/lib/utils";
-import { preloadImage } from "@/lib/image-cache";
 
 type Props = {
   movieTitle: string;
@@ -66,12 +65,6 @@ export function MoviePanel({
   const [filtrosMovilAbiertos, setFiltrosMovilAbiertos] = useState(false);
 
   useEffect(() => {
-    if (movieImage) {
-      preloadImage(movieImage).catch(() => {});
-    }
-  }, [movieImage]);
-
-  useEffect(() => {
     setFiltros(FILTROS_FUNCIONES_DEFAULT);
     setFiltrosMovilAbiertos(false);
   }, [movieKey]);
@@ -106,7 +99,8 @@ export function MoviePanel({
           <img
             src={movieImage}
             alt={`Póster de ${movieTitle}`}
-            loading="lazy"
+            loading="eager"
+            decoding="async"
             width="56"
             height="80"
             className="h-16 w-12 shrink-0 rounded-sm object-cover md:h-20 md:w-14"

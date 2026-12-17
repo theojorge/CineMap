@@ -183,6 +183,10 @@ export function MoviePopup({
               <img
                 src={movieImage}
                 alt={`Póster de ${movieTitle}`}
+                loading="eager"
+                decoding="async"
+                width="96"
+                height="144"
                 className="aspect-[2/3] w-24 rounded-md border border-border object-cover"
               />
             ) : (

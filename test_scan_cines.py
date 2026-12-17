@@ -18,6 +18,9 @@ from scan_cines import (
     extraer_cards_v2,
     extraer_codigos_atlas,
     extraer_df_booking,
+    convertir_poster_a_webp,
+    limpiar_json,
+    nombre_poster_webp,
     fecha_df_multiplex,
     formato_cinepolis,
     formato_directo,
@@ -631,6 +634,32 @@ class TestPreciosDirectos(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(sesion.llamadas, 3)
         self.assertEqual([c.args[0] for c in dormir.call_args_list], [1, 2])
+
+
+class TestPostersYJson(unittest.TestCase):
+    def test_nombre_poster_webp(self):
+        self.assertEqual(nombre_poster_webp("cinepolis-duna.jpg"), "cinepolis-duna.webp")
+        self.assertEqual(nombre_poster_webp("showcase-6079.jpeg"), "showcase-6079.webp")
+
+    def test_convertir_poster_a_webp_redimensiona(self):
+        from io import BytesIO
+
+        from PIL import Image
+
+        buf = BytesIO()
+        Image.new("RGB", (800, 1200), (20, 30, 40)).save(buf, format="JPEG")
+        salida = convertir_poster_a_webp(buf.getvalue(), max_width=400)
+        self.assertIsNotNone(salida)
+        with Image.open(BytesIO(salida)) as img:
+            self.assertEqual(img.format, "WEBP")
+            self.assertEqual(img.size, (400, 600))
+        self.assertIsNone(convertir_poster_a_webp(b"no es una imagen"))
+
+    def test_limpiar_json_quita_nulos_anidados(self):
+        self.assertEqual(
+            limpiar_json({"a": 1, "b": None, "c": [{"d": None, "e": "x"}]}),
+            {"a": 1, "c": [{"e": "x"}]},
+        )
 
 
 class TestFormatoCinepolis(unittest.TestCase):

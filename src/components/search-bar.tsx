@@ -1,9 +1,7 @@
-import { useEffect } from "react";
 import { Crosshair, ChevronDown, MapPin, Search, Star, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn, formatDayLabel } from "@/lib/utils";
 import type { CineSearchResult, MovieSearchResult } from "@/lib/cartelera";
-import { preloadImage } from "@/lib/image-cache";
 import { PosterFallback } from "@/components/poster-fallback";
 
 export type FiltrosCartelera = {
@@ -62,15 +60,6 @@ export function SearchBar({
   const hayFiltros =
     filtros.zona !== "" || filtros.cadena !== "" || filtros.soloFavoritos;
 
-  // Preload images for search results
-  useEffect(() => {
-    movieMatches.forEach((m) => {
-      if (m.movieImage) {
-        preloadImage(m.movieImage).catch(() => {});
-      }
-    });
-  }, [movieMatches]);
-
   return (
     <div className="pointer-events-auto flex w-full max-w-xl flex-col gap-2">
       <div className="rounded-xl border border-border bg-surface/95 p-2 shadow-panel backdrop-blur-sm">
@@ -126,6 +115,7 @@ export function SearchBar({
                           src={m.movieImage}
                           alt={`Póster de ${m.movieTitle}`}
                           loading="lazy"
+                          decoding="async"
                           width="32"
                           height="48"
                           className="h-12 w-8 shrink-0 rounded-sm object-cover"

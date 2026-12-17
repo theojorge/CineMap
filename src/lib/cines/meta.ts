@@ -4,7 +4,7 @@ export type CarteleraMeta = {
 };
 
 export async function getCarteleraMeta(): Promise<CarteleraMeta | null> {
-  const response = await fetch(`/cartelera/meta.json`, { cache: "no-store" });
+  const response = await fetch(`/cartelera/meta.json`);
   if (!response.ok) return null;
   try {
     return (await response.json()) as CarteleraMeta;
