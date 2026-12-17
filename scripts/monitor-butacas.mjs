@@ -1,10 +1,7 @@
 import process from "node:process";
 import { chromium } from "playwright";
 
-const BASE_URL = (process.env.MONITOR_URL ?? "https://cinemap-seven.vercel.app").replace(
-  /\/$/,
-  "",
-);
+const BASE_URL = (process.env.MONITOR_URL ?? "https://cinemap-seven.vercel.app").replace(/\/$/, "");
 const WEBHOOK = process.env.MONITOR_WEBHOOK_URL ?? "";
 const TIMEOUT_MS = Number(process.env.MONITOR_BUTACAS_TIMEOUT_MS ?? 45_000);
 const SYSTEM_CHROME = process.env.PLAYWRIGHT_CHANNEL || "";
@@ -267,9 +264,7 @@ async function main() {
     });
     await context.route("**/*", (route) => {
       const url = route.request().url();
-      if (
-        /tile\.openstreetmap\.org|fonts\.(googleapis|gstatic)\.com|\/posters\//.test(url)
-      ) {
+      if (/tile\.openstreetmap\.org|fonts\.(googleapis|gstatic)\.com|\/posters\//.test(url)) {
         return route.abort();
       }
       return route.continue();
