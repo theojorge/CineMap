@@ -1,7 +1,6 @@
 import type { Butaca } from "./butacas";
 
 export const CINEPOLIS_TICKET_URL = "https://api-g.cinepolis.com/v1/ticket/graphql";
-export const CINEPOLIS_PROXY_PATH = "/api/cinepolis-proxy";
 
 export type DatosFuncionCinepolis = {
   sessionId: string;

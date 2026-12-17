@@ -73,7 +73,7 @@ python validate_cartelera.py --json-dir public/cartelera
 - **`POST /api/monitor`**: recibe errores del cliente (error boundary, fallas de butacas, errores no capturados) y los registra en los logs de Vercel; si `MONITOR_WEBHOOK_URL` está configurado, también los envía a Slack/Discord.
 - **`node scripts/monitor.mjs`**: chequea la home, `/api/health`, `precios.json` y las carteleras de hoy/mañana/pasado mañana en producción: cadenas presentes, cobertura de precios generales, ids de butacas y cantidad de cines/funciones.
 - **`node scripts/monitor-butacas.mjs`**: chequeo sintético con Playwright que abre una función real de cada cadena (Cinemark, Multiplex, Atlas, Cinépolis y Showcase), pulsa "Ver butacas" y verifica que cargue el mapa completo (o el resumen de disponibilidad en Cinemark).
-- **Cinépolis en producción**: las butacas se piden primero al proxy same-origin `/api/cinepolis-proxy` (rewrite de Vercel hacia la API de Cinépolis), después directo desde el navegador y por último al serverless como respaldo.
+- **Cinépolis en producción**: las butacas se piden primero directo desde el navegador a su API GraphQL pública (permite CORS); si falla, se usa el flujo server-side con `wreq-js` como respaldo. Cloudflare bloquea las salidas de Vercel (serverless y edge), por eso el navegador es el camino principal.
 - **GitHub Actions `Monitor production`**: corre el monitor cada hora y después de cada `Update cartelera`; incluye el chequeo sintético de butacas y abre/actualiza un issue con label `monitor` si algo falla y lo cierra cuando se recupera. Se puede configurar `MONITOR_WEBHOOK_URL` como secret para avisos externos.
 
 ```bash

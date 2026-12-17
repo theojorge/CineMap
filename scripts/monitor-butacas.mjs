@@ -96,11 +96,12 @@ async function traerCartelera(fecha) {
 async function elegirFunciones() {
   const hoy = fechaAR(0);
   const ahora = ahoraMinutosAR();
-  const pendientes = new Map(CHAINS.map((c) => [c.nombre, null]));
+  const pendientes = new Map(CHAINS.map((c) => [c.nombre, []]));
   const erroresFecha = [];
+  let faltanCadenas = true;
 
   for (const offset of [0, 1, 2]) {
-    if ([...pendientes.values()].every(Boolean)) break;
+    if (!faltanCadenas) break;
     const fecha = fechaAR(offset);
     let cines;
     try {
@@ -112,8 +113,9 @@ async function elegirFunciones() {
     if (!Array.isArray(cines)) continue;
 
     for (const cadena of CHAINS) {
-      if (pendientes.get(cadena.nombre)) continue;
-      let mejor = null;
+      const lista = pendientes.get(cadena.nombre);
+      if (lista.length >= 4) continue;
+      const candidatos = [];
       for (const cine of cines) {
         if (!cadena.test(cine)) continue;
         for (const pelicula of cine.peliculas ?? []) {
@@ -121,13 +123,16 @@ async function elegirFunciones() {
             if (!cadena.tienePayload(funcion)) continue;
             const mins = minutosDeHorario(funcion.horario);
             if (fecha === hoy && (mins === null || mins <= ahora + 30)) continue;
-            const candidato = { fecha, cine, pelicula, funcion, mins: mins ?? 0 };
-            if (!mejor || candidato.mins < mejor.mins) mejor = candidato;
+            candidatos.push({ fecha, cine, pelicula, funcion, mins: mins ?? 0 });
           }
         }
       }
-      if (mejor) pendientes.set(cadena.nombre, mejor);
+      candidatos.sort((a, b) => a.mins - b.mins);
+      // Dos candidatos por fecha: si una función puntual falla (sesión
+      // vencida, cancelada, etc.) se prueba la siguiente antes de alertar.
+      lista.push(...candidatos.slice(0, 2));
     }
+    faltanCadenas = [...pendientes.values()].some((lista) => lista.length < 2);
   }
 
   return {
@@ -149,7 +154,12 @@ async function lanzarNavegador() {
 
 async function revisarCadena(page, cadena, candidato) {
   if (!candidato) {
-    return { ok: false, error: "No se encontró una función futura con datos de butacas" };
+    return {
+      ok: false,
+      error: "No se encontró una función futura con datos de butacas",
+      cine: "",
+      horario: "",
+    };
   }
   const { fecha, cine, pelicula, funcion } = candidato;
   const params = new URLSearchParams({
@@ -260,8 +270,26 @@ async function main() {
     });
     const page = await context.newPage();
     for (const cadena of CHAINS) {
-      const candidato = seleccion[cadena.nombre];
-      const resultado = await revisarCadena(page, cadena, candidato);
+      const candidatos = seleccion[cadena.nombre] ?? [];
+      let resultado = null;
+      const intentosFallidos = [];
+      for (const candidato of candidatos) {
+        resultado = await revisarCadena(page, cadena, candidato);
+        if (resultado.ok) break;
+        intentosFallidos.push(`${resultado.cine} ${resultado.horario}: ${resultado.error}`);
+      }
+      if (!resultado || !resultado.ok) {
+        resultado = {
+          ok: false,
+          error:
+            intentosFallidos.length > 0
+              ? intentosFallidos.join(" | ").slice(0, 600)
+              : "No se encontró una función futura con datos de butacas",
+          intentos: candidatos.length,
+        };
+      } else {
+        resultado.intentos = intentosFallidos.length + 1;
+      }
       checks[cadena.nombre] = resultado;
       if (!resultado.ok) {
         problemas.push(`${cadena.nombre}: ${resultado.error}`);

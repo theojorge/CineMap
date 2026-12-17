@@ -2,12 +2,6 @@
   "regions": [
     "gru1"
   ],
-  "rewrites": [
-    {
-      "source": "/api/cinepolis-proxy",
-      "destination": "https://api-g.cinepolis.com/v1/ticket/graphql"
-    }
-  ],
   "headers": [
     {
       "source": "/",

@@ -170,8 +170,9 @@ async function obtenerButacasServidor(
 export async function consultarButacasPlan(
   plan: PlanButacas & { disponible: true },
 ): Promise<ResultadoButacas> {
-  // Cinépolis: el proxy same-origin (+ fallback directo del navegador) es más
-  // rápido y confiable que el serverless, al que Cloudflare le devuelve 403.
+  // Cinépolis: el pedido directo desde el navegador es más rápido y confiable
+  // que el serverless, al que Cloudflare le devuelve 403. Si falla, se intenta
+  // el flujo server-side como respaldo.
   let errorCliente: unknown = null;
   if (plan.tipo === "cinepolis" && typeof window !== "undefined") {
     try {
@@ -180,7 +181,7 @@ export async function consultarButacasPlan(
       if (butacas.length > 0) return { butacas };
     } catch (error) {
       errorCliente = error;
-      console.error("[butacas][cinepolis] proxy/cliente:", error);
+      console.error("[butacas][cinepolis] cliente:", error);
     }
   }
 
