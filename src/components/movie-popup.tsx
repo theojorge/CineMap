@@ -225,6 +225,21 @@ export function MoviePopup({
             Comprar entradas
             <ExternalLink className="size-4" />
           </a>
+          <a
+            href={urlReporteDato({
+              cadena,
+              cineName,
+              cineDireccion,
+              movieTitle,
+              fecha,
+              funcion,
+            })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex text-[11px] text-fg-subtle underline-offset-2 hover:text-fg hover:underline"
+          >
+            ¿Dato incorrecto? Reportar
+          </a>
         </div>
         {butacasOpen ? (
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden border-t border-border">
@@ -246,6 +261,33 @@ export function MoviePopup({
       </div>
     </div>
   );
+}
+
+function urlReporteDato(datos: {
+  cadena: string;
+  cineName: string;
+  cineDireccion?: string;
+  movieTitle: string;
+  fecha: string;
+  funcion: Funcion;
+}): string {
+  const pagina = typeof window !== "undefined" ? window.location.href : "";
+  const cuerpo = [
+    "Contame qué dato está mal (precio, butaca, sala, horario, etc.):",
+    "",
+    `- Cadena: ${datos.cadena}`,
+    `- Cine: ${datos.cineName}${datos.cineDireccion ? ` (${datos.cineDireccion})` : ""}`,
+    `- Película: ${datos.movieTitle}`,
+    `- Fecha: ${datos.fecha}`,
+    `- Función: ${datos.funcion.horario} — ${datos.funcion.formato}`,
+    `- Página: ${pagina}`,
+  ].join("\n");
+  const params = new URLSearchParams({
+    title: `Dato incorrecto: ${datos.cadena} - ${datos.movieTitle} (${datos.funcion.horario})`,
+    body: cuerpo,
+    labels: "datos",
+  });
+  return `https://github.com/theojorge/CineMap/issues/new?${params.toString()}`;
 }
 
 function mensajeSinButacas(cadena: string): string {

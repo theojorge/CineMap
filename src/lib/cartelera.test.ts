@@ -138,4 +138,42 @@ describe("filtros y orden de funciones", () => {
     expect(grupos).toHaveLength(2);
     expect(grupos[0].showtimes).toHaveLength(2);
   });
+
+  test("ordenar por cine agrupa por cadena y luego por nombre de cine", () => {
+    const cines = [
+      {
+        ...cine("cine-z", "Zeta", "Showcase"),
+        peliculas: [
+          {
+            titulo: "Test",
+            url: "https://example.com/test",
+            funciones: [{ ...FUNCION_BASE, horario: "09:00" }],
+          },
+        ],
+      },
+      {
+        ...cine("cine-b", "Beta", "Cinemark Hoyts"),
+        peliculas: [
+          {
+            titulo: "Test",
+            url: "https://example.com/test",
+            funciones: [{ ...FUNCION_BASE, horario: "10:00" }],
+          },
+        ],
+      },
+      {
+        ...cine("cine-a", "Alfa", "Cinemark Hoyts"),
+        peliculas: [
+          {
+            titulo: "Test",
+            url: "https://example.com/test",
+            funciones: [{ ...FUNCION_BASE, horario: "12:00" }],
+          },
+        ],
+      },
+    ];
+    const delTest = obtenerShowtimes(cines, "test", MANANA).showtimes;
+    const grupos = agruparPorCine(delTest, "cine");
+    expect(grupos.map((g) => g.cine.nombre)).toEqual(["Alfa", "Beta", "Zeta"]);
+  });
 });

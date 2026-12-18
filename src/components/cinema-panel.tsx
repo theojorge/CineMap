@@ -60,7 +60,7 @@ export function CinemaPanel({
 
   return (
     <aside
-      className={`pointer-events-auto flex max-h-[60vh] w-full shrink-0 flex-col overflow-hidden rounded-t-xl border border-border bg-surface shadow-panel md:h-full md:max-h-none md:w-96 md:rounded-xl ${className ?? ""}`}
+      className={`pointer-events-auto flex max-h-[72vh] w-full shrink-0 flex-col overflow-hidden rounded-t-xl border border-border bg-surface shadow-panel md:h-full md:max-h-none md:w-[26rem] md:rounded-xl lg:w-[30rem] xl:w-[34rem] ${className ?? ""}`}
       aria-label={`Cine ${cine.nombre}`}
     >
       <header className="flex items-start gap-3 border-b border-border p-4">

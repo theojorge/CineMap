@@ -6,9 +6,9 @@ Mapa interactivo de cines de CABA y GBA con cartelera por día, precios, promoci
 
 - **Mapa Leaflet** con los 42 cines del seed, filtros por zona/cadena/favoritos y búsqueda por película o cine.
 - **Cartelera de 7 días** (`public/cartelera/YYYY-MM-DD.json`) con precios resueltos desde `precios.json` y promociones por día/cadena/formato.
-- **Panel de película** con todas las funciones agrupadas por cine, filtros por cadena/idioma/formato y orden por horario, precio o cine.
-- **Panel de cine** con cartelera del día, distancia si compartís ubicación, link "Cómo llegar" y favoritos.
-- **Popup de función** con precios, link de compra, botón de compartir, agregar a Google Calendar y **mapa de butacas**:
+- **Panel de película** amplio, con todas las funciones agrupadas por cine, filtros por cadena/idioma/formato y orden por horario, precio o cadena+cine.
+- **Panel de cine** amplio con cartelera del día, distancia si compartís ubicación, link "Cómo llegar" y favoritos.
+- **Popup de función** con precios, link de compra, botón de compartir, agregar a Google Calendar, link "¿Dato incorrecto? Reportar" y **mapa de butacas**:
   - Multiplex: mapa completo de asientos.
   - Atlas: mapa completo de asientos sin login (vía `wreq-js`); requiere que la red permita acceder a `atlascines.com` (en redes corporativas con firewall puede quedar bloqueado).
   - Cinemark: mapa completo de asientos con login automático (`CINEMARK_USER` / `CINEMARK_PASS` en `.env`) que obtiene la sesión y el token de canal frescos; si el login no está configurado o falla, muestra la disponibilidad pública (libres/capacidad).

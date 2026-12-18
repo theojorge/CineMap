@@ -274,6 +274,8 @@ export function filtrarShowtimes(
 
   if (filtros.orden === "cine") {
     return filtrados.sort((a, b) => {
+      const cadena = a.cine.cadena.localeCompare(b.cine.cadena, "es");
+      if (cadena !== 0) return cadena;
       const nombre = a.cine.nombre.localeCompare(b.cine.nombre, "es");
       if (nombre !== 0) return nombre;
       return (
@@ -303,7 +305,10 @@ export type GrupoCine = {
   showtimes: Showtime[];
 };
 
-export function agruparPorCine(showtimes: Showtime[], orden: "hora" | "precio"): GrupoCine[] {
+export function agruparPorCine(
+  showtimes: Showtime[],
+  orden: "hora" | "precio" | "cine" = "hora",
+): GrupoCine[] {
   const grupos = new Map<string, GrupoCine>();
   for (const showtime of showtimes) {
     let grupo = grupos.get(showtime.cine.slug);
@@ -328,8 +333,29 @@ export function agruparPorCine(showtimes: Showtime[], orden: "hora" | "precio"):
     });
   }
   return lista.sort((a, b) => {
-    const minA = Math.min(...a.showtimes.map((s) => parseHorarioMinutes(s.funcion.horario) ?? 9999));
-    const minB = Math.min(...b.showtimes.map((s) => parseHorarioMinutes(s.funcion.horario) ?? 9999));
+    if (orden === "cine") {
+      // Agrupa por cadena y, dentro de cada una, por nombre de cine.
+      const cadena = a.cine.cadena.localeCompare(b.cine.cadena, "es");
+      if (cadena !== 0) return cadena;
+      const nombre = a.cine.nombre.localeCompare(b.cine.nombre, "es");
+      if (nombre !== 0) return nombre;
+      return a.cine.slug.localeCompare(b.cine.slug, "es");
+    }
+    if (orden === "precio") {
+      const precioA = Math.min(
+        ...a.showtimes.map((s) => s.funcion.precio_general ?? Number.MAX_SAFE_INTEGER),
+      );
+      const precioB = Math.min(
+        ...b.showtimes.map((s) => s.funcion.precio_general ?? Number.MAX_SAFE_INTEGER),
+      );
+      if (precioA !== precioB) return precioA - precioB;
+    }
+    const minA = Math.min(
+      ...a.showtimes.map((s) => parseHorarioMinutes(s.funcion.horario) ?? 9999),
+    );
+    const minB = Math.min(
+      ...b.showtimes.map((s) => parseHorarioMinutes(s.funcion.horario) ?? 9999),
+    );
     if (minA !== minB) return minA - minB;
     return a.cine.nombre.localeCompare(b.cine.nombre, "es");
   });
