@@ -61,7 +61,7 @@ export function SearchBar({
     filtros.zona !== "" || filtros.cadena !== "" || filtros.soloFavoritos;
 
   return (
-    <div className="pointer-events-auto flex w-full max-w-2xl flex-col gap-2">
+    <div className="pointer-events-auto flex w-full max-w-4xl flex-col gap-2">
       <div className="rounded-xl border border-border bg-surface/95 p-2 shadow-panel backdrop-blur-sm">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle" />
@@ -99,7 +99,7 @@ export function SearchBar({
                 id="search-results"
                 role="listbox"
                 aria-label="Resultados de búsqueda"
-                className="scrollbar-slim max-h-[min(65vh,32rem)] overflow-y-auto"
+                className="scrollbar-slim max-h-[min(75vh,40rem)] overflow-y-auto"
               >
                 {movieMatches.slice(0, 10).map((m) => (
                   <li key={m.movieKey} role="presentation">

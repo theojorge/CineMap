@@ -91,7 +91,7 @@ export function MoviePanel({
 
   return (
     <aside
-      className={`pointer-events-auto flex max-h-[72vh] w-full shrink-0 flex-col overflow-hidden rounded-t-xl border border-border bg-surface shadow-panel md:h-full md:max-h-none md:w-[32rem] md:rounded-xl lg:w-[36rem] xl:w-[40rem] ${className ?? ""}`}
+      className={`pointer-events-auto flex max-h-[85vh] w-full shrink-0 flex-col overflow-hidden rounded-t-xl border border-border bg-surface shadow-panel md:h-full md:max-h-none md:w-[min(64vw,72rem)] md:rounded-xl ${className ?? ""}`}
       aria-label={`Funciones de ${movieTitle}`}
     >
       <header className="flex items-start gap-3 border-b border-border p-3 md:p-4">
