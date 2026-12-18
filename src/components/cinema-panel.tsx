@@ -1,4 +1,4 @@
-import { ExternalLink, MapPin, Navigation, Star, X } from "lucide-react";
+import { ExternalLink, MapPin, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { Cine, CineSeed, Funcion } from "@/lib/cines/types";
@@ -63,67 +63,69 @@ export function CinemaPanel({
       className={`pointer-events-auto flex max-h-[85vh] w-full shrink-0 flex-col overflow-hidden rounded-t-xl border border-border bg-surface shadow-panel md:h-full md:max-h-none md:w-[58vw] md:rounded-xl ${className ?? ""}`}
       aria-label={`Cine ${cine.nombre}`}
     >
-      <header className="flex items-start gap-3 border-b border-border p-4">
+      <header className="flex items-start gap-2 border-b border-border px-4 py-2">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">
-            {cine.cadena} · {cine.zona}
-          </p>
-          <h2 className="font-display text-xl leading-tight text-fg">{cine.nombre}</h2>
-          <p className="mt-1 flex items-start gap-1.5 text-sm text-fg-muted">
-            <MapPin className="mt-0.5 size-3.5 shrink-0" />
-            <span>{cine.direccion}</span>
-          </p>
-          {distancia !== null ? (
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-fg-muted">
-              <Navigation className="size-3.5 shrink-0" />
-              A {formatDistancia(distancia)} de tu ubicación
+          <div className="flex items-center gap-2">
+            <p className="shrink-0 text-[10px] font-medium tracking-wide text-fg-muted uppercase">
+              {cine.cadena} · {cine.zona}
             </p>
-          ) : null}
-          {selectedDate && !esHoy ? (
-            <p className="mt-1 text-xs text-fg-subtle capitalize">{formatFullDate(selectedDate)}</p>
-          ) : null}
+            {loaded && n > 0 ? (
+              <Badge className="shrink-0 px-1.5 py-0 text-[10px] tabular-nums">
+                {n} {n === 1 ? "función" : "funciones"}
+              </Badge>
+            ) : null}
+          </div>
+          <h2 className="truncate font-display text-lg leading-tight text-fg">{cine.nombre}</h2>
+          <p className="mt-0.5 flex items-center gap-1 text-[11px] text-fg-muted">
+            <MapPin className="size-3 shrink-0" />
+            <span className="truncate">
+              {cine.direccion}
+              {selectedDate && !esHoy ? ` · ${formatFullDate(selectedDate)}` : ""}
+              {distancia !== null ? ` · A ${formatDistancia(distancia)}` : ""}
+            </span>
+          </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-0.5">
           {onToggleFavorito ? (
             <button
               type="button"
               onClick={onToggleFavorito}
-              className={`flex size-11 items-center justify-center rounded-md hover:bg-surface-2 ${
+              className={`flex size-9 items-center justify-center rounded-md hover:bg-surface-2 ${
                 esFavorito ? "text-amber-300" : "text-fg-muted hover:text-fg"
               }`}
               aria-label={esFavorito ? "Quitar de favoritos" : "Agregar a favoritos"}
               aria-pressed={Boolean(esFavorito)}
               title={esFavorito ? "Quitar de favoritos" : "Agregar a favoritos"}
             >
-              <Star className={`size-5 ${esFavorito ? "fill-current" : ""}`} />
+              <Star className={`size-4 ${esFavorito ? "fill-current" : ""}`} />
             </button>
           ) : null}
           <button
             type="button"
             onClick={onClose}
-            className="flex size-11 shrink-0 items-center justify-center rounded-md text-fg-muted hover:bg-surface-2 hover:text-fg"
+            className="flex size-9 shrink-0 items-center justify-center rounded-md text-fg-muted hover:bg-surface-2 hover:text-fg"
             aria-label="Cerrar"
           >
-            <X className="size-5" />
+            <X className="size-4" />
           </button>
         </div>
       </header>
 
-      <div className="flex flex-wrap gap-2 border-b border-border p-4">
-        <Button asChild className="flex-1 basis-full sm:basis-36">
+      <div className="flex flex-wrap gap-2 border-b border-border px-4 py-2">
+        <Button asChild size="sm" className="flex-1">
           <a href={cine.sitioWeb} target="_blank" rel="noopener noreferrer">
             Comprar entradas
             <ExternalLink />
           </a>
         </Button>
-        <Button asChild variant="outline" className="flex-1 px-3 sm:flex-none">
+        <Button asChild size="sm" variant="outline" className="flex-1 px-3 sm:flex-none">
           <a href={googleMapsUrl(cine.lat, cine.lng)} target="_blank" rel="noopener noreferrer">
             Cómo llegar
           </a>
         </Button>
       </div>
 
-      <div className="scrollbar-slim min-h-0 flex-1 overflow-y-auto p-4">
+      <div className="scrollbar-slim min-h-0 flex-1 overflow-y-auto p-3">
         {!loaded ? (
           <p className="text-sm text-fg-muted">Cargando horarios…</p>
         ) : filteredPeliculas.length === 0 ? (
@@ -131,10 +133,10 @@ export function CinemaPanel({
             {esHoy ? "Sin funciones para hoy." : "Sin funciones para esta fecha."}
           </p>
         ) : (
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col gap-2">
             {filteredPeliculas.map((p) => (
               <li key={p.titulo}>
-                <div className="flex gap-3 rounded-lg border border-border bg-surface-2 p-3">
+                <div className="flex gap-2.5 rounded-lg border border-border bg-surface-2 p-2.5">
                   {p.imagen ? (
                     <img
                       src={p.imagen}
@@ -160,7 +162,7 @@ export function CinemaPanel({
                         {p.funciones.length}
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-2 gap-1.5 2xl:grid-cols-3">
                       {p.funciones.map((f, i) => (
                         <button
                           key={`${f.horario}-${f.formato}-${i}`}
@@ -202,13 +204,6 @@ export function CinemaPanel({
         )}
       </div>
 
-      {loaded && n > 0 ? (
-        <footer className="flex justify-end border-t border-border px-4 py-3">
-          <Badge>
-            {n} {n === 1 ? "función" : "funciones"}
-          </Badge>
-        </footer>
-      ) : null}
     </aside>
   );
 }

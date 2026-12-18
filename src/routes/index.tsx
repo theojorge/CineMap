@@ -397,7 +397,7 @@ function CarteleraApp() {
       </div>
 
       <div className="pointer-events-none absolute inset-0 z-10 flex flex-col">
-        <header className="flex flex-col gap-3 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:p-5">
+        <header className="flex flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-0 md:px-5 md:pt-5 md:pb-0">
           <div className="pointer-events-auto flex w-fit items-baseline gap-2 rounded-lg border border-border bg-surface/90 px-2.5 py-1 shadow-panel backdrop-blur-sm">
             <h1 className="font-display text-2xl tracking-tight text-cream md:text-3xl">CineMap</h1>
             <p className="hidden text-sm text-fg-muted sm:block">CABA y GBA</p>
@@ -448,7 +448,7 @@ function CarteleraApp() {
           ) : null}
         </header>
 
-        <div className="flex min-h-0 flex-1 flex-col justify-end p-3 md:flex-row md:items-stretch md:justify-start md:p-5">
+        <div className="flex min-h-0 flex-1 flex-col justify-end px-3 pt-2 pb-3 md:flex-row md:items-stretch md:justify-start md:px-5 md:pt-2 md:pb-5">
           {mostrarPelicula && selectedMovie ? (
             <MoviePanel
               key={selectedMovie}
