@@ -126,12 +126,25 @@ export function MoviePopup({
       aria-labelledby={titleId}
       className="pointer-events-auto fixed inset-x-3 bottom-3 z-50 flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-panel sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[max(28rem,calc(42vw_-_2.75rem))]"
     >
-      <div className="flex shrink-0 items-start justify-between border-b border-border p-4">
-        <div className="min-w-0 flex-1">
-          <h3 id={titleId} className="font-display text-lg font-medium text-fg">
+      <div
+        className={`flex shrink-0 items-start justify-between border-b border-border ${
+          butacasOpen ? "px-3 py-2" : "p-4"
+        }`}
+      >
+        <div
+          className={`min-w-0 flex-1 ${butacasOpen ? "flex items-baseline gap-2" : ""}`}
+        >
+          <h3
+            id={titleId}
+            className={`font-display font-medium text-fg ${
+              butacasOpen ? "truncate text-base" : "text-lg"
+            }`}
+          >
             {movieTitle}
           </h3>
-          <p className="text-sm text-fg-muted">{cineName}</p>
+          <p className={`${butacasOpen ? "truncate text-xs" : "text-sm"} text-fg-muted`}>
+            {cineName}
+          </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button
@@ -177,7 +190,45 @@ export function MoviePopup({
             : "scrollbar-slim min-h-0 flex-1 overflow-y-auto"
         }
       >
-        <div className="shrink-0 p-4">
+        {butacasOpen ? (
+          <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-3 py-2">
+            <div className="flex min-w-0 items-baseline gap-2">
+              <span className="text-xl leading-none font-bold tabular-nums text-fg">
+                {funcion.horario}
+              </span>
+              <span className="text-sm text-fg-muted">{shortFormat(funcion.formato)}</span>
+            </div>
+            {typeof funcion.precio_general === "number" ? (
+              <span className="text-sm font-medium tabular-nums text-fg">
+                <span className="text-xs text-fg-muted">General </span>
+                {formatPrice(funcion.precio_general)}
+              </span>
+            ) : null}
+            <div className="ml-auto flex items-center gap-1.5">
+              {plan.disponible ? (
+                <button
+                  type="button"
+                  onClick={() => setButacasOpen(false)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2.5 text-xs font-medium text-fg transition-colors hover:border-cream hover:bg-surface"
+                  aria-expanded={true}
+                >
+                  <Armchair className="size-3.5" />
+                  Ocultar butacas
+                </button>
+              ) : null}
+              <a
+                href={funcion.compraUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-accent px-2.5 text-xs font-medium text-accent-foreground hover:bg-accent/90"
+              >
+                Comprar
+                <ExternalLink className="size-3.5" />
+              </a>
+            </div>
+          </div>
+        ) : (
+          <div className="shrink-0 p-4">
           <div className="mb-4 grid grid-cols-[6rem_1fr] gap-4">
             {movieImage ? (
               <img
@@ -211,7 +262,7 @@ export function MoviePopup({
               aria-expanded={butacasOpen}
             >
               <Armchair className="size-4" />
-              {butacasOpen ? "Ocultar butacas" : "Ver butacas"}
+              Ver butacas
             </button>
           ) : (
             <p className="mb-2 text-xs text-fg-subtle">{mensajeSinButacas(cadena)}</p>
@@ -240,9 +291,10 @@ export function MoviePopup({
           >
             ¿Dato incorrecto? Reportar
           </a>
-        </div>
+          </div>
+        )}
         {butacasOpen ? (
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden border-t border-border">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <ButacasMap
               butacas={butacasQuery.data?.butacas ?? []}
               resumen={butacasQuery.data?.resumen}
