@@ -257,16 +257,16 @@ export function SearchBar({
                 </button>
               ) : null}
             </div>
+            {updatedAt ? (
+              <p
+                className="col-span-2 text-right text-[10px] leading-none whitespace-nowrap text-fg-subtle sm:col-span-1 sm:ml-auto sm:self-center"
+                title="Última actualización de la cartelera y los precios"
+              >
+                Datos actualizados {updatedAt}
+              </p>
+            ) : null}
           </div>
         </div>
-        {updatedAt ? (
-          <p
-            className="mt-1.5 px-1 text-right text-[10px] text-fg-subtle"
-            title="Última actualización de la cartelera y los precios"
-          >
-            Datos actualizados {updatedAt}
-          </p>
-        ) : null}
       </div>
       {loading ? (
         <p className="px-1 text-xs text-fg-muted" role="status">
