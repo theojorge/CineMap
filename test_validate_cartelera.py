@@ -1,6 +1,11 @@
 import unittest
 
-from validate_cartelera import minutos_de_horario, resumen, validar_contra_head
+from validate_cartelera import (
+    minutos_de_horario,
+    resumen,
+    validar_contra_head,
+    validar_minimos,
+)
 
 
 def datos(cadena_slug: str, horarios: list[str]) -> list:
@@ -46,6 +51,41 @@ class TestValidarContraHead(unittest.TestCase):
     def test_minutos_de_horario(self):
         self.assertEqual(minutos_de_horario("14:30"), 870)
         self.assertIsNone(minutos_de_horario("mal"))
+
+
+class TestValidarMinimos(unittest.TestCase):
+    def test_fecha_nueva_acepta_horarios_parciales_de_feriado(self):
+        # 24/12 en la primera corrida: sólo Cinemark publicó horarios.
+        cines = datos("cinemark-palermo", ["14:00", "16:00"] * 6)
+        cines = [dict(c, slug=f"cinemark-{i}") for i, c in enumerate(cines * 15)]
+        actual = resumen(cines)
+        errores = validar_minimos(
+            "2026-12-24", actual, es_hoy=False, tiene_previo=False
+        )
+        self.assertEqual(errores, [])
+
+    def test_fecha_nueva_vacia_falla(self):
+        actual = resumen([])
+        errores = validar_minimos(
+            "2026-12-24", actual, es_hoy=False, tiene_previo=False
+        )
+        self.assertTrue(any("fecha nueva" in e for e in errores))
+
+    def test_fecha_existente_sigue_exigiendo_minimos_y_cadenas_clave(self):
+        actual = resumen(datos("cinemark-palermo", ["14:00", "16:00"]))
+        errores = validar_minimos(
+            "2026-12-21", actual, es_hoy=False, tiene_previo=True
+        )
+        self.assertTrue(any("mínimo 25" in e for e in errores))
+        self.assertTrue(any("falta la cadena Multiplex" in e for e in errores))
+        self.assertTrue(any("falta la cadena Showcase" in e for e in errores))
+
+    def test_hoy_no_exige_minimos(self):
+        actual = resumen([])
+        errores = validar_minimos(
+            "2026-12-20", actual, es_hoy=True, tiene_previo=True
+        )
+        self.assertEqual(errores, [])
 
 
 if __name__ == "__main__":
