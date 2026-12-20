@@ -53,9 +53,7 @@ export function parseDatosFuncionShowcase(
 
 function extraerAtributosHtml(tag: string): Record<string, string> {
   const attrs: Record<string, string> = {};
-  for (const m of tag.matchAll(
-    /([a-zA-Z0-9_:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g,
-  )) {
+  for (const m of tag.matchAll(/([a-zA-Z0-9_:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
     attrs[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? "";
   }
   return attrs;
@@ -92,7 +90,9 @@ export function mapearButacasShowcase(html: string): Butaca[] {
       const src = attrs.src ?? "";
       const disabled = /\bdisabled\b/i.test(tag);
       const esDisponible =
-        !disabled && /(avseat|handseat|selseat)/i.test(src) && !/(notav|sold|occ|reserv)/i.test(src);
+        !disabled &&
+        /(avseat|handseat|selseat)/i.test(src) &&
+        !/(notav|sold|occ|reserv)/i.test(src);
       butacas.push({
         X: String(x),
         Y: String(y),
@@ -104,6 +104,7 @@ export function mapearButacasShowcase(html: string): Butaca[] {
         EsZonaPrincipal: "",
         Zona: "general",
         NombreZona: "General",
+        ...(title.includes("-") ? { Fila: title.split("-")[0] } : {}),
       });
     });
   });

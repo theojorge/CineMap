@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { Armchair, Loader2, X } from "lucide-react";
 import type { Butaca } from "@/lib/cines/butacas";
+import {
+  agruparPorSala,
+  construirMapaSala,
+  ROW_LABEL_GAP,
+  ROW_LABEL_W,
+  SEAT_H,
+  SEAT_W,
+  type MapaSala,
+} from "@/lib/cines/butacas-layout";
 import type { ResumenDisponibilidadCinemark } from "@/lib/cines/cinemark";
 
 type Props = {
@@ -35,15 +44,7 @@ export function ButacasMap({ butacas, onClose, isLoading, error, resumen }: Prop
     return <PanelEstado text={mensaje} onClose={onClose} />;
   }
 
-  const zonas = butacas.reduce(
-    (acc, butaca) => {
-      const zona = butaca.NombreZona || "General";
-      if (!acc[zona]) acc[zona] = [];
-      acc[zona].push(butaca);
-      return acc;
-    },
-    {} as Record<string, Butaca[]>,
-  );
+  const salas = agruparPorSala(butacas);
 
   const disponibles = butacas.filter((b) => b.Disponible === "available").length;
   const ocupadas = butacas.filter((b) => b.Disponible === "sold").length;
@@ -79,26 +80,29 @@ export function ButacasMap({ butacas, onClose, isLoading, error, resumen }: Prop
       </header>
 
       <div className="scrollbar-slim min-h-0 flex-1 overflow-y-auto px-4 py-3">
-        {Object.entries(zonas).map(([nombreZona, butacasZona]) => (
-          <div key={nombreZona} className="mb-3 last:mb-0">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-[11px] font-medium text-fg">
-                <Armchair className="size-3 text-fg-subtle" />
-                {nombreZona}
-              </span>
-              <span className="text-[10px] tabular-nums text-fg-subtle">
-                {butacasZona.length} butacas
-              </span>
+        {Array.from(salas.entries()).map(([nombreSala, butacasSala]) => {
+          const mapa = construirMapaSala(nombreSala, butacasSala);
+          return (
+            <div key={nombreSala} className="mb-3 last:mb-0">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-[11px] font-medium text-fg">
+                  <Armchair className="size-3 text-fg-subtle" />
+                  {nombreSala}
+                </span>
+                <span className="text-[10px] tabular-nums text-fg-subtle">
+                  {butacasSala.length} butacas
+                </span>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-[#100f0d] p-2.5">
+                <ButacasGrid
+                  mapa={mapa}
+                  selectedButaca={selectedButaca}
+                  onSelect={setSelectedButaca}
+                />
+              </div>
             </div>
-            <div className="rounded-xl border border-border/70 bg-[#100f0d] p-2.5">
-              <ButacasGrid
-                butacas={butacasZona}
-                selectedButaca={selectedButaca}
-                onSelect={setSelectedButaca}
-              />
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {selectedButaca && (
@@ -231,40 +235,20 @@ function ResumenButacas({
 }
 
 function ButacasGrid({
-  butacas,
+  mapa,
   selectedButaca,
   onSelect,
 }: {
-  butacas: Butaca[];
+  mapa: MapaSala;
   selectedButaca: Butaca | null;
   onSelect: (butaca: Butaca) => void;
 }) {
-  // Agrupar por filas/columnas densas: cada Y distinta = una fila,
-  // cada X distinta = una columna. Evita grillas gigantes con celdas vacías
-  // cuando las coordenadas crudas vienen muy espaciadas.
-  const xs = [...new Set(butacas.map((b) => parseInt(b.X)))].sort((a, b) => a - b);
-  const ys = [...new Set(butacas.map((b) => parseInt(b.Y)))].sort((a, b) => a - b);
-  const xIndex = new Map(xs.map((v, i) => [v, i]));
-  const yIndex = new Map(ys.map((v, i) => [v, i]));
-
-  const width = xs.length;
-  const height = ys.length;
-
-  const positionMap = new Map<string, Butaca>();
-  butacas.forEach((butaca) => {
-    const key = `${xIndex.get(parseInt(butaca.X))},${yIndex.get(parseInt(butaca.Y))}`;
-    positionMap.set(key, butaca);
-  });
-
-  // Tamaño fijo y uniforme: en salas grandes la grilla scrollea en vez de
-  // achicar las butacas.
-  const SEAT_W = 20;
-  const SEAT_H = 18;
+  const anchoTotal = mapa.ancho + ROW_LABEL_W + ROW_LABEL_GAP;
 
   return (
     <div>
       <div className="mb-2.5">
-        <div className="relative mx-auto h-6 w-[72%] overflow-hidden rounded-t-[999px] border-x border-t border-cream/15 bg-gradient-to-b from-cream/[0.08] to-transparent">
+        <div className="relative mx-auto h-6 w-[72%] max-w-[22rem] overflow-hidden rounded-t-[999px] border-x border-t border-cream/15 bg-gradient-to-b from-cream/[0.08] to-transparent">
           <span className="absolute inset-x-0 bottom-1.5 text-center text-[8px] font-semibold uppercase tracking-[0.32em] text-fg-subtle">
             Pantalla
           </span>
@@ -272,72 +256,75 @@ function ButacasGrid({
       </div>
 
       <div className="scrollbar-slim overflow-x-auto pb-1">
-        <div
-          className="mx-auto grid w-max gap-[3px]"
-          style={{ gridTemplateColumns: `repeat(${width}, ${SEAT_W}px)` }}
-        >
-          {Array.from({ length: height }).map((_, y) =>
-            Array.from({ length: width }).map((_, x) => {
-              const key = `${x},${y}`;
-              const butaca = positionMap.get(key);
-
-              if (!butaca) {
-                return <div key={key} style={{ width: SEAT_W, height: SEAT_H }} />;
-              }
-
-              const isAvailable = butaca.Disponible === "available";
-              const isSelected = selectedButaca === butaca;
-              const estado = isAvailable ? "Disponible" : "Ocupada";
-
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => onSelect(butaca)}
-                  style={{ width: SEAT_W, height: SEAT_H }}
-                  className={`flex items-center justify-center rounded-[5px] transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cream/60 ${
-                    isAvailable
-                      ? "text-emerald-400/90 hover:scale-110 hover:bg-emerald-400/15"
-                      : "text-rose-300/40 hover:scale-110 hover:bg-rose-400/10"
-                  } ${isSelected ? "bg-cream/10 ring-1 ring-cream/70" : ""}`}
-                  title={`Butaca ${butaca.Nombre} - ${estado}`}
-                  aria-label={`Butaca ${butaca.Nombre} - ${estado}`}
-                >
-                  <svg viewBox="0 0 20 18" className="size-full" aria-hidden="true">
-                    <rect
-                      x="4"
-                      y="1.5"
-                      width="12"
-                      height="7.5"
-                      rx="2.5"
-                      fill="currentColor"
-                      opacity={isAvailable ? 0.45 : 0.35}
-                    />
-                    <rect
-                      x="2.5"
-                      y="7.5"
-                      width="15"
-                      height="8"
-                      rx="2.5"
-                      fill="currentColor"
-                      opacity={isAvailable ? 0.95 : 0.6}
-                    />
-                    {isAvailable && (
-                      <rect
-                        x="4.5"
-                        y="9.5"
-                        width="11"
-                        height="4"
-                        rx="1.5"
-                        fill="#0c0b0a"
-                        opacity="0.2"
-                      />
-                    )}
-                  </svg>
-                </button>
-              );
-            }),
-          )}
+        <div className="mx-auto flex flex-col gap-1" style={{ width: anchoTotal }}>
+          {mapa.filas.map((fila) => (
+            <div key={fila.y} className="flex items-center" style={{ height: SEAT_H }}>
+              <span
+                className="shrink-0 text-center text-[9px] font-semibold leading-none text-fg-subtle"
+                style={{ width: ROW_LABEL_W }}
+                aria-hidden="true"
+              >
+                {fila.etiqueta}
+              </span>
+              <div
+                className="relative shrink-0"
+                style={{ width: mapa.ancho, height: SEAT_H, marginLeft: ROW_LABEL_GAP }}
+              >
+                {fila.butacas.map(({ butaca, left }) => {
+                  const isAvailable = butaca.Disponible === "available";
+                  const isSelected = selectedButaca === butaca;
+                  const estado = isAvailable ? "Disponible" : "Ocupada";
+                  return (
+                    <button
+                      key={`${fila.y}-${butaca.Zona}-${butaca.Id}`}
+                      type="button"
+                      onClick={() => onSelect(butaca)}
+                      style={{ left, width: SEAT_W, height: SEAT_H }}
+                      className={`absolute top-0 flex items-center justify-center rounded-[5px] transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cream/60 ${
+                        isAvailable
+                          ? "text-emerald-400/90 hover:scale-110 hover:bg-emerald-400/15"
+                          : "text-rose-300/40 hover:scale-110 hover:bg-rose-400/10"
+                      } ${isSelected ? "bg-cream/10 ring-1 ring-cream/70" : ""}`}
+                      title={`Butaca ${butaca.Nombre} - ${estado}`}
+                      aria-label={`Butaca ${butaca.Nombre} - ${estado}`}
+                    >
+                      <svg viewBox="0 0 20 18" className="size-full" aria-hidden="true">
+                        <rect
+                          x="4"
+                          y="1.5"
+                          width="12"
+                          height="7.5"
+                          rx="2.5"
+                          fill="currentColor"
+                          opacity={isAvailable ? 0.45 : 0.35}
+                        />
+                        <rect
+                          x="2.5"
+                          y="7.5"
+                          width="15"
+                          height="8"
+                          rx="2.5"
+                          fill="currentColor"
+                          opacity={isAvailable ? 0.95 : 0.6}
+                        />
+                        {isAvailable && (
+                          <rect
+                            x="4.5"
+                            y="9.5"
+                            width="11"
+                            height="4"
+                            rx="1.5"
+                            fill="#0c0b0a"
+                            opacity="0.2"
+                          />
+                        )}
+                      </svg>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

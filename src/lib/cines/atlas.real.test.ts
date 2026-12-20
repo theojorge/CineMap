@@ -17,6 +17,8 @@ describe("fixtures reales de atlascines.com", () => {
     expect(by).toMatchObject({ available: 160, sold: 2 });
     const g9 = seats!.find((s) => s.Nombre === "G-9");
     expect(g9).toMatchObject({ X: "543", Y: "4", Disponible: "sold" });
+    // El nombre real de la sala sale de zonasData, no del id interno de zona.
+    expect(seats![0]).toMatchObject({ Sala: "SALA 1", NombreZona: "SALA 1", Fila: "K" });
   });
 
   it("parsea la tarjeta v2-tcat del carrito real", () => {

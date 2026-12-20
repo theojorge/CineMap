@@ -72,8 +72,7 @@ export function parseDatosFuncionCinepolis(
   if (typeof parsed !== "object" || parsed === null) return null;
   const obj = parsed as Record<string, unknown>;
   const sessionId = obj.sessionId === undefined ? "" : String(obj.sessionId).trim();
-  const cinemaVistaId =
-    obj.cinemaVistaId === undefined ? "" : String(obj.cinemaVistaId).trim();
+  const cinemaVistaId = obj.cinemaVistaId === undefined ? "" : String(obj.cinemaVistaId).trim();
   if (!sessionId || !cinemaVistaId) return null;
   const movieId = typeof obj.movieId === "string" ? obj.movieId.trim() : "";
   const cinemaId = typeof obj.cinemaId === "string" ? obj.cinemaId.trim() : "";
@@ -117,13 +116,8 @@ export function mapearAsientosCinepolis(seatLayoutData: unknown): Butaca[] {
   const zonasUsadas = new Map<string, number>();
 
   areas.forEach((area, areaIndex) => {
-    const categoria = area.areaCategoryCode
-      ? categorias.get(area.areaCategoryCode)
-      : undefined;
-    const baseZona =
-      categoria?.name?.trim() ||
-      area.description?.trim() ||
-      `Zona ${areaIndex + 1}`;
+    const categoria = area.areaCategoryCode ? categorias.get(area.areaCategoryCode) : undefined;
+    const baseZona = categoria?.name?.trim() || area.description?.trim() || `Zona ${areaIndex + 1}`;
     const usos = zonasUsadas.get(baseZona) ?? 0;
     zonasUsadas.set(baseZona, usos + 1);
     const nombreZona = usos === 0 ? baseZona : `${baseZona} ${usos + 1}`;
@@ -151,7 +145,9 @@ export function mapearAsientosCinepolis(seatLayoutData: unknown): Butaca[] {
         const nombre = `${letraFila}-${numero}`;
         butacas.push({
           X: String(columnIndex),
-          Y: String(rowIndex),
+          // Cinépolis devuelve rowIndex 0 = fila del fondo (Q) y el último =
+          // fila A (junto a la pantalla). Negamos para que A quede arriba.
+          Y: String(-rowIndex),
           Nombre: nombre,
           Disponible: esButacaDisponible(seat.status) ? "available" : "sold",
           Test: seat.seatStyle ?? "0",
@@ -160,6 +156,7 @@ export function mapearAsientosCinepolis(seatLayoutData: unknown): Butaca[] {
           EsZonaPrincipal: "",
           Zona: zonaId,
           NombreZona: nombreZona,
+          Fila: letraFila,
         });
       }
     }
@@ -176,7 +173,8 @@ export const CINEPOLIS_HEADERS: Record<string, string> = {
   "x-apikey": CINEPOLIS_API_KEY,
   Origin: "https://cinepolis.com",
   Referer: "https://cinepolis.com/",
-  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+  "User-Agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
 };
 
 export const CINEPOLIS_SEATS_QUERY = `query Seats(

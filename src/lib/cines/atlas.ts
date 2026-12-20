@@ -60,21 +60,91 @@ export function parseAtlasTickets(html: string): TicketAtlas | null {
   return primero;
 }
 
-const SEAT_TAG_RE = /<div class="v2-seat(?:\s+[a-z0-9-]+)?"[^>]*>/g;
+function decodeHtmlBasico(valor: string): string {
+  return valor
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .trim();
+}
+
+/**
+ * Extrae `zonasData` del HTML (JSON embebido en un <script>). Ahí vienen los
+ * nombres reales de cada zona, por ejemplo "Sala 4 Butacas Standar" o
+ * "Sala 4 Butacas Comfort"; `data-zone` en cada butaca es solo el ID interno.
+ */
+function parsearZonasData(html: string): Map<string, string> {
+  const mapa = new Map<string, string>();
+  const idx = html.indexOf("zonasData");
+  if (idx === -1) return mapa;
+  const inicio = html.indexOf("[", idx);
+  if (inicio === -1) return mapa;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = inicio; i < html.length; i++) {
+    const ch = html[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "[") depth++;
+    else if (ch === "]") {
+      depth--;
+      if (depth === 0) {
+        try {
+          const data = JSON.parse(html.slice(inicio, i + 1)) as unknown;
+          if (Array.isArray(data)) {
+            for (const zona of data) {
+              if (typeof zona === "object" && zona !== null && "ID" in zona && "Name" in zona) {
+                const id = String((zona as { ID: unknown }).ID);
+                const nombre = String((zona as { Name: unknown }).Name ?? "").trim();
+                if (id && nombre) mapa.set(id, nombre);
+              }
+            }
+          }
+        } catch {
+          // HTML sin JSON válido: seguimos con los nombres de respaldo.
+        }
+        break;
+      }
+    }
+  }
+  return mapa;
+}
 
 /**
  * Convierte el layout server-rendered de /Carrito/SelectSeats en `Butaca[]`.
  * Cada `.v2-seat` expone title/data-seat-id/data-zone/data-seat-type/
  * data-seat-status/data-row/data-x. `data-row` es la fila (0 = arriba,
- * label letra) y `data-x` la coordenada en px de la columna, igual que el
- * formato Multiplex. El estado sold ya viene marcado en el HTML.
+ * label en `.v2-row-label`) y `data-x` la coordenada en px de la columna.
+ * El estado sold ya viene marcado en el HTML.
+ *
+ * La sala física sale de `data-sala` (Multiplex) o del nombre de la única
+ * zona (Atlas); el nombre de zona sale de `zonasData` para no mostrar los IDs
+ * internos (13/14) como si fueran números de sala.
  */
 export function parseAtlasSeats(html: string): Butaca[] | null {
-  const tags = [...html.matchAll(SEAT_TAG_RE)].map((m) => m[0]);
-  if (tags.length === 0) return null;
+  if (!html.match(/<div class="v2-seat(?:\s+[a-z0-9-]+)?"/)) return null;
 
+  const zonasData = parsearZonasData(html);
+  const dataSala = decodeHtmlBasico(html.match(/data-sala="([^"]+)"/)?.[1] ?? "");
+  const tokenRe =
+    /<div class="v2-row-label">([\s\S]*?)<\/div>|<div class="v2-seat(?:\s+[a-z0-9-]+)?"[^>]*>/g;
   const seats: Butaca[] = [];
-  for (const tag of tags) {
+  let etiquetaFila = "";
+
+  for (const match of html.matchAll(tokenRe)) {
+    if (match[1] !== undefined) {
+      etiquetaFila = decodeHtmlBasico(match[1].replace(/<[^>]*>/g, ""));
+      continue;
+    }
+    const tag = match[0];
     const attr = (name: string) => tag.match(new RegExp(`data-${name}="([^"]+)"`))?.[1] ?? null;
 
     const id = attr("seat-id");
@@ -82,9 +152,8 @@ export function parseAtlasSeats(html: string): Butaca[] | null {
 
     const zona = attr("zone") ?? "";
     const status = attr("seat-status") ?? "available";
-    // La zona de Atlas es un id numérico (sala); se muestra como "Sala N"
-    // para que el encabezado no sea un número suelto.
-    const nombreZona = /^\d+$/.test(zona) ? `Sala ${zona}` : zona || "General";
+    const nombreZona =
+      zonasData.get(zona) ?? (/^\d+$/.test(zona) ? `Sala ${zona}` : zona || "General");
     seats.push({
       Nombre: id,
       Id: id,
@@ -96,7 +165,16 @@ export function parseAtlasSeats(html: string): Butaca[] | null {
       EsZonaPrincipal: "",
       Zona: zona,
       NombreZona: nombreZona,
+      ...(etiquetaFila ? { Fila: etiquetaFila } : {}),
     });
+  }
+
+  if (seats.length === 0) return null;
+
+  const nombresZona = new Set(seats.map((s) => s.NombreZona));
+  const sala = dataSala || (nombresZona.size === 1 ? [...nombresZona][0] : "");
+  if (sala) {
+    for (const seat of seats) seat.Sala = sala;
   }
   return seats;
 }

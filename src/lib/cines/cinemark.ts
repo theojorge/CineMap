@@ -27,6 +27,7 @@ export type AsientoCinemark = {
 
 export type FilaCinemark = {
   seatGridRowId: number;
+  rowPhysicalId?: string | number | null;
   seats: AsientoCinemark[];
 };
 
@@ -92,8 +93,7 @@ export function mapearSesionCinemark(sesion: unknown): SesionCinemark | null {
   const user = (sesion as { user?: unknown }).user;
   if (typeof user !== "object" || user === null) return null;
   const u = user as Record<string, unknown>;
-  const memberSessionId =
-    typeof u.memberSessionId === "string" ? u.memberSessionId.trim() : "";
+  const memberSessionId = typeof u.memberSessionId === "string" ? u.memberSessionId.trim() : "";
   const memberId =
     typeof u.memberId === "string" || typeof u.memberId === "number"
       ? String(u.memberId).trim()
@@ -212,19 +212,27 @@ export function elegirEntradaGeneral(precios: unknown): EntradaGeneralCinemark |
 export function mapearAsientosCinemark(mapa: MapaCinemark): Butaca[] {
   const butacas: Butaca[] = [];
   for (const area of mapa.areas) {
+    const nombreSala = area.areaDescription || `Zona ${area.areaNumber}`;
     for (const fila of area.rows) {
       for (const asiento of fila.seats) {
         butacas.push({
           Nombre: asiento.seatNumber,
           Id: asiento.seatNumber,
           X: String(asiento.gridSeatNumber),
-          Y: String(fila.seatGridRowId),
+          // En Cinemark el seatGridRowId crece hacia la fila más cercana a la
+          // pantalla. Lo negamos para que, al ordenar Y ascendente, la fila 1
+          // quede arriba (junto a la pantalla) y no invertida.
+          Y: String(-fila.seatGridRowId),
           Disponible: asiento.seatStatus === 0 ? "available" : "sold",
           Test: "0",
           Naranja: "",
           EsZonaPrincipal: "",
           Zona: String(area.areaNumber),
-          NombreZona: area.areaDescription || `Zona ${area.areaNumber}`,
+          NombreZona: nombreSala,
+          Sala: nombreSala,
+          ...(fila.rowPhysicalId !== undefined && fila.rowPhysicalId !== null
+            ? { Fila: String(fila.rowPhysicalId) }
+            : {}),
         });
       }
     }

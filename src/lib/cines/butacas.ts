@@ -50,6 +50,10 @@ export type Butaca = {
   EsZonaPrincipal: string;
   Zona: string;
   NombreZona: string;
+  /** Sala física a la que pertenece la butaca (para agrupar zonas de una misma sala). */
+  Sala?: string;
+  /** Etiqueta de fila (1, 2, A, B, K, ...). */
+  Fila?: string;
 };
 
 export type ButacasResponse = {
@@ -384,9 +388,7 @@ export const obtenerButacasAtlas = createServerFn({ method: "GET" })
     return conCacheButacas(`atlas:${data.df}`, () => scrapearButacasAtlas(data.df as string));
   });
 
-const CINEMARK_HEADERS = (
-  credenciales: CredencialesCinemarkResueltas,
-): Record<string, string> => ({
+const CINEMARK_HEADERS = (credenciales: CredencialesCinemarkResueltas): Record<string, string> => ({
   Accept: "application/json",
   "Content-Type": "application/json",
   country: "AR",
@@ -638,9 +640,7 @@ type RespuestaSeatsCinepolis = {
  * el desafío TLS de Cloudflare; si el binding nativo no está disponible,
  * intenta con fetch normal. Corre del lado del servidor.
  */
-async function scrapearButacasCinepolis(
-  datos: DatosFuncionCinepolis,
-): Promise<ButacasResponse> {
+async function scrapearButacasCinepolis(datos: DatosFuncionCinepolis): Promise<ButacasResponse> {
   let sesion: WreqSession | null = null;
   try {
     const wreq = await import("wreq-js");
@@ -721,9 +721,7 @@ export const obtenerButacasCinepolis = createServerFn({ method: "GET" })
     sessionId: String(d?.sessionId ?? "").trim(),
     cinemaVistaId: String(d?.cinemaVistaId ?? "").trim(),
     experience:
-      typeof d?.experience === "string" && d.experience.trim()
-        ? d.experience.trim()
-        : undefined,
+      typeof d?.experience === "string" && d.experience.trim() ? d.experience.trim() : undefined,
   }))
   .handler(async ({ data }) => {
     if (!data.sessionId || !data.cinemaVistaId) {
@@ -754,22 +752,14 @@ export const obtenerButacasShowcase = createServerFn({ method: "GET" })
     };
   })
   .handler(async ({ data }) => {
-    if (
-      !data.filmId ||
-      !data.performanceId ||
-      !data.cinemaId ||
-      !data.showId ||
-      !data.date
-    ) {
+    if (!data.filmId || !data.performanceId || !data.cinemaId || !data.showId || !data.date) {
       return {
         success: false,
         error: "Showcase: faltan datos de la función",
       } satisfies ButacasResponse;
     }
     return conCacheButacas(`showcase:${data.performanceId}`, async () => {
-      const { leerCredencialesShowcase, scrapearButacasShowcase } = await import(
-        "./showcase-auth"
-      );
+      const { leerCredencialesShowcase, scrapearButacasShowcase } = await import("./showcase-auth");
       const credenciales = await leerCredencialesShowcase();
       return scrapearButacasShowcase(data, credenciales);
     });

@@ -135,4 +135,43 @@ describe("parseAtlasSeats", () => {
   it("devuelve null cuando no hay asientos v2-seat", () => {
     expect(parseAtlasSeats("<html><body>sin mapa</body></html>")).toBeNull();
   });
+
+  it("usa data-sala y zonasData para nombrar salas y zonas reales", () => {
+    const html = `
+      <div class="mp-cart-funcion" data-sala="Sala 4"></div>
+      <script>
+        const zonasData = [{"ID":13,"Name":"Sala 4 Butacas Standar"},{"ID":14,"Name":"Sala 4 Butacas Comfort"}];
+      </script>
+      <div class="v2-seat-row">
+        <div class="v2-row-label">1</div>
+        <div class="v2-seat-row-cells">
+          <div class="v2-seat" title="1-1" data-seat-id="1-1" data-zone="13" data-seat-status="available" data-row="0" data-x="258"></div>
+        </div>
+      </div>
+      <div class="v2-seat-row">
+        <div class="v2-row-label">11</div>
+        <div class="v2-seat-row-cells">
+          <div class="v2-seat" title="11-1" data-seat-id="11-1" data-zone="14" data-seat-status="sold" data-row="10" data-x="255"></div>
+        </div>
+      </div>
+    `;
+    const seats = parseAtlasSeats(html)!;
+    expect(seats).toHaveLength(2);
+    expect(seats[0]).toMatchObject({
+      Nombre: "1-1",
+      Sala: "Sala 4",
+      NombreZona: "Sala 4 Butacas Standar",
+      Fila: "1",
+      X: "258",
+      Y: "0",
+    });
+    expect(seats[1]).toMatchObject({
+      Nombre: "11-1",
+      Sala: "Sala 4",
+      NombreZona: "Sala 4 Butacas Comfort",
+      Fila: "11",
+      X: "255",
+      Y: "10",
+    });
+  });
 });

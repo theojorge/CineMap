@@ -142,12 +142,16 @@ describe("mapearAsientosCinemark", () => {
     expect(butacas[0]).toMatchObject({
       Nombre: "30",
       X: "22",
-      Y: "16",
+      Y: "-16",
       Disponible: "sold",
       NombreZona: "SALA 3",
+      Sala: "SALA 3",
+      Fila: "1",
     });
-    expect(butacas[1]).toMatchObject({ Nombre: "30", X: "22", Y: "15", Disponible: "available" });
-    expect(butacas[2]).toMatchObject({ Nombre: "28", X: "21", Y: "15", Disponible: "sold" });
+    expect(butacas[1]).toMatchObject({ Nombre: "30", X: "22", Y: "-15", Disponible: "available" });
+    expect(butacas[2]).toMatchObject({ Nombre: "28", X: "21", Y: "-15", Disponible: "sold" });
+    // La fila 1 (front) debe quedar primero al ordenar Y ascendente.
+    expect(Number(butacas[0].Y)).toBeLessThan(Number(butacas[1].Y));
   });
 
   test("agrupa varias áreas por su descripción", () => {
