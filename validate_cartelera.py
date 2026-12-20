@@ -16,6 +16,8 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 TIME_RE = re.compile(r"^([01]?\d|2[0-3]):[0-5]\d$")
 DATE_FILE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})\.json$")
@@ -39,7 +41,15 @@ def cadena_de_slug(slug: str) -> str:
     return "Otras"
 
 
-def resumen(datos: list) -> dict:
+def minutos_de_horario(horario) -> int | None:
+    try:
+        horas, minutos = str(horario).split(":")
+        return int(horas) * 60 + int(minutos)
+    except (ValueError, AttributeError):
+        return None
+
+
+def resumen(datos: list, hora_minima: int | None = None) -> dict:
     por_cadena = {}
     total_funciones = 0
     for cine in datos:
@@ -50,10 +60,45 @@ def resumen(datos: list) -> dict:
         funciones = 0
         for pelicula in cine.get("peliculas") or []:
             if isinstance(pelicula, dict):
-                funciones += len(pelicula.get("funciones") or [])
+                for funcion in pelicula.get("funciones") or []:
+                    if isinstance(funcion, dict):
+                        if hora_minima is not None:
+                            mins = minutos_de_horario(funcion.get("horario", ""))
+                            if mins is None or mins < hora_minima:
+                                continue
+                        funciones += 1
         por_cadena[cadena] = por_cadena.get(cadena, 0) + funciones
         total_funciones += funciones
     return {"cines": len(datos), "funciones": total_funciones, "por_cadena": por_cadena}
+
+
+def validar_contra_head(
+    fecha: str,
+    actual: dict,
+    previo: list,
+    es_hoy: bool,
+    hora_minima: int | None,
+) -> list:
+    """Compara la corrida actual contra HEAD.
+
+    Para el día de hoy el scanner elimina las funciones que ya empezaron, así
+    que comparamos contra las funciones de HEAD que todavía serían futuras a
+    esta hora. Para fechas futuras se exige que no caiga más de la mitad.
+    """
+    errores = []
+    antes = resumen(previo, hora_minima if es_hoy else None)
+    for cadena, funciones_antes in antes["por_cadena"].items():
+        if funciones_antes < 5:
+            continue
+        funciones_ahora = actual["por_cadena"].get(cadena, 0)
+        if funciones_ahora < funciones_antes * 0.5:
+            errores.append(
+                f"{fecha}: la cadena {cadena} cayó de {funciones_antes} "
+                f"a {funciones_ahora} funciones respecto de HEAD"
+            )
+    if not es_hoy and actual["cines"] + 2 < antes["cines"]:
+        errores.append(f"{fecha}: se perdieron cines ({antes['cines']} -> {actual['cines']})")
+    return errores
 
 
 def validar_estructura(fecha: str, datos) -> list:
@@ -113,6 +158,10 @@ def main() -> int:
         print(f"No existe el directorio {args.json_dir}", file=sys.stderr)
         return 1
 
+    ahora = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
+    hoy = ahora.strftime("%Y-%m-%d")
+    hora_minima = ahora.hour * 60 + ahora.minute
+
     archivos = sorted(f for f in os.listdir(args.json_dir) if DATE_FILE_RE.match(f))
     if not archivos:
         print("No se encontraron archivos de cartelera", file=sys.stderr)
@@ -131,36 +180,29 @@ def main() -> int:
 
         errores.extend(validar_estructura(fecha, datos))
         actual = resumen(datos if isinstance(datos, list) else [])
+        es_hoy = fecha == hoy
 
-        if actual["cines"] < MIN_CINES:
-            errores.append(
-                f"{fecha}: sólo {actual['cines']} cines (mínimo {MIN_CINES})"
-            )
-        if actual["funciones"] < MIN_FUNCIONES:
-            errores.append(
-                f"{fecha}: sólo {actual['funciones']} funciones (mínimo {MIN_FUNCIONES})"
-            )
-        for cadena in CADENAS_CLAVE:
-            if actual["por_cadena"].get(cadena, 0) == 0:
-                errores.append(f"{fecha}: falta la cadena {cadena}")
+        # Para el día de hoy no exigimos mínimos absolutos: a la tarde/noche
+        # van quedando cada vez menos funciones futuras y es esperable.
+        if not es_hoy:
+            if actual["cines"] < MIN_CINES:
+                errores.append(
+                    f"{fecha}: sólo {actual['cines']} cines (mínimo {MIN_CINES})"
+                )
+            if actual["funciones"] < MIN_FUNCIONES:
+                errores.append(
+                    f"{fecha}: sólo {actual['funciones']} funciones (mínimo {MIN_FUNCIONES})"
+                )
+            for cadena in CADENAS_CLAVE:
+                if actual["por_cadena"].get(cadena, 0) == 0:
+                    errores.append(f"{fecha}: falta la cadena {cadena}")
 
         if not args.sin_comparar_head:
             previo = leer_head(args.json_dir, nombre)
             if isinstance(previo, list):
-                antes = resumen(previo)
-                for cadena, funciones_antes in antes["por_cadena"].items():
-                    if funciones_antes < 5:
-                        continue
-                    funciones_ahora = actual["por_cadena"].get(cadena, 0)
-                    if funciones_ahora < funciones_antes * 0.5:
-                        errores.append(
-                            f"{fecha}: la cadena {cadena} cayó de {funciones_antes} "
-                            f"a {funciones_ahora} funciones respecto de HEAD"
-                        )
-                if actual["cines"] + 2 < antes["cines"]:
-                    errores.append(
-                        f"{fecha}: se perdieron cines ({antes['cines']} -> {actual['cines']})"
-                    )
+                errores.extend(
+                    validar_contra_head(fecha, actual, previo, es_hoy, hora_minima)
+                )
 
         print(
             f"{fecha}: {actual['cines']} cines, {actual['funciones']} funciones, "

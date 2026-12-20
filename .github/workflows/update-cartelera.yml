@@ -41,7 +41,7 @@ jobs:
           npm run build
 
       - name: Run scanner unit tests
-        run: python -m unittest test_scan_cines -v
+        run: python -m unittest test_scan_cines test_validate_cartelera -v
 
       - name: Refresh cartelera and posters
         env:
