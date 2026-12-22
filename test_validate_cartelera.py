@@ -60,21 +60,31 @@ class TestValidarMinimos(unittest.TestCase):
         cines = [dict(c, slug=f"cinemark-{i}") for i, c in enumerate(cines * 15)]
         actual = resumen(cines)
         errores = validar_minimos(
-            "2026-12-24", actual, es_hoy=False, tiene_previo=False
+            "2026-12-24", actual, es_hoy=False, previo_completo=False
         )
         self.assertEqual(errores, [])
 
     def test_fecha_nueva_vacia_falla(self):
         actual = resumen([])
         errores = validar_minimos(
-            "2026-12-24", actual, es_hoy=False, tiene_previo=False
+            "2026-12-24", actual, es_hoy=False, previo_completo=False
         )
-        self.assertTrue(any("fecha nueva" in e for e in errores))
+        self.assertTrue(any("fecha parcial" in e for e in errores))
+
+    def test_fecha_previa_parcial_sigue_siendo_tolerante(self):
+        # 24/12 ya estaba en HEAD con 15 cines por ser Nochebuena.
+        cines = datos("cinemark-palermo", ["14:00", "16:00"] * 6)
+        cines = [dict(c, slug=f"cinemark-{i}") for i, c in enumerate(cines * 15)]
+        actual = resumen(cines)
+        errores = validar_minimos(
+            "2026-12-24", actual, es_hoy=False, previo_completo=False
+        )
+        self.assertEqual(errores, [])
 
     def test_fecha_existente_sigue_exigiendo_minimos_y_cadenas_clave(self):
         actual = resumen(datos("cinemark-palermo", ["14:00", "16:00"]))
         errores = validar_minimos(
-            "2026-12-21", actual, es_hoy=False, tiene_previo=True
+            "2026-12-21", actual, es_hoy=False, previo_completo=True
         )
         self.assertTrue(any("mínimo 25" in e for e in errores))
         self.assertTrue(any("falta la cadena Multiplex" in e for e in errores))
@@ -83,7 +93,7 @@ class TestValidarMinimos(unittest.TestCase):
     def test_hoy_no_exige_minimos(self):
         actual = resumen([])
         errores = validar_minimos(
-            "2026-12-20", actual, es_hoy=True, tiene_previo=True
+            "2026-12-20", actual, es_hoy=True, previo_completo=True
         )
         self.assertEqual(errores, [])
 

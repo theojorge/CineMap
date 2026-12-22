@@ -30,6 +30,7 @@ from scan_cines import (
     parsear_precios_cinemark_pagina,
     parsear_precios_cinepolis_data,
     parsear_precios_showcase,
+    parsear_precios_showcase_html,
     parsear_tarifas_multiplex,
     precio_atlas_para,
     precio_cinemark_pagina,
@@ -465,6 +466,44 @@ class TestPreciosDirectos(unittest.TestCase):
         self.assertEqual(precio_showcase(tarifas, "showcase-haedo", "2D-Doblada", "2026-12-16"), (8000, 12000, 12000))
         self.assertEqual(precio_showcase(tarifas, "showcase-haedo", "2D-Doblada", "2026-12-17"), (16000, 12000, 12000))
         self.assertEqual(precio_showcase(tarifas, "showcase-haedo", "2D-Doblada", "2026-12-14"), (12000, 12000, 12000))
+
+    def test_precios_showcase_html_web_nueva(self):
+        html = """
+        <section class="seccion" id="haedo">
+          <h2><a href="/cine/2/haedo">Showcase Haedo</a></h2>
+          <div class="precios">
+            <table><caption>2D</caption><tbody>
+              <tr><th scope="row">General de jueves a domingos</th><td>$ 16.000</td></tr>
+              <tr><th scope="row">Niños hasta 12 años y mayores de 60</th><td>$ 12.000</td></tr>
+              <tr><th scope="row">Promoción lunes y martes</th><td>$ 12.000</td></tr>
+              <tr><th scope="row">Promoción miércoles</th><td>$ 8.000</td></tr>
+            </tbody></table>
+            <table><caption>3D</caption><tbody>
+              <tr><th scope="row">General de jueves a domingos</th><td>$ 19.000</td></tr>
+              <tr><th scope="row">Promoción miércoles</th><td>$ 9.500</td></tr>
+            </tbody></table>
+            <table><caption>Promoción 2x1 con Más Showcase</caption><tbody>
+              <tr><th scope="row">Válido todos los días</th><td>$ 13.000 por entrada</td></tr>
+            </tbody></table>
+          </div>
+        </section>
+        <section class="seccion" id="imax">
+          <div class="precios">
+            <table><caption>2D y 3D</caption><tbody>
+              <tr><th scope="row">General</th><td>$ 26.000</td></tr>
+              <tr><th scope="row">Niños hasta 12 años y mayores de 60</th><td>$ 19.000</td></tr>
+            </tbody></table>
+          </div>
+        </section>
+        """
+        tarifas = parsear_precios_showcase_html(html)
+        haedo = tarifas["showcase-haedo"]
+        self.assertEqual(precio_showcase(haedo, "showcase-haedo", "2D-Doblada", "2026-12-16"), (8000, 12000, 12000))
+        self.assertEqual(precio_showcase(haedo, "showcase-haedo", "2D-Doblada", "2026-12-17"), (16000, 12000, 12000))
+        self.assertEqual(precio_showcase(haedo, "showcase-haedo", "2D-Doblada", "2026-12-14"), (12000, 12000, 12000))
+        self.assertEqual(precio_showcase(haedo, "showcase-haedo", "3D-Doblada", "2026-12-17"), (19000, None, None))
+        imax = tarifas["imax-showcase-norte"]
+        self.assertEqual(precio_showcase(imax, "imax-showcase-norte", "2D Doblada", "2026-12-17"), (26000, 19000, 19000))
 
     def test_fusion_fallback_completa_precios_y_funciones(self):
         directo = Cine(cadena="Showcase", nombre="Showcase Belgrano", slug="showcase-belgrano")

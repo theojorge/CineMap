@@ -54,6 +54,7 @@ MULTIPLEX_BASE_URL = "https://multiplex.com.ar"
 MULTIPLEX_PRECIOS_URL = f"{MULTIPLEX_BASE_URL}/precios/"
 CINEMARK_WEB_URL = "https://www.cinemark.com.ar"
 SHOWCASE_DATA_URL = "https://todoshowcase.com/cron/data.js"
+SHOWCASE_PRECIOS_URL = "https://todoshowcase.com/precios"
 CINEPOLIS_TICKETS_Q = """query Tickets($countryId: String!, $sessionId: String!, $cinemaVistaId: String!, $userSessionId: String) {
   tickets(countryId: $countryId, cinemaVistaId: $cinemaVistaId, sessionId: $sessionId, userSessionId: $userSessionId) {
     areaCategoryCode
@@ -3033,6 +3034,15 @@ SHOWCASE_PRECIOS_VARS = {
     "quilmes": "showcase-quilmes",
     "ImaxPrices": "imax-showcase-norte",
 }
+# La web nueva de Showcase publica las tarifas como tablas HTML en /precios,
+# con una sección por cine.
+SHOWCASE_PRECIOS_SECCIONES = {
+    "belgrano": "showcase-belgrano",
+    "norte": "showcase-norte-norcenter",
+    "haedo": "showcase-haedo",
+    "quilmes": "showcase-quilmes",
+    "imax": "imax-showcase-norte",
+}
 
 
 def _categoria_precio_showcase(titulo: str) -> Optional[str]:
@@ -3051,7 +3061,7 @@ def _categoria_precio_showcase(titulo: str) -> Optional[str]:
 
 
 def _precio_desde_texto_showcase(texto: str) -> Optional[int]:
-    m = re.search(r"\$([\d.,]+)", texto or "")
+    m = re.search(r"\$\s*([\d.,]+)", texto or "")
     if not m:
         return None
     return parsear_precio(m.group(1))
@@ -3080,6 +3090,79 @@ def parsear_precios_showcase(js_text: str) -> dict:
             tarifas.setdefault(categoria, entry)
         resultado[slug] = tarifas
     return resultado
+
+
+def parsear_precios_showcase_html(html_text: str) -> dict:
+    """Parsea todoshowcase.com/precios (tablas HTML) -> {slug: {categoria: precios}}."""
+    resultado = {}
+    for seccion, slug in SHOWCASE_PRECIOS_SECCIONES.items():
+        m = re.search(
+            rf'<section[^>]*\bid="{re.escape(seccion)}"[^>]*>(.*?)</section>',
+            html_text,
+            re.S,
+        )
+        if not m:
+            continue
+        tarifas = {}
+        for tabla in re.finditer(
+            r"<table[^>]*>\s*<caption>(.*?)</caption>(.*?)</table>",
+            m.group(1),
+            re.S,
+        ):
+            categoria = _categoria_precio_showcase(
+                re.sub(r"<[^>]+>", "", tabla.group(1))
+            )
+            if not categoria:
+                continue
+            entry = {"general": None, "ninos": None, "promo": None, "matinee": None}
+            for fila in re.finditer(
+                r"<tr[^>]*>\s*<th[^>]*>(.*?)</th>\s*<td[^>]*>(.*?)</td>",
+                tabla.group(2),
+                re.S,
+            ):
+                etiqueta = normalizar_ascii(re.sub(r"<[^>]+>", "", fila.group(1)))
+                precio = _precio_desde_texto_showcase(fila.group(2))
+                if not precio:
+                    continue
+                if "ninos" in etiqueta:
+                    entry["ninos"] = entry["ninos"] or precio
+                elif "miercoles" in etiqueta:
+                    entry["matinee"] = entry["matinee"] or precio
+                elif "lunes y martes" in etiqueta or "promo" in etiqueta:
+                    entry["promo"] = entry["promo"] or precio
+                elif "general" in etiqueta:
+                    entry["general"] = entry["general"] or precio
+            if any(valor is not None for valor in entry.values()):
+                tarifas.setdefault(categoria, entry)
+        if tarifas:
+            resultado[slug] = tarifas
+    return resultado
+
+
+def cargar_precios_showcase(session: requests.Session, debug: bool = False) -> dict:
+    """Trae las tarifas de Showcase; usa la web nueva y cae al data.js viejo."""
+    try:
+        html = session.get(
+            SHOWCASE_PRECIOS_URL,
+            headers={"User-Agent": HEADERS["User-Agent"]},
+            timeout=30,
+        ).text
+        tarifas = parsear_precios_showcase_html(html)
+        if tarifas:
+            return tarifas
+        log("!! Showcase precios: la web nueva no devolvió tarifas; probando data.js", True, debug)
+    except Exception as e:
+        log(f"!! Showcase precios web nueva: {e}; probando data.js", True, debug)
+    try:
+        data_js = session.get(
+            SHOWCASE_DATA_URL,
+            headers={"User-Agent": HEADERS["User-Agent"]},
+            timeout=30,
+        ).text
+        return parsear_precios_showcase(data_js)
+    except Exception as e:
+        log(f"!! Showcase precios data.js: {e}; se usa fallback cartelera.", True, debug)
+        return {}
 
 
 def precio_showcase(tarifas_cine: dict, cine_slug: str, formato: str, fecha_iso: str):
@@ -3129,14 +3212,7 @@ def escanear_showcase_directo(fecha: str, debug: bool = False, descargar_imagene
         return []
     if not isinstance(films, list):
         return []
-    tarifas = {}
-    try:
-        data_js = session.get(
-            SHOWCASE_DATA_URL, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=30
-        ).text
-        tarifas = parsear_precios_showcase(data_js)
-    except Exception as e:
-        log(f"!! Showcase precios: {e}; se usa fallback cartelera.")
+    tarifas = cargar_precios_showcase(session, debug=debug)
 
     cines_por_slug = {
         slug: {"cine": Cine(cadena="Showcase", nombre=nombre, slug=slug), "peliculas": {}}

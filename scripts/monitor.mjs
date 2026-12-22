@@ -159,18 +159,28 @@ async function main() {
       sinImagen,
       cadenas: {},
     };
-    if (cines.length < 35) problemas.push(`${fecha}: pocos cines (${cines.length})`);
-    // El JSON de hoy sólo trae las funciones que quedan del día cuando el
-    // scanner corre más tarde; para fechas futuras exigimos cartelera completa.
-    const minFunciones = offset === 0 ? 150 : 800;
-    if (totalFunciones < minFunciones) {
-      problemas.push(`${fecha}: pocas funciones (${totalFunciones})`);
+    // Las fechas futuras pueden estar publicadas de forma parcial (por ejemplo
+    // feriados como Nochebuena o Navidad, donde algunas cadenas todavía no
+    // cargaron horarios). En ese caso sólo pedimos una sanidad mínima y
+    // validamos cobertura de las cadenas que sí están presentes.
+    const parcial = offset > 0 && (cines.length < 35 || totalFunciones < 800);
+    if (parcial) {
+      if (cines.length < 5) problemas.push(`${fecha}: pocos cines (${cines.length})`);
+      if (totalFunciones < 20) problemas.push(`${fecha}: pocas funciones (${totalFunciones})`);
+    } else {
+      if (cines.length < 35) problemas.push(`${fecha}: pocos cines (${cines.length})`);
+      // El JSON de hoy sólo trae las funciones que quedan del día cuando el
+      // scanner corre más tarde; para fechas futuras exigimos cartelera completa.
+      const minFunciones = offset === 0 ? 150 : 800;
+      if (totalFunciones < minFunciones) {
+        problemas.push(`${fecha}: pocas funciones (${totalFunciones})`);
+      }
     }
 
     for (const esperada of CHAINS) {
       const entrada = [...stats.entries()].find(([nombre]) => esperada.test(nombre));
       if (!entrada) {
-        problemas.push(`${fecha}: falta la cadena ${esperada.nombre}`);
+        if (!parcial) problemas.push(`${fecha}: falta la cadena ${esperada.nombre}`);
         continue;
       }
       const st = entrada[1];

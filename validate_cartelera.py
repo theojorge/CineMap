@@ -106,25 +106,25 @@ def validar_contra_head(
 
 
 def validar_minimos(
-    fecha: str, actual: dict, es_hoy: bool, tiene_previo: bool
+    fecha: str, actual: dict, es_hoy: bool, previo_completo: bool
 ) -> list:
     errores = []
     # Para el día de hoy no exigimos mínimos absolutos: a la tarde/noche
     # van quedando cada vez menos funciones futuras y es esperable.
     if es_hoy:
         return errores
-    if not tiene_previo:
-        # Primera vez que se genera esta fecha: los horarios pueden estar
-        # recién publicados de forma parcial. Sólo pedimos una sanidad mínima
-        # para detectar un escáner totalmente roto.
+    if not previo_completo:
+        # Fecha nueva o que en HEAD ya estaba publicada de forma parcial
+        # (feriados, cadenas que aún no cargaron horarios). Sólo pedimos una
+        # sanidad mínima para detectar un escáner totalmente roto.
         if actual["cines"] < MIN_CINES_NUEVA:
             errores.append(
-                f"{fecha}: sólo {actual['cines']} cines (mínimo {MIN_CINES_NUEVA} para fecha nueva)"
+                f"{fecha}: sólo {actual['cines']} cines (mínimo {MIN_CINES_NUEVA} para fecha parcial)"
             )
         if actual["funciones"] < MIN_FUNCIONES_NUEVA:
             errores.append(
                 f"{fecha}: sólo {actual['funciones']} funciones "
-                f"(mínimo {MIN_FUNCIONES_NUEVA} para fecha nueva)"
+                f"(mínimo {MIN_FUNCIONES_NUEVA} para fecha parcial)"
             )
         return errores
     if actual["cines"] < MIN_CINES:
@@ -223,9 +223,15 @@ def main() -> int:
         es_hoy = fecha == hoy
 
         previo = None if args.sin_comparar_head else leer_head(args.json_dir, nombre)
-        tiene_previo = isinstance(previo, list)
+        previo_completo = False
+        if isinstance(previo, list):
+            resumen_previo = resumen(previo)
+            previo_completo = (
+                resumen_previo["cines"] >= MIN_CINES
+                and resumen_previo["funciones"] >= MIN_FUNCIONES
+            )
 
-        errores.extend(validar_minimos(fecha, actual, es_hoy, tiene_previo))
+        errores.extend(validar_minimos(fecha, actual, es_hoy, previo_completo))
 
         if isinstance(previo, list):
             errores.extend(
