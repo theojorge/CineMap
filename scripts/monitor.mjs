@@ -159,21 +159,21 @@ async function main() {
       sinImagen,
       cadenas: {},
     };
-    // Una fecha puede estar publicada de forma parcial (por ejemplo feriados
+    // Las fechas futuras pueden estar publicadas de forma parcial (feriados
     // como Nochebuena o Navidad, donde algunas cadenas todavía no cargaron
-    // horarios). También aplica a hoy cuando el scanner corre tarde y sólo
-    // quedan funciones del día en algunas cadenas. En ese caso sólo pedimos
-    // una sanidad mínima y validamos cobertura de las cadenas presentes.
-    const parcial = cines.length < 35 || (offset > 0 && totalFunciones < 800);
-    if (parcial) {
-      if (cines.length < 5) problemas.push(`${fecha}: pocos cines (${cines.length})`);
-      if (totalFunciones < 20) problemas.push(`${fecha}: pocas funciones (${totalFunciones})`);
-    } else {
-      if (cines.length < 35) problemas.push(`${fecha}: pocos cines (${cines.length})`);
-      // El JSON de hoy sólo trae las funciones que quedan del día cuando el
-      // scanner corre más tarde; para fechas futuras exigimos cartelera completa.
-      const minFunciones = offset === 0 ? 150 : 800;
-      if (totalFunciones < minFunciones) {
+    // horarios). El día de hoy además se va vaciando cuando el scanner corre
+    // tarde y ya no quedan funciones por empezar: no le exigimos funciones ni
+    // cadenas presentes, pero sí validamos cobertura de las funciones que
+    // queden. Para fechas futuras completas mantenemos la exigencia estricta.
+    const esHoy = offset === 0;
+    const parcial = cines.length < 35 || (!esHoy && totalFunciones < 800);
+    if (cines.length < 5) problemas.push(`${fecha}: pocos cines (${cines.length})`);
+    if (!esHoy) {
+      if (parcial) {
+        if (totalFunciones < 20) {
+          problemas.push(`${fecha}: pocas funciones (${totalFunciones})`);
+        }
+      } else if (totalFunciones < 800) {
         problemas.push(`${fecha}: pocas funciones (${totalFunciones})`);
       }
     }
@@ -181,7 +181,9 @@ async function main() {
     for (const esperada of CHAINS) {
       const entrada = [...stats.entries()].find(([nombre]) => esperada.test(nombre));
       if (!entrada) {
-        if (!parcial) problemas.push(`${fecha}: falta la cadena ${esperada.nombre}`);
+        if (!esHoy && !parcial) {
+          problemas.push(`${fecha}: falta la cadena ${esperada.nombre}`);
+        }
         continue;
       }
       const st = entrada[1];
@@ -192,6 +194,9 @@ async function main() {
         precioGeneral: Number(covPrecio.toFixed(3)),
         butacas: Number(covButacas.toFixed(3)),
       };
+      // Hoy puede quedar una cadena sin funciones si ya cerró sus últimas
+      // salas; no es un fallo de cobertura.
+      if (esHoy && st.funciones === 0) continue;
       if (covPrecio < 0.9) {
         problemas.push(
           `${fecha}: ${esperada.nombre} con cobertura de precio general baja (${Math.round(covPrecio * 100)}%)`,
