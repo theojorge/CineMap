@@ -90,6 +90,13 @@ class TestValidarMinimos(unittest.TestCase):
         self.assertTrue(any("falta la cadena Multiplex" in e for e in errores))
         self.assertTrue(any("falta la cadena Showcase" in e for e in errores))
 
+    def test_fecha_pasada_vacia_no_falla(self):
+        actual = resumen([])
+        errores = validar_minimos(
+            "2026-12-24", actual, es_hoy=False, previo_completo=False, es_pasado=True
+        )
+        self.assertEqual(errores, [])
+
     def test_hoy_no_exige_minimos(self):
         actual = resumen([])
         errores = validar_minimos(

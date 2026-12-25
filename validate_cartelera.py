@@ -106,12 +106,18 @@ def validar_contra_head(
 
 
 def validar_minimos(
-    fecha: str, actual: dict, es_hoy: bool, previo_completo: bool
+    fecha: str,
+    actual: dict,
+    es_hoy: bool,
+    previo_completo: bool,
+    es_pasado: bool = False,
 ) -> list:
     errores = []
     # Para el día de hoy no exigimos mínimos absolutos: a la tarde/noche
-    # van quedando cada vez menos funciones futuras y es esperable.
-    if es_hoy:
+    # van quedando cada vez menos funciones futuras y es esperable. Un día
+    # pasado puede quedar vacío hasta que el scanner lo borre en la próxima
+    # corrida.
+    if es_hoy or es_pasado:
         return errores
     if not previo_completo:
         # Fecha nueva o que en HEAD ya estaba publicada de forma parcial
@@ -221,8 +227,13 @@ def main() -> int:
         errores.extend(validar_estructura(fecha, datos))
         actual = resumen(datos if isinstance(datos, list) else [])
         es_hoy = fecha == hoy
+        es_pasado = fecha < hoy
 
-        previo = None if args.sin_comparar_head else leer_head(args.json_dir, nombre)
+        previo = (
+            None
+            if args.sin_comparar_head or es_pasado
+            else leer_head(args.json_dir, nombre)
+        )
         previo_completo = False
         if isinstance(previo, list):
             resumen_previo = resumen(previo)
@@ -231,7 +242,9 @@ def main() -> int:
                 and resumen_previo["funciones"] >= MIN_FUNCIONES
             )
 
-        errores.extend(validar_minimos(fecha, actual, es_hoy, previo_completo))
+        errores.extend(
+            validar_minimos(fecha, actual, es_hoy, previo_completo, es_pasado)
+        )
 
         if isinstance(previo, list):
             errores.extend(
