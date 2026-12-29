@@ -38,6 +38,7 @@ from scan_cines import (
     precio_showcase,
     fusionar_cartelera_como_fallback,
     fusionar_precios,
+    completar_precios_desde_tarifario,
     preservar_cadenas_sin_datos,
     _cinepolis_graphql,
     funcion_key,
@@ -675,6 +676,40 @@ class TestPreciosDirectos(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(sesion.llamadas, 3)
         self.assertEqual([c.args[0] for c in dormir.call_args_list], [1, 2])
+
+
+class TestCompletarPreciosTarifario(unittest.TestCase):
+    def test_completa_precio_faltante_desde_tarifario_anterior(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = __import__("os").path.join(tmp, "precios.json")
+            with open(path, "w", encoding="utf-8") as fp:
+                json.dump(
+                    {
+                        "cines": {
+                            "atlas-caballito": {
+                                "formatos": {
+                                    "2d doblada": {
+                                        "formato": "2D Doblada",
+                                        "precio_general": 10000,
+                                        "precio_jubilado": 7000,
+                                        "precio_menor": 7000,
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    fp,
+                )
+            cine = Cine(cadena="Atlas Cines", nombre="Atlas", slug="atlas-caballito")
+            pelicula = Pelicula(titulo="Test", url="u")
+            pelicula.funciones.append(Funcion(horario="20:00", formato="2D Doblada"))
+            cine.peliculas.append(pelicula)
+            completar_precios_desde_tarifario([cine], path)
+            funcion = cine.peliculas[0].funciones[0]
+            self.assertEqual((funcion.precio_general, funcion.precio_jubilado), (10000, 7000))
 
 
 class TestCinepolisWreqFallback(unittest.TestCase):

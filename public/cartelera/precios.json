@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-29T09:46:28-03:00",
+  "actualizado": "2026-12-29T09:55:15-03:00",
   "cines": {
     "atlas-alcorta": {
       "cadena": "Atlas Cines",
@@ -30,21 +30,15 @@
           "precio_jubilado": 16000,
           "precio_menor": 16000
         },
-        "2d infinity vision subtitulada": {
-          "formato": "2D INFINITY VISION Subtitulada",
-          "precio_general": 10000,
-          "precio_jubilado": 16000,
-          "precio_menor": 16000
-        },
-        "4d 3d infinity vision doblada": {
-          "formato": "4D 3D INFINITY VISION Doblada",
-          "precio_general": 15000,
-          "precio_jubilado": 23000,
-          "precio_menor": 23000
-        },
         "2d infinity vision doblada": {
           "formato": "2D INFINITY VISION Doblada",
           "precio_general": 20000,
+          "precio_jubilado": 16000,
+          "precio_menor": 16000
+        },
+        "2d infinity vision subtitulada": {
+          "formato": "2D INFINITY VISION Subtitulada",
+          "precio_general": 10000,
           "precio_jubilado": 16000,
           "precio_menor": 16000
         },
@@ -59,6 +53,12 @@
           "precio_general": 11500,
           "precio_jubilado": 19000,
           "precio_menor": 19000
+        },
+        "4d 3d infinity vision doblada": {
+          "formato": "4D 3D INFINITY VISION Doblada",
+          "precio_general": 15000,
+          "precio_jubilado": 23000,
+          "precio_menor": 23000
         },
         "3d subtitulada": {
           "formato": "3D Subtitulada",
@@ -78,12 +78,6 @@
       "cadena": "Atlas Cines",
       "nombre": "Atlas Catán",
       "formatos": {
-        "4d 3d doblada": {
-          "formato": "4D 3D Doblada",
-          "precio_general": 11000,
-          "precio_jubilado": 16000,
-          "precio_menor": 16000
-        },
         "2d doblada": {
           "formato": "2D Doblada",
           "precio_general": 12000,
@@ -95,6 +89,12 @@
           "precio_general": 9500,
           "precio_jubilado": 14000,
           "precio_menor": 14000
+        },
+        "4d 3d doblada": {
+          "formato": "4D 3D Doblada",
+          "precio_general": 11000,
+          "precio_jubilado": 16000,
+          "precio_menor": 16000
         },
         "4d 3d infinity vision doblada": {
           "formato": "4D 3D INFINITY VISION Doblada",

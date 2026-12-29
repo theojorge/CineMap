@@ -1124,6 +1124,41 @@ def preservar_cadenas_sin_datos(cines: list, json_path: str, debug: bool = False
     return cines
 
 
+def completar_precios_desde_tarifario(cines: list, precios_path: str) -> list:
+    """Completa precios faltantes por funci\u00f3n con el tarifario anterior.
+
+    Si un scraper de precios falla (por ejemplo Atlas bloqueado), la app ya
+    usaba `precios.json` como respaldo; hacemos ese fallback tambi\u00e9n en los
+    JSON diarios para que el monitor y el frontend vean el mismo precio.
+    """
+    existentes = cargar_json_existente(precios_path)
+    cines_prev = existentes.get("cines") if isinstance(existentes, dict) else None
+    if not isinstance(cines_prev, dict):
+        return cines
+    completadas = 0
+    for cine in cines:
+        formatos = (cines_prev.get(cine.slug) or {}).get("formatos") or {}
+        if not formatos:
+            continue
+        for pelicula in cine.peliculas:
+            for funcion in pelicula.funciones:
+                if funcion.precio_general is not None:
+                    continue
+                tarifa = formatos.get(clave_formato_precio(funcion.formato))
+                if not tarifa:
+                    continue
+                if tarifa.get("precio_general") is not None:
+                    funcion.precio_general = tarifa.get("precio_general")
+                    completadas += 1
+                if funcion.precio_jubilado is None:
+                    funcion.precio_jubilado = tarifa.get("precio_jubilado")
+                if funcion.precio_menor is None:
+                    funcion.precio_menor = tarifa.get("precio_menor")
+    if completadas:
+        log(f"  precios completados desde tarifario anterior: {completadas} funciones", True, True)
+    return cines
+
+
 def preservar_imagenes_previas(cines: list, json_path: str) -> list:
     """Si una corrida no descarg? posters (o un scraper no los encontr?),
     conserva los que ya estaban referenciados en el JSON anterior de la fecha."""
@@ -4298,6 +4333,7 @@ def main():
             cines = aplicar_meta_seed(cines)
         else:
             cines = cines_cartelera
+        cines = completar_precios_desde_tarifario(cines, args.precios)
         cines = preservar_imagenes_previas(cines, json_path)
         filtrar_funciones_pasadas(cines, fecha)
         exportar_json(cines, json_path)
