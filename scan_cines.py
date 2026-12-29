@@ -36,6 +36,7 @@ import html
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -46,7 +47,10 @@ from urllib.parse import urljoin, urlparse, parse_qs, unquote
 from zoneinfo import ZoneInfo
 
 import requests
+import urllib3
 from bs4 import BeautifulSoup
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 BASE_URL = "https://cartelera.ar"
 CINEMARK_BASE_URL = "https://bff.cinemark.com.ar/api"
@@ -284,8 +288,10 @@ def get_con_reintentos(
     intentos: int = 4,
     debug: bool = False,
     contexto: str = "",
+    permitir_sin_ssl: bool = False,
 ) -> requests.Response:
     ultimo_error = None
+    verify = True
     for intento in range(intentos):
         try:
             resp = session.get(
@@ -293,11 +299,26 @@ def get_con_reintentos(
                 params=params,
                 headers=headers or HEADERS,
                 timeout=timeout,
+                verify=verify,
             )
             if resp.status_code in (425, 429, 500, 502, 503, 504):
                 raise requests.HTTPError(f"HTTP {resp.status_code}", response=resp)
             resp.raise_for_status()
             return resp
+        except requests.exceptions.SSLError as e:
+            ultimo_error = e
+            if permitir_sin_ssl and verify:
+                verify = False
+                log(
+                    f"  !! {contexto or url}: certificado SSL inv\u00e1lido ({e}); "
+                    "reintentando sin verificaci\u00f3n",
+                    True,
+                    debug,
+                )
+                continue
+            if intento == intentos - 1:
+                break
+            time.sleep(min(2 ** intento, 8))
         except requests.RequestException as e:
             ultimo_error = e
             if intento == intentos - 1:
@@ -1082,20 +1103,20 @@ def cines_desde_json_dict(data: list) -> list:
 
 
 def preservar_cadenas_sin_datos(cines: list, json_path: str, debug: bool = False) -> list:
-    """Si una cadena quedó sin ningún cine (por ejemplo, un scraper bloqueado),
-    conserva sus cines del JSON anterior en vez de borrarlos."""
+    """Si un cine o una cadena quedó sin datos (scraper bloqueado, 403, etc.),
+    conserva los cines del JSON anterior de la misma fecha en vez de borrarlos."""
     existentes = cargar_json_existente(json_path)
-    if not existentes:
+    if not existentes or not isinstance(existentes, list):
         return cines
-    cadenas_actuales = {cine.cadena for cine in cines}
+    slugs_actuales = {cine.slug for cine in cines}
     faltantes = [
         cine
-        for cine in cines_desde_json_dict(existentes if isinstance(existentes, list) else [])
-        if cine.cadena and cine.cadena not in cadenas_actuales and cine.peliculas
+        for cine in cines_desde_json_dict(existentes)
+        if cine.slug and cine.slug not in slugs_actuales and cine.peliculas
     ]
     if faltantes:
         log(
-            f"!! cadenas sin datos: conservando {len(faltantes)} cines del JSON anterior",
+            f"!! cines/cadenas sin datos: conservando {len(faltantes)} cines del JSON anterior",
             False,
             debug,
         )
@@ -1461,7 +1482,7 @@ def extraer_df_booking(booking_url: Optional[str]) -> Optional[str]:
     return match.group(1) if match else None
 
 
-ATLAS_BASE_URL = "https://www.atlascines.com"
+ATLAS_BASE_URL = "https://atlascines.com"
 ATLAS_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -1564,12 +1585,15 @@ def fetch_funciones_atlas(
 ) -> list:
     """Trae las funciones de Atlas para un complejo/película/fecha desde el
     endpoint interno que usa su propia página (`GetCacheFunciones...`)."""
-    resp = session.get(
+    resp = get_con_reintentos(
+        session,
         f"{ATLAS_BASE_URL}/Peliculas/GetCacheFuncionesComplejoPeliculaFecha",
         params={"complejoId": cod_complejo, "codPelicula": cod_pelicula, "fecha": fecha_iso},
+        headers=ATLAS_HEADERS,
         timeout=30,
+        contexto=f"Atlas funciones {cod_complejo}/{cod_pelicula}",
+        permitir_sin_ssl=True,
     )
-    resp.raise_for_status()
     data = resp.json()
     if not isinstance(data, list):
         return []
@@ -2574,8 +2598,15 @@ def escanear_atlas_directo(fecha: str, debug: bool = False, descargar_imagenes: 
     funciones por complejo/película/fecha contra su endpoint interno."""
     session = requests.Session()
     session.headers.update(ATLAS_HEADERS)
-    resp_home = session.get(f"{ATLAS_BASE_URL}/", timeout=30)
-    resp_home.raise_for_status()
+    resp_home = get_con_reintentos(
+        session,
+        f"{ATLAS_BASE_URL}/",
+        headers=ATLAS_HEADERS,
+        timeout=30,
+        debug=debug,
+        contexto="Atlas home",
+        permitir_sin_ssl=True,
+    )
     meta = extraer_cards_v2(resp_home.text, ATLAS_BASE_URL)
     if not meta:
         return []
@@ -2592,7 +2623,12 @@ def escanear_atlas_directo(fecha: str, debug: bool = False, descargar_imagenes: 
         s.headers.update(ATLAS_HEADERS)
         try:
             return tarea, fetch_funciones_atlas(s, cod_complejo, cod_pelicula, fecha)
-        except Exception:
+        except Exception as e:
+            log(
+                f"!! Atlas {cod_complejo}/{cod_pelicula} {fecha}: {e}",
+                True,
+                debug,
+            )
             return tarea, []
 
     resultados = {}
@@ -2605,8 +2641,14 @@ def escanear_atlas_directo(fecha: str, debug: bool = False, descargar_imagenes: 
         s = requests.Session()
         s.headers.update(ATLAS_HEADERS)
         try:
-            resp = s.get(f"{ATLAS_BASE_URL}/cines/{web_slug}", timeout=30)
-            resp.raise_for_status()
+            resp = get_con_reintentos(
+                s,
+                f"{ATLAS_BASE_URL}/cines/{web_slug}",
+                headers=ATLAS_HEADERS,
+                timeout=30,
+                contexto=f"Atlas precios {slug}",
+                permitir_sin_ssl=True,
+            )
             return slug, parsear_precios_atlas_html(resp.text)
         except Exception:
             return slug, {}
@@ -2696,14 +2738,38 @@ def formato_cinepolis(showtime: dict, display_language: str = "") -> str:
     return re.sub(r"\s+", " ", formato).strip()
 
 
-def _cinepolis_graphql(session: requests.Session, url: str, operation: str, query: str, variables: dict) -> dict:
-    resp = session.post(
-        url,
-        json={"operationName": operation, "variables": variables, "query": query},
-        timeout=30,
+def _cinepolis_graphql_wreq(url: str, payload: dict) -> dict:
+    helper = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "scripts", "cinepolis-graphql.mjs"
     )
-    resp.raise_for_status()
-    data = resp.json()
+    if not os.path.exists(helper):
+        raise RuntimeError("no existe scripts/cinepolis-graphql.mjs")
+    proc = subprocess.run(
+        ["node", helper],
+        input=json.dumps({"url": url, "headers": CINEPOLIS_API_HEADERS, "payload": payload}),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+    )
+    if proc.returncode != 0:
+        detalle = (proc.stderr or proc.stdout or "error").strip().replace("\n", " ")
+        raise RuntimeError(f"wreq-js: {detalle[:300]}")
+    return json.loads(proc.stdout)
+
+
+def _cinepolis_graphql(session: requests.Session, url: str, operation: str, query: str, variables: dict) -> dict:
+    payload = {"operationName": operation, "variables": variables, "query": query}
+    data = None
+    try:
+        resp = session.post(url, json=payload, timeout=30)
+        if resp.status_code in (403, 429, 500, 502, 503, 504):
+            raise requests.HTTPError(f"HTTP {resp.status_code}", response=resp)
+        resp.raise_for_status()
+        data = resp.json()
+    except Exception as e:
+        log(f"  [cinepolis] {operation} directo fallo ({e}); reintentando via wreq-js", True, True)
+        data = _cinepolis_graphql_wreq(url, payload)
     if data.get("errors"):
         raise RuntimeError(f"Cinepolis {operation}: {data['errors'][0].get('message', 'error')}")
     return data.get("data") or {}

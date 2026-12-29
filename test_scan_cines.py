@@ -38,6 +38,8 @@ from scan_cines import (
     precio_showcase,
     fusionar_cartelera_como_fallback,
     fusionar_precios,
+    preservar_cadenas_sin_datos,
+    _cinepolis_graphql,
     funcion_key,
     Cine,
     Funcion,
@@ -673,6 +675,77 @@ class TestPreciosDirectos(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(sesion.llamadas, 3)
         self.assertEqual([c.args[0] for c in dormir.call_args_list], [1, 2])
+
+
+class TestCinepolisWreqFallback(unittest.TestCase):
+    def test_usa_wreq_si_requests_falla(self):
+        class Sesion:
+            def post(self, *args, **kwargs):
+                raise requests.HTTPError("403 Forbidden")
+
+        with patch(
+            "scan_cines._cinepolis_graphql_wreq",
+            return_value={"data": {"movies": {"edges": [{"node": {"id": "1"}}]}}},
+        ) as wreq:
+            data = _cinepolis_graphql(Sesion(), "https://example.com", "Movies", "query", {})
+        self.assertEqual(len(data["movies"]["edges"]), 1)
+        wreq.assert_called_once()
+
+
+class TestPreservarCadenas(unittest.TestCase):
+    def test_conserva_cines_ausentes_del_json_anterior(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = __import__("os").path.join(tmp, "fecha.json")
+            previo = [
+                {
+                    "cadena": "Atlas Cines",
+                    "nombre": "Atlas Caballito",
+                    "slug": "atlas-caballito",
+                    "peliculas": [
+                        {
+                            "titulo": "Test",
+                            "url": "https://example.com",
+                            "funciones": [
+                                {
+                                    "horario": "20:00",
+                                    "formato": "2D",
+                                    "df": "191-20261229-1-1-1",
+                                }
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "cadena": "Cinemark Hoyts",
+                    "nombre": "Cinemark Caballito",
+                    "slug": "cinemark-caballito",
+                    "peliculas": [
+                        {
+                            "titulo": "Test",
+                            "url": "https://example.com",
+                            "funciones": [{"horario": "21:00", "formato": "2D"}],
+                        }
+                    ],
+                },
+            ]
+            with open(path, "w", encoding="utf-8") as fp:
+                json.dump(previo, fp)
+            actual = [
+                Cine(
+                    cadena="Cinemark Hoyts",
+                    nombre="Cinemark Caballito",
+                    slug="cinemark-caballito",
+                    peliculas=[Pelicula(titulo="Test", url="u")],
+                )
+            ]
+            resultado = preservar_cadenas_sin_datos(actual, path)
+            slugs = {c.slug for c in resultado}
+            self.assertEqual(slugs, {"cinemark-caballito", "atlas-caballito"})
+            atlas = next(c for c in resultado if c.slug == "atlas-caballito")
+            self.assertEqual(atlas.peliculas[0].funciones[0].df, "191-20261229-1-1-1")
 
 
 class TestPostersYJson(unittest.TestCase):

@@ -1,6 +1,6 @@
 import type { Butaca } from "./butacas";
 
-export const ATLAS_BASE_URL = "https://www.atlascines.com";
+export const ATLAS_BASE_URL = "https://atlascines.com";
 
 /**
  * Verifica si un cine pertenece a Atlas Cines (cadena almacenada en el seed).
