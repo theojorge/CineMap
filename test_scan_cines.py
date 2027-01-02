@@ -7,6 +7,7 @@ from unittest.mock import patch
 import requests
 
 from scan_cines import (
+    cartelera_tiene_datos,
     get_con_reintentos,
     armar_df_atlas,
     armar_df_multiplex,
@@ -807,6 +808,21 @@ class TestPostersYJson(unittest.TestCase):
             limpiar_json({"a": 1, "b": None, "c": [{"d": None, "e": "x"}]}),
             {"a": 1, "c": [{"e": "x"}]},
         )
+
+    def test_cartelera_tiene_datos_detecta_fecha_vacia(self):
+        self.assertFalse(cartelera_tiene_datos([]))
+        self.assertFalse(
+            cartelera_tiene_datos(
+                [Cine(cadena="Cinemark Hoyts", nombre="Cine", slug="cine", peliculas=[])]
+            )
+        )
+        con_datos = Cine(
+            cadena="Cinemark Hoyts",
+            nombre="Cine",
+            slug="cine",
+            peliculas=[Pelicula(titulo="Peli", url="u")],
+        )
+        self.assertTrue(cartelera_tiene_datos([con_datos]))
 
 
 class TestFormatoCinepolis(unittest.TestCase):

@@ -3874,6 +3874,11 @@ def escanear(
     )
 
 
+def cartelera_tiene_datos(cines: list) -> bool:
+    """Indica si la corrida encontró al menos una función para la fecha."""
+    return any(bool(getattr(cine, "peliculas", None)) for cine in cines)
+
+
 def limpiar_json(valor):
     """Quita claves nulas para achicar los JSON de cartelera."""
     if isinstance(valor, dict):
@@ -4297,6 +4302,8 @@ def main():
     log(f"Fechas a escanear: {', '.join(fechas)}")
 
     resultados = []
+    fechas_exportadas = []
+    hoy = fecha_argentina_hoy()
     for fecha in fechas:
         json_path = args.json if args.json and len(fechas) == 1 else os.path.join(args.json_dir, f"{fecha}.json")
         csv_path = args.csv if args.csv and len(fechas) == 1 else os.path.join(args.csv_dir, f"{fecha}.csv")
@@ -4336,15 +4343,23 @@ def main():
         cines = completar_precios_desde_tarifario(cines, args.precios)
         cines = preservar_imagenes_previas(cines, json_path)
         filtrar_funciones_pasadas(cines, fecha)
+        # Una fecha futura sin datos (por ejemplo, el séptimo día cuando
+        # cartelera.ar está caído y las cadenas todavía no publicaron) no se
+        # guarda ni se anuncia en meta.json. El día actual sí puede quedar
+        # vacío si ya pasaron todas sus funciones.
+        if fecha > hoy and not cartelera_tiene_datos(cines):
+            log(f"Sin datos para {fecha}; no se guarda JSON/CSV.")
+            continue
         exportar_json(cines, json_path)
         exportar_csv(cines, csv_path)
         resultados.extend(cines)
+        fechas_exportadas.append(fecha)
         print(f"Guardado: {json_path} y {csv_path}")
 
     exportar_precios_json(resultados, args.precios)
     print(f"Guardado: {args.precios}")
     meta_path = args.meta or os.path.join(args.json_dir, "meta.json")
-    exportar_meta_json(fechas, meta_path)
+    exportar_meta_json(fechas_exportadas, meta_path)
     print(f"Guardado: {meta_path}")
 
     limpiar_archivos_vencidos(args.json_dir, "json")
